@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SNAP360 · Selected work</title>
+<meta name="description" content="A selection of recent films and reels by SNAP360, visual media company.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SNAP360">
+<meta property="og:title" content="SNAP360 · Selected work">
+<meta property="og:description" content="A selection of recent films and reels by SNAP360.">
+<meta property="og:url" content="https://snapwithus360.com/portfolio/">
+<meta property="og:image" content="https://snapwithus360.com/portrait/og-portrait.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://snapwithus360.com/portrait/og-portrait.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Zelfde huisstijl als de SkyFit- en reels-pagina. */
+  :root {
+    --bg: #0b0a09;
+    --pane: #141210;
+    --edge: #2a2621;
+    --edge-soft: #1f1c19;
+    --text: #f3eee7;
+    --dim: #a59d92;
+    --faint: #6e675e;
+    --gold: #dd9a3e;
+    --font-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+    --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  p, h1 { margin: 0; }
+
+  .wrap {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 4rem max(16px, env(safe-area-inset-left, 0px));
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  /* ---------- kop ---------- */
+  .head { padding: max(3.5rem, env(safe-area-inset-top, 0px)) 0 2.4rem; display: grid; gap: 1.6rem; }
+  .logo { width: clamp(150px, 26vw, 220px); height: auto; display: block; }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 7vw, 4.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .title em { font-style: normal; color: var(--gold); }
+  .intro { max-width: 44ch; color: var(--dim); font-size: 1.02rem; }
+
+  /* ---------- galerij (masonry via kolommen, elke video houdt z'n eigen verhouding) ---------- */
+  .grid { columns: 2; column-gap: 10px; }
+  @media (min-width: 46rem) { .grid { columns: 3; column-gap: 14px; } }
+  .tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 0;
+    border: 1px solid var(--edge-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--pane);
+    aspect-ratio: 9 / 16;
+    break-inside: avoid;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  @media (min-width: 46rem) { .tile { margin-bottom: 14px; } }
+  .tile video { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+  .tile:hover video { transform: scale(1.03); }
+  .tile::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(11,10,9,0.75), transparent 40%);
+    pointer-events: none;
+  }
+  .tile .meta {
+    position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .tile .name { font-weight: 600; font-size: 0.92rem; }
+  .tile .play {
+    margin-left: auto;
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(11,10,9,0.55);
+    border: 1px solid rgba(243,238,231,0.25);
+    backdrop-filter: blur(6px);
+    flex: none;
+  }
+  .tile:hover .play, .tile:focus-visible .play { background: var(--gold); border-color: var(--gold); color: #1a1208; }
+  .tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .note { margin-top: 1.2rem; color: var(--faint); font-size: 0.85rem; }
+
+  /* ---------- contact ---------- */
+  .foot {
+    margin-top: 3.5rem;
+    padding: 1.8rem;
+    background: var(--pane);
+    border: 1px solid var(--edge-soft);
+    border-radius: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem;
+  }
+  .foot h2 { margin: 0.3rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.02em; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--edge);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: #1a1208; }
+  .btn:hover { border-color: var(--gold); }
+
+  /* ---------- speler (volledig scherm) ---------- */
+  dialog.player {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: rgba(6,5,4,0.96);
+    color: var(--text);
+  }
+  dialog.player::backdrop { background: rgba(6,5,4,0.96); }
+  .stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px 16px 72px; }
+  .stage video {
+    display: block; width: auto; height: auto;
+    max-width: 100%; max-height: calc(100dvh - 136px);
+    border-radius: 10px; background: #000;
+  }
+  .ctrl {
+    position: absolute; z-index: 2;
+    width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(20,18,16,0.8);
+    border: 1px solid var(--edge);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1.2rem;
+  }
+  .ctrl:hover { border-color: var(--gold); color: var(--gold); }
+  .close { top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; }
+  .prev, .next { top: 50%; transform: translateY(-50%); }
+  .prev { left: 14px; }
+  .next { right: 14px; }
+  @media (max-width: 40rem) {
+    .prev, .next { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: none; }
+    .prev { left: calc(50% - 56px); }
+    .next { right: calc(50% - 56px); }
+  }
+  .counter {
+    position: absolute; top: max(24px, env(safe-area-inset-top, 0px)); left: 18px;
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; color: var(--dim);
+  }
+  .counter b { color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="head">
+    <img class="logo" src="https://snapwithus360.com/Assets/logo/logo-full.png" alt="SNAP360 Visual Media Company" width="570" height="200">
+    <div>
+      <p class="label">Selected work</p>
+      <h1 class="title">Our work, <em>in motion.</em></h1>
+    </div>
+    <p class="intro">A selection of recent films and reels. Tap any video to watch it full screen with sound.</p>
+  </header>
+
+  <section class="grid" id="grid" aria-label="Videos"></section>
+  <p class="note" id="note" hidden></p>
+
+  <footer class="foot">
+    <div>
+      <p class="label">Let's talk</p>
+      <h2>Want something like this?</h2>
+    </div>
+    <div class="links">
+      <a class="btn gold" id="c-mail" href="#">Email us</a>
+      <a class="btn" id="c-wa" href="#">WhatsApp</a>
+    </div>
+  </footer>
+
+</main>
+
+<dialog class="player" id="player" aria-label="Video player">
+  <span class="counter" id="counter"></span>
+  <button type="button" class="ctrl close" id="p-close" aria-label="Close">✕</button>
+  <button type="button" class="ctrl prev" id="p-prev" aria-label="Previous video">←</button>
+  <button type="button" class="ctrl next" id="p-next" aria-label="Next video">→</button>
+  <div class="stage"><video id="p-video" controls playsinline></video></div>
+</dialog>
+
+<script>
+/* Alles wat je wil aanpassen staat hier.
+   Een video toevoegen: kopieer een regel { src: "...", titel: "..." }.
+   - Dropbox: plak de gedeelde link (Dropbox > Delen > Link kopiëren), de pagina zet die zelf om zodat hij afspeelt.
+   - titel mag leeg blijven ("") als je geen naam onder de video wil. */
+const CONFIG = {
+  videos: [
+    { src: "https://www.dropbox.com/scl/fi/vwl0shiaqnisziarzds9f/test.mov?rlkey=dahkso3lb3da6g6oa1mztypxk&st=ahbrmgdt&dl=0", titel: "" },
+    { src: "https://www.dropbox.com/scl/fi/xtulv302le9ote41enr2y/INFINITY-Preview-1.mp4?rlkey=3o1oyg7yaatbjcl643gx9tsrg&st=m5ih3cpf&dl=0", titel: "" },
+    { src: "https://snapwithus360.com/reels/examples/1.mp4", titel: "Sākas" },
+    { src: "https://snapwithus360.com/reels/examples/3.mp4", titel: "Sākas" },
+    { src: "https://snapwithus360.com/reels/examples/5.mp4", titel: "Sākas" },
+  ],
+  email: "tom@snapwithus360.com",
+  whatsapp: "+1 (702) 881-0971",
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* Contact */
+$("c-mail").href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Project with SNAP360");
+$("c-wa").href = "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "");
+
+/* Dropbox-deellinks omzetten naar een link die rechtstreeks in de pagina afspeelt (raw=1). */
+const direct = (link) => {
+  try {
+    const u = new URL(link.trim());
+    if (/(^|\.)dropbox\.com$/.test(u.hostname)) { u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); }
+    return u.toString();
+  } catch (e) { return link; }
+};
+
+const lijst = CONFIG.videos.filter((v) => v.src && v.src.trim()).map((v) => ({ src: direct(v.src), titel: v.titel || "" }));
+const grid = $("grid");
+const stil = matchMedia("(prefers-reduced-motion: reduce)");
+const PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+/* ---------- tegels ---------- */
+const zicht = new IntersectionObserver((items) => {
+  for (const it of items) {
+    const v = it.target.querySelector("video");
+    if (it.isIntersecting && !stil.matches && !$("player").open) v.play().catch(() => {});
+    else v.pause();
+  }
+}, { threshold: 0.35 });
+
+lijst.forEach((item, i) => {
+  const tegel = document.createElement("button");
+  tegel.type = "button";
+  tegel.className = "tile";
+  tegel.setAttribute("aria-label", "Play video " + (i + 1) + (item.titel ? ": " + item.titel : ""));
+
+  const film = document.createElement("video");
+  film.muted = true; film.loop = true; film.playsInline = true;
+  film.setAttribute("muted", ""); film.setAttribute("playsinline", "");
+  film.preload = "metadata";
+  film.src = item.src + (item.src.includes("#") ? "" : "#t=0.1");
+
+  /* Tegel krijgt de echte verhouding van de video (staand, liggend of vierkant). */
+  film.addEventListener("loadedmetadata", () => {
+    if (film.videoWidth && film.videoHeight) tegel.style.aspectRatio = film.videoWidth + " / " + film.videoHeight;
+  });
+  /* Video die niet laadt (link verlopen of verwijderd): tegel verdwijnt. */
+  film.addEventListener("error", () => { tegel.remove(); item.kapot = true; leeg(); });
+
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.innerHTML = (item.titel ? '<span class="name"></span>' : "") + '<span class="play">' + PLAY + "</span>";
+  if (item.titel) meta.querySelector(".name").textContent = item.titel;
+
+  tegel.append(film, meta);
+  tegel.addEventListener("click", () => open(i));
+  grid.append(tegel);
+  zicht.observe(tegel);
+});
+
+function leeg() {
+  if (!grid.children.length) {
+    $("note").hidden = false;
+    $("note").textContent = "No videos could be loaded right now.";
+  }
+}
+
+/* ---------- speler ---------- */
+const speler = $("player");
+const pv = $("p-video");
+let nu = 0;
+const werkend = () => lijst.map((v, i) => i).filter((i) => !lijst[i].kapot);
+
+function toon(i) {
+  nu = i;
+  const w = werkend();
+  pv.src = lijst[i].src;
+  pv.muted = false;
+  pv.play().catch(() => {});
+  $("counter").innerHTML = "<b>" + String(w.indexOf(i) + 1).padStart(2, "0") + "</b> / " + String(w.length).padStart(2, "0") +
+    (lijst[i].titel ? " · " + lijst[i].titel.toUpperCase() : "");
+  const meer = w.length > 1;
+  $("p-prev").hidden = !meer; $("p-next").hidden = !meer;
+}
+function open(i) {
+  grid.querySelectorAll("video").forEach((v) => v.pause());
+  speler.showModal();
+  toon(i);
+}
+function stap(r) {
+  const w = werkend();
+  toon(w[(w.indexOf(nu) + r + w.length) % w.length]);
+}
+$("p-close").addEventListener("click", () => speler.close());
+$("p-prev").addEventListener("click", () => stap(-1));
+$("p-next").addEventListener("click", () => stap(1));
+speler.addEventListener("close", () => {
+  pv.pause(); pv.removeAttribute("src"); pv.load();
+  /* tegels in beeld weer laten spelen */
+  grid.querySelectorAll(".tile").forEach((t) => { zicht.unobserve(t); zicht.observe(t); });
+});
+speler.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { e.preventDefault(); stap(1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); stap(-1); }
+});
+/* Klik naast de video sluit de speler. */
+speler.addEventListener("click", (e) => { if (e.target.classList.contains("stage")) speler.close(); });
+/* Swipen op telefoon */
+let x0 = null;
+speler.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+speler.addEventListener("touchend", (e) => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0; x0 = null;
+  if (Math.abs(dx) > 60) stap(dx < 0 ? 1 : -1);
+}, { passive: true });
+</script>
+</body>
+</html>
