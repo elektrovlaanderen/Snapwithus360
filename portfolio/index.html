@@ -120,6 +120,14 @@
   .tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   .note { margin-top: 1.2rem; color: var(--faint); font-size: 0.85rem; }
 
+  /* Telefoon: nette rijen met gelijke staande tegels i.p.v. masonry, zodat de onderkant recht eindigt.
+     Bij een oneven aantal staat de laatste video gecentreerd. */
+  @media (max-width: 45.99rem) {
+    .grid { columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .tile { margin: 0; aspect-ratio: 9 / 16 !important; }
+    .tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+  }
+
   /* ---------- contact ---------- */
   .foot {
     margin-top: 3.5rem;
@@ -129,7 +137,12 @@
     border-radius: 14px;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem;
   }
-  .foot h2 { margin: 0.3rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.02em; }
+  .foot h2 { margin: 0.3rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  @media (max-width: 45.99rem) {
+    .foot { margin-top: 2.5rem; padding: 1.4rem; }
+    .links { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .btn { justify-content: center; }
+  }
   .links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .btn {
     display: inline-flex; align-items: center; gap: 0.5rem;
