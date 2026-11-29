@@ -125,6 +125,11 @@
   }
   .tile:hover .play, .tile:focus-visible .play { background: var(--gold); border-color: var(--gold); color: #1a1208; }
   .tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .sec { margin: 0 0 1rem; }
+  .sec.foto { margin-top: 3rem; }
+  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; -webkit-user-select: none; user-select: none; }
+  .tile:hover img { transform: scale(1.03); }
+  .stage img { display: block; max-width: 100%; max-height: calc(100dvh - 136px); border-radius: 10px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .note { margin-top: 1.2rem; color: var(--faint); font-size: 0.85rem; }
 
   /* Telefoon: nette rijen met gelijke staande tegels i.p.v. masonry, zodat de onderkant recht eindigt.
@@ -246,12 +251,16 @@
       <p class="label">Selected work</p>
       <h1 class="title">Our work, <em>in motion.</em></h1>
     </div>
-    <p class="intro">A selection of recent films and reels. Tap any video to watch it full screen with sound.</p>
+    <p class="intro">A selection of recent films, reels and photography. Tap any piece to see it full screen.</p>
     <p class="ingelogd" id="ingelogd" hidden></p>
   </header>
 
+  <p class="label sec">Films &amp; reels</p>
   <section class="grid" id="grid" aria-label="Videos"></section>
   <p class="note" id="note" hidden></p>
+
+  <p class="label sec foto" id="fotokop">Photography</p>
+  <section class="grid" id="fotogrid" aria-label="Photos"></section>
 
   <footer class="foot">
     <div>
@@ -271,7 +280,7 @@
   <button type="button" class="ctrl close" id="p-close" aria-label="Close">✕</button>
   <button type="button" class="ctrl prev" id="p-prev" aria-label="Previous video">←</button>
   <button type="button" class="ctrl next" id="p-next" aria-label="Next video">→</button>
-  <div class="stage"><video id="p-video" controls playsinline controlslist="nodownload noplaybackrate" disablepictureinpicture></video></div>
+  <div class="stage"><img id="p-img" alt="" hidden><video id="p-video" controls playsinline controlslist="nodownload noplaybackrate" disablepictureinpicture></video></div>
 </dialog>
 
 <script>
@@ -289,6 +298,14 @@ const CONFIG = {
     { src: "videos/pouringwine.mp4", titel: "" },
     { src: "videos/cocktail.mp4", titel: "" },
     { src: "videos/torching.mp4", titel: "" },
+  ],
+  /* Foto's: zet het bestand in /portfolio/fotos/ en een kleinere versie (± 900 px) in /portfolio/fotos/thumbs/ met dezelfde naam. */
+  fotos: [
+    { src: "fotos/gwagon.jpg", titel: "" },
+    { src: "fotos/velg.jpg", titel: "" },
+    { src: "fotos/amg.jpg", titel: "" },
+    { src: "fotos/velglambo.jpg", titel: "" },
+    { src: "fotos/interior.jpg", titel: "" },
   ],
   email: "tom@snapwithus360.com",
   // E-mail-login: null = geen login. endpoint = webapp-URL van het bezoekers-Sheet (zelfde als Keller Williams / demo).
@@ -362,24 +379,55 @@ function leeg() {
   }
 }
 
+/* ---------- foto-tegels ---------- */
+const fotos = (CONFIG.fotos || []).filter((f) => f.src && f.src.trim()).map((f) => ({ src: f.src.trim(), titel: f.titel || "" }));
+const fotogrid = $("fotogrid");
+const duim = (src) => src.replace(/([^/]+)$/, "thumbs/$1");
+fotos.forEach((item, i) => {
+  const tegel = document.createElement("button");
+  tegel.type = "button";
+  tegel.className = "tile";
+  tegel.setAttribute("aria-label", "View photo " + (i + 1) + (item.titel ? ": " + item.titel : ""));
+  const img = document.createElement("img");
+  img.decoding = "async"; img.alt = item.titel || "SNAP360 photo"; img.draggable = false;
+  img.addEventListener("load", () => { tegel.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight; });
+  img.addEventListener("error", () => {
+    if (!img.dataset.vol) { img.dataset.vol = "1"; img.src = item.src; return; }   // geen thumb: gebruik de grote foto
+    tegel.remove(); item.kapot = true; if (!fotogrid.children.length) $("fotokop").hidden = true;
+  });
+  img.src = duim(item.src);
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  if (item.titel) { const n = document.createElement("span"); n.className = "name"; n.textContent = item.titel; meta.append(n); }
+  tegel.append(img, meta);
+  tegel.addEventListener("click", () => open(i, fotos));
+  fotogrid.append(tegel);
+});
+if (!fotos.length) $("fotokop").hidden = true;
+
 /* ---------- speler ---------- */
 const speler = $("player");
 const pv = $("p-video");
+const pi = $("p-img");
 let nu = 0;
-const werkend = () => lijst.map((v, i) => i).filter((i) => !lijst[i].kapot);
+let set = lijst;   // lijst = video's, fotos = foto's
+const werkend = () => set.map((v, i) => i).filter((i) => !set[i].kapot);
 
 function toon(i) {
   nu = i;
   const w = werkend();
-  pv.src = lijst[i].src;
-  pv.muted = false;
-  pv.play().catch(() => {});
+  const foto = set === fotos;
+  pv.hidden = foto; pi.hidden = !foto;
+  if (foto) { pv.pause(); pi.src = set[i].src; pi.alt = set[i].titel || "SNAP360 photo"; }
+  else { pv.src = set[i].src; pv.muted = false; pv.play().catch(() => {}); }
   $("counter").innerHTML = "<b>" + String(w.indexOf(i) + 1).padStart(2, "0") + "</b> / " + String(w.length).padStart(2, "0") +
-    (lijst[i].titel ? " · " + lijst[i].titel.toUpperCase() : "");
+    (set[i].titel ? " · " + set[i].titel.toUpperCase() : "");
   const meer = w.length > 1;
   $("p-prev").hidden = !meer; $("p-next").hidden = !meer;
 }
-function open(i) {
+function open(i, welke) {
+  set = welke || lijst;
+  speler.setAttribute("aria-label", set === fotos ? "Photo viewer" : "Video player");
   grid.querySelectorAll("video").forEach((v) => v.pause());
   speler.showModal();
   toon(i);
@@ -392,7 +440,7 @@ $("p-close").addEventListener("click", () => speler.close());
 $("p-prev").addEventListener("click", () => stap(-1));
 $("p-next").addEventListener("click", () => stap(1));
 speler.addEventListener("close", () => {
-  pv.pause(); pv.removeAttribute("src"); pv.load();
+  pv.pause(); pv.removeAttribute("src"); pv.load(); pi.removeAttribute("src");
   /* tegels in beeld weer laten spelen */
   grid.querySelectorAll(".tile").forEach((t) => { zicht.unobserve(t); zicht.observe(t); });
 });
