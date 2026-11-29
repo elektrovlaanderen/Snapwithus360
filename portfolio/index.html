@@ -203,9 +203,41 @@
     font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; color: var(--dim);
   }
   .counter b { color: var(--text); font-weight: 500; }
+
+  /* ---------- e-mail-login (zelfde werking als Keller Williams / demo) ---------- */
+  .poort { position: fixed; inset: 0; z-index: 50; background: rgba(10,9,8,0.92); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+  .poortbox { width: 100%; max-width: 420px; background: var(--pane); border: 1px solid var(--edge); border-radius: 14px; padding: 26px 22px; }
+  .poortbox .logo { width: 150px; margin-bottom: 1.2rem; }
+  .poortbox h2 { margin: 0 0 0.4rem; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.1; letter-spacing: -0.02em; }
+  .poortbox p { color: var(--dim); font-size: 0.92rem; margin: 0 0 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.88rem; font-weight: 500; margin-bottom: 6px; }
+  .field input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--edge); background: var(--bg);
+    color: var(--text); font: inherit; font-size: 16px; }
+  .field input:focus { outline: none; border-color: var(--gold); }
+  .field input.bad { border-color: #e5674f; }
+  .err { color: #e5674f; font-size: 0.88rem; margin: 4px 0 12px; display: none; }
+  .err.on { display: block; }
+  .poortbox .btn { width: 100%; justify-content: center; border: 0; cursor: pointer; font-family: inherit; font-size: 1rem; padding: 0.9rem 1.2rem; }
+  .ingelogd { color: var(--faint); font-size: 0.82rem; }
+  .ingelogd button { background: none; border: 0; padding: 0; color: var(--gold); font: inherit; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
 <body>
+<div class="poort" id="poort" style="display:none" role="dialog" aria-modal="true" aria-labelledby="poortTitel">
+  <form class="poortbox" id="poortForm" novalidate>
+    <img class="logo" src="https://snapwithus360.com/Assets/logo/logo-full.png" alt="SNAP360 Visual Media Company" width="570" height="200">
+    <h2 id="poortTitel">Welcome</h2>
+    <p>Enter your name and email to view our work. We only use it so we know who to follow up with.</p>
+    <div class="field"><label for="poortNaam">Name</label>
+      <input type="text" id="poortNaam" autocomplete="name" placeholder="First and last name" required></div>
+    <div class="field"><label for="poortEmail">Email</label>
+      <input type="email" id="poortEmail" autocomplete="email" placeholder="name@example.com" required></div>
+    <div class="err" id="poortErr">Please enter your name and a valid email address.</div>
+    <button type="submit" class="btn gold">View our work</button>
+  </form>
+</div>
 <main class="wrap">
 
   <header class="head">
@@ -215,6 +247,7 @@
       <h1 class="title">Our work, <em>in motion.</em></h1>
     </div>
     <p class="intro">A selection of recent films and reels. Tap any video to watch it full screen with sound.</p>
+    <p class="ingelogd" id="ingelogd" hidden></p>
   </header>
 
   <section class="grid" id="grid" aria-label="Videos"></section>
@@ -258,6 +291,8 @@ const CONFIG = {
     { src: "videos/torching.mp4", titel: "" },
   ],
   email: "tom@snapwithus360.com",
+  // E-mail-login: null = geen login. endpoint = webapp-URL van het bezoekers-Sheet (zelfde als Keller Williams / demo).
+  login: { endpoint: "https://script.google.com/macros/s/AKfycbwhV_9YS953NzesHqH7SbS3hX6R3bz-WBklUd6s4GozcwiK_Roen18UraZ6Lv_reHFz/exec", pagina: "portfolio", groep: "Portfolio" },
   whatsapp: "+1 (702) 881-0971",
 };
 
@@ -375,6 +410,56 @@ speler.addEventListener("touchend", (e) => {
   const dx = e.changedTouches[0].clientX - x0; x0 = null;
   if (Math.abs(dx) > 60) stap(dx < 0 ? 1 : -1);
 }, { passive: true });
+
+/* ---------- e-mail-login (zelfde bezoekers-Sheet als Keller Williams / demo) ---------- */
+let bezoeker = null;
+const loginSleutel = () => "s360_login_" + ((CONFIG.login && CONFIG.login.pagina) || "pagina");
+function logBezoek(actie, detail) {
+  const L = CONFIG.login;
+  if (!L || !bezoeker || !L.endpoint || !L.endpoint.startsWith("http")) return;
+  try {
+    fetch(L.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ email: bezoeker.email, naam: bezoeker.naam, pagina: L.pagina, groep: L.groep || L.pagina, actie, detail: detail || "" }) })
+      .catch(() => {});
+  } catch (e) {}
+}
+function toonIngelogd() {
+  const r = $("ingelogd");
+  r.textContent = "Signed in as " + bezoeker.email + " · ";
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "nietIk"; b.textContent = "Not you?";
+  r.append(b); r.hidden = false;
+}
+function toonPoort() {
+  $("poort").style.display = "flex";
+  setTimeout(() => $("poortNaam").focus(), 50);
+}
+if (CONFIG.login && CONFIG.login.endpoint) {
+  try { const o = JSON.parse(localStorage.getItem(loginSleutel()) || "null"); if (o && o.email && o.naam) bezoeker = o; } catch (e) {}
+  if (bezoeker) { toonIngelogd(); logBezoek("bezoek", "terug"); }
+  else toonPoort();
+  $("poortForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = $("poortEmail").value.trim(), naam = $("poortNaam").value.trim();
+    const naamFout = naam.length < 2, mailFout = !/^\S+@\S+\.\S+$/.test(email);
+    $("poortNaam").classList.toggle("bad", naamFout);
+    $("poortEmail").classList.toggle("bad", mailFout);
+    if (naamFout || mailFout) { $("poortErr").classList.add("on"); return; }
+    $("poortErr").classList.remove("on");
+    bezoeker = { email, naam };
+    try { localStorage.setItem(loginSleutel(), JSON.stringify(bezoeker)); } catch (e) {}
+    $("poort").style.display = "none";
+    toonIngelogd();
+    logBezoek("bezoek", "nieuw");
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.id !== "nietIk") return;
+    try { localStorage.removeItem(loginSleutel()); } catch (err) {}
+    bezoeker = null; $("poortEmail").value = ""; $("poortNaam").value = "";
+    $("ingelogd").hidden = true;
+    toonPoort();
+  });
+}
 </script>
 </body>
 </html>
