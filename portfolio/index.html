@@ -137,7 +137,11 @@
   @media (max-width: 45.99rem) {
     .grid { columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .tile { margin: 0; aspect-ratio: 9 / 16 !important; }
-    .tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+    #grid .tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+    /* Foto's: liggende foto's over de volle breedte in hun eigen verhouding, staande per twee. */
+    #fotogrid { grid-auto-flow: dense; }
+    #fotogrid .tile.breed { grid-column: 1 / -1; aspect-ratio: 3 / 2 !important; }
+    #fotogrid .tile.alleen { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
   }
 
   /* ---------- contact ---------- */
@@ -307,6 +311,11 @@ const CONFIG = {
     { src: "fotos/amg.jpg", titel: "" },
     { src: "fotos/velglambo.jpg", titel: "" },
     { src: "fotos/interior.jpg", titel: "" },
+    { src: "fotos/woonkamer.jpg", titel: "" },
+    { src: "fotos/keuken-tuin.jpg", titel: "" },
+    { src: "fotos/gang.jpg", titel: "" },
+    { src: "fotos/keuken.jpg", titel: "" },
+    { src: "fotos/catcher.jpg", titel: "" },
   ],
   email: "tom@snapwithus360.com",
   // E-mail-login: null = geen login. endpoint = webapp-URL van het bezoekers-Sheet (zelfde als Keller Williams / demo).
@@ -391,7 +400,11 @@ fotos.forEach((item, i) => {
   tegel.setAttribute("aria-label", "View photo " + (i + 1) + (item.titel ? ": " + item.titel : ""));
   const img = document.createElement("img");
   img.decoding = "async"; img.alt = item.titel || "SNAP360 photo"; img.draggable = false;
-  img.addEventListener("load", () => { tegel.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight; });
+  img.addEventListener("load", () => {
+    tegel.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight;
+    tegel.classList.toggle("breed", img.naturalWidth > img.naturalHeight);
+    schik();
+  });
   img.addEventListener("error", () => {
     if (!img.dataset.vol) { img.dataset.vol = "1"; img.src = item.src; return; }   // geen thumb: gebruik de grote foto
     tegel.remove(); item.kapot = true; if (!fotogrid.children.length) $("fotokop").hidden = true;
@@ -405,6 +418,12 @@ fotos.forEach((item, i) => {
   fotogrid.append(tegel);
 });
 if (!fotos.length) $("fotokop").hidden = true;
+/* Telefoon: blijft er één staande foto zonder partner over, dan komt die gecentreerd. */
+function schik() {
+  const staand = [...fotogrid.querySelectorAll(".tile:not(.breed)")];
+  staand.forEach((t) => t.classList.remove("alleen"));
+  if (staand.length % 2) staand[staand.length - 1].classList.add("alleen");
+}
 
 /* ---------- speler ---------- */
 const speler = $("player");
