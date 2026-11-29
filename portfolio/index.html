@@ -271,7 +271,7 @@
   <button type="button" class="ctrl close" id="p-close" aria-label="Close">✕</button>
   <button type="button" class="ctrl prev" id="p-prev" aria-label="Previous video">←</button>
   <button type="button" class="ctrl next" id="p-next" aria-label="Next video">→</button>
-  <div class="stage"><video id="p-video" controls playsinline></video></div>
+  <div class="stage"><video id="p-video" controls playsinline controlslist="nodownload noplaybackrate" disablepictureinpicture></video></div>
 </dialog>
 
 <script>
@@ -460,6 +460,10 @@ if (CONFIG.login && CONFIG.login.endpoint) {
     toonPoort();
   });
 }
+
+/* ---------- rechterklik en slepen uit (niet in de invulvelden van de login) ---------- */
+document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input")) e.preventDefault(); });
+document.addEventListener("dragstart", (e) => { if (e.target.closest("video, img")) e.preventDefault(); });
 </script>
 </body>
 </html>
