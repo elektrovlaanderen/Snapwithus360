@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Opening your mail app… · SNAP360</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#111715;color:#e6ece9;font:16px/1.5 system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  .box{max-width:420px}
+  h1{font-size:20px;margin:0 0 8px}
+  p{color:#97a39e;margin:0 0 20px}
+  a.btn{display:inline-block;background:#4fbf9c;color:#0b1512;font-weight:600;text-decoration:none;padding:14px 22px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Opening your mail app…</h1>
+  <p>If nothing happens, tap the button. After sending, come back to the lead system.</p>
+  <a class="btn" id="go" href="#">Open email</a>
+</div>
+<script>
+// Relay for the SNAP360 lead system: the Claude app blocks mailto: links,
+// so the lead system opens this page and this page opens the mail app.
+// The email data travels in the #hash, which is never sent to the server.
+(function(){
+  var h = new URLSearchParams(location.hash.slice(1));
+  var to = h.get('to') || '', q = [];
+  ['cc','bcc','subject','body'].forEach(function(k){ var v = h.get(k); if (v) q.push(k + '=' + encodeURIComponent(v)); });
+  var url = 'mailto:' + encodeURIComponent(to).replace(/%40/g,'@') + (q.length ? '?' + q.join('&') : '');
+  document.getElementById('go').href = url;
+  history.replaceState(null, '', location.pathname); // clear the data from the address bar
+  location.href = url;
+})();
+</script>
+</body>
+</html>
