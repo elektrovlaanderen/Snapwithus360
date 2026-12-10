@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SNAP360 · Sports portraits</title>
+<meta name="description" content="Sports portraits and team photos by SNAP360, visual media company.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SNAP360">
+<meta property="og:title" content="SNAP360 · Sports portraits">
+<meta property="og:description" content="Sports portraits and team photos by SNAP360, visual media company.">
+<meta property="og:url" content="https://snapwithus360.com/portfolio/sport/">
+<meta property="og:image" content="https://snapwithus360.com/portfolio/sport/og-sport.jpg">
+<meta property="og:image:secure_url" content="https://snapwithus360.com/portfolio/sport/og-sport.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SNAP360 Visual Media Company, sports portraits">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://snapwithus360.com/portfolio/sport/og-sport.jpg">
+<meta name="twitter:title" content="SNAP360 · Sports portraits">
+<meta name="twitter:description" content="Sports portraits and team photos by SNAP360, visual media company.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Zelfde huisstijl als de SkyFit- en reels-pagina. */
+  :root {
+    --bg: #0b0a09;
+    --pane: #141210;
+    --edge: #2a2621;
+    --edge-soft: #1f1c19;
+    --text: #f3eee7;
+    --dim: #a59d92;
+    --faint: #6e675e;
+    --gold: #dd9a3e;
+    --font-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+    --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  p, h1 { margin: 0; }
+
+  .wrap {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 4rem max(16px, env(safe-area-inset-left, 0px));
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  /* ---------- kop ---------- */
+  .head { padding: max(3.5rem, env(safe-area-inset-top, 0px)) 0 2.4rem; display: grid; gap: 1.6rem; }
+  .logo { width: clamp(150px, 26vw, 220px); height: auto; display: block; }
+  .title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 7vw, 4.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .title em { font-style: normal; color: var(--gold); }
+  .intro { max-width: 44ch; color: var(--dim); font-size: 1.02rem; }
+
+  /* ---------- galerij (masonry via kolommen, elke video houdt z'n eigen verhouding) ---------- */
+  .grid { columns: 2; column-gap: 10px; }
+  @media (min-width: 46rem) { .grid { columns: 3; column-gap: 14px; } }
+  .tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 0;
+    border: 1px solid var(--edge-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--pane);
+    aspect-ratio: 9 / 16;
+    break-inside: avoid;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  @media (min-width: 46rem) { .tile { margin-bottom: 14px; } }
+  .tile video { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+  .tile:hover video { transform: scale(1.03); }
+  .tile::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(11,10,9,0.75), transparent 40%);
+    pointer-events: none;
+  }
+  .tile .meta {
+    position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .tile .name { font-weight: 600; font-size: 0.92rem; }
+  .tile .play {
+    margin-left: auto;
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(11,10,9,0.55);
+    border: 1px solid rgba(243,238,231,0.25);
+    backdrop-filter: blur(6px);
+    flex: none;
+  }
+  .tile:hover .play, .tile:focus-visible .play { background: var(--gold); border-color: var(--gold); color: #1a1208; }
+  .tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .sec { margin: 0 0 1rem; }
+  .sec.foto { margin-top: 3rem; }
+  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; -webkit-user-select: none; user-select: none; }
+  .tile:hover img { transform: scale(1.03); }
+  .stage img { display: block; max-width: 100%; max-height: calc(100dvh - 136px); border-radius: 10px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .note { margin-top: 1.2rem; color: var(--faint); font-size: 0.85rem; }
+
+  /* Telefoon: nette rijen met gelijke staande tegels i.p.v. masonry, zodat de onderkant recht eindigt.
+     Bij een oneven aantal staat de laatste video gecentreerd. */
+  @media (max-width: 45.99rem) {
+    .grid { columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .tile { margin: 0; aspect-ratio: 9 / 16 !important; }
+    #grid .tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+    /* Foto's: liggende foto's over de volle breedte in hun eigen verhouding, staande per twee. */
+    #fotogrid { grid-auto-flow: dense; }
+    #fotogrid .tile.breed { grid-column: 1 / -1; aspect-ratio: 3 / 2 !important; }
+    #fotogrid .tile.alleen { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+  }
+
+  /* ---------- contact ---------- */
+  .foot {
+    margin-top: 3.5rem;
+    padding: 1.8rem;
+    background: var(--pane);
+    border: 1px solid var(--edge-soft);
+    border-radius: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem;
+  }
+  .foot h2 { margin: 0.3rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  @media (max-width: 45.99rem) {
+    .foot { margin-top: 2.5rem; padding: 1.4rem; }
+    .links { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .btn { justify-content: center; }
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--edge);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: #1a1208; }
+  .btn:hover { border-color: var(--gold); }
+
+  /* ---------- speler (volledig scherm) ---------- */
+  dialog.player {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: rgba(6,5,4,0.96);
+    color: var(--text);
+  }
+  dialog.player::backdrop { background: rgba(6,5,4,0.96); }
+  .stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px 16px 72px; }
+  .stage video {
+    display: block; width: auto; height: auto;
+    max-width: 100%; max-height: calc(100dvh - 136px);
+    border-radius: 10px; background: #000;
+  }
+  .ctrl {
+    position: absolute; z-index: 2;
+    width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(20,18,16,0.8);
+    border: 1px solid var(--edge);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1.2rem;
+  }
+  .ctrl:hover { border-color: var(--gold); color: var(--gold); }
+  .close { top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; }
+  .prev, .next { top: 50%; transform: translateY(-50%); }
+  .prev { left: 14px; }
+  .next { right: 14px; }
+  @media (max-width: 40rem) {
+    .prev, .next { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: none; }
+    .prev { left: calc(50% - 56px); }
+    .next { right: calc(50% - 56px); }
+  }
+  .counter {
+    position: absolute; top: max(24px, env(safe-area-inset-top, 0px)); left: 18px;
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; color: var(--dim);
+  }
+  .counter b { color: var(--text); font-weight: 500; }
+
+  /* ---------- e-mail-login (zelfde werking als Keller Williams / demo) ---------- */
+  .poort { position: fixed; inset: 0; z-index: 50; background: rgba(10,9,8,0.92); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+  .poortbox { width: 100%; max-width: 420px; background: var(--pane); border: 1px solid var(--edge); border-radius: 14px; padding: 26px 22px; }
+  .poortbox .logo { width: 150px; margin-bottom: 1.2rem; }
+  .poortbox h2 { margin: 0 0 0.4rem; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.1; letter-spacing: -0.02em; }
+  .poortbox p { color: var(--dim); font-size: 0.92rem; margin: 0 0 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.88rem; font-weight: 500; margin-bottom: 6px; }
+  .field input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--edge); background: var(--bg);
+    color: var(--text); font: inherit; font-size: 16px; }
+  .field input:focus { outline: none; border-color: var(--gold); }
+  .field input.bad { border-color: #e5674f; }
+  .err { color: #e5674f; font-size: 0.88rem; margin: 4px 0 12px; display: none; }
+  .err.on { display: block; }
+  .poortbox .btn { width: 100%; justify-content: center; border: 0; cursor: pointer; font-family: inherit; font-size: 1rem; padding: 0.9rem 1.2rem; }
+  .ingelogd { color: var(--faint); font-size: 0.82rem; }
+  .ingelogd button { background: none; border: 0; padding: 0; color: var(--gold); font: inherit; text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="poort" id="poort" style="display:none" role="dialog" aria-modal="true" aria-labelledby="poortTitel">
+  <form class="poortbox" id="poortForm" novalidate>
+    <img class="logo" src="https://snapwithus360.com/Assets/logo/logo-full.png" alt="SNAP360 Visual Media Company" width="570" height="200">
+    <h2 id="poortTitel">Welcome</h2>
+    <p>Enter your name and email to view our sports work. We only use it so we know who to follow up with.</p>
+    <div class="field"><label for="poortNaam">Name</label>
+      <input type="text" id="poortNaam" autocomplete="name" placeholder="First and last name" required></div>
+    <div class="field"><label for="poortEmail">Email</label>
+      <input type="email" id="poortEmail" autocomplete="email" placeholder="name@example.com" required></div>
+    <div class="err" id="poortErr">Please enter your name and a valid email address.</div>
+    <button type="submit" class="btn gold">View our work</button>
+  </form>
+</div>
+<main class="wrap">
+
+  <header class="head">
+    <img class="logo" src="https://snapwithus360.com/Assets/logo/logo-full.png" alt="SNAP360 Visual Media Company" width="570" height="200">
+    <div>
+      <p class="label">Sports portraits</p>
+      <h1 class="title">Media day, <em>in the spotlight.</em></h1>
+    </div>
+    <p class="intro">A selection of player portraits and team photos from our club media days. Tap any photo to see it full screen.</p>
+    <p class="ingelogd" id="ingelogd" hidden></p>
+  </header>
+
+  <section class="grid" id="grid" aria-label="Videos" hidden></section>
+  <p class="note" id="note" hidden></p>
+
+  <p class="label sec" id="fotokop">Photography</p>
+  <section class="grid" id="fotogrid" aria-label="Photos"></section>
+
+  <footer class="foot">
+    <div>
+      <p class="label">Let's talk</p>
+      <h2>Want something like this?</h2>
+    </div>
+    <div class="links">
+      <a class="btn gold" id="c-mail" href="#">Email us</a>
+      <a class="btn" id="c-wa" href="#">WhatsApp</a>
+    </div>
+  </footer>
+
+</main>
+
+<dialog class="player" id="player" aria-label="Video player">
+  <span class="counter" id="counter"></span>
+  <button type="button" class="ctrl close" id="p-close" aria-label="Close">✕</button>
+  <button type="button" class="ctrl prev" id="p-prev" aria-label="Previous video">←</button>
+  <button type="button" class="ctrl next" id="p-next" aria-label="Next video">→</button>
+  <div class="stage"><img id="p-img" alt="" hidden><video id="p-video" controls playsinline controlslist="nodownload noplaybackrate" disablepictureinpicture></video></div>
+</dialog>
+
+<script>
+/* Alles wat je wil aanpassen staat hier.
+   Een video toevoegen: kopieer een regel { src: "...", titel: "..." }.
+   - Dropbox: plak de gedeelde link (Dropbox > Delen > Link kopiëren), de pagina zet die zelf om zodat hij afspeelt.
+   - titel mag leeg blijven ("") als je geen naam onder de video wil. */
+const CONFIG = {
+  videos: [],
+  /* Foto's: zet het bestand in /portfolio/fotos/ en een kleinere versie (± 900 px) in /portfolio/fotos/thumbs/ met dezelfde naam. */
+  fotos: [
+    { src: "../fotos/sport-football.jpg", titel: "" },
+    { src: "../fotos/sport-23.jpg", titel: "" },
+    { src: "../fotos/sport-kneel.jpg", titel: "" },
+    { src: "../fotos/sport-shotguns.jpg", titel: "" },
+    { src: "../fotos/sport-helmet.jpg", titel: "" },
+    { src: "../fotos/catcher.jpg", titel: "" },
+    { src: "../fotos/sport-catcher-orange.jpg", titel: "" },
+    { src: "../fotos/sport-ethan.jpg", titel: "" },
+    { src: "../fotos/sport-ethan-face.jpg", titel: "" },
+    { src: "../fotos/sport-knights.jpg", titel: "" },
+    { src: "../fotos/sport-knights-dugout.jpg", titel: "" },
+    { src: "../fotos/sport-condors.jpg", titel: "" },
+    { src: "../fotos/sport-condors-6.jpg", titel: "" },
+    { src: "../fotos/sport-dalan.jpg", titel: "" },
+    { src: "../fotos/sport-condors-kid-ball.jpg", titel: "" },
+    { src: "../fotos/sport-condors-kid.jpg", titel: "" },
+    { src: "../fotos/sport-condors-girls.jpg", titel: "" },
+    { src: "../fotos/sport-vb-team.jpg", titel: "" },
+    { src: "../fotos/sport-vb-1.jpg", titel: "" },
+    { src: "../fotos/sport-vb-6.jpg", titel: "" },
+    { src: "../fotos/sport-gym-trio.jpg", titel: "" },
+    { src: "../fotos/sport-gym-duo.jpg", titel: "" },
+    { src: "../fotos/sport-acro-trio.jpg", titel: "" },
+    { src: "../fotos/sport-gym-lift.jpg", titel: "" },
+  ],
+  email: "tom@snapwithus360.com",
+  // E-mail-login: null = geen login. endpoint = webapp-URL van het bezoekers-Sheet (zelfde als Keller Williams / demo).
+  login: { endpoint: "https://script.google.com/macros/s/AKfycbwhV_9YS953NzesHqH7SbS3hX6R3bz-WBklUd6s4GozcwiK_Roen18UraZ6Lv_reHFz/exec", pagina: "portfolio-sport", groep: "Portfolio Sport" },
+  whatsapp: "+1 (702) 881-0971",
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* Contact */
+$("c-mail").href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Project with SNAP360");
+$("c-wa").href = "https://wa.me/" + CONFIG.whatsapp.replace(/\D/g, "");
+
+/* Dropbox-deellinks omzetten naar een link die rechtstreeks in de pagina afspeelt (raw=1). */
+const direct = (link) => {
+  try {
+    const u = new URL(link.trim());
+    if (/(^|\.)dropbox\.com$/.test(u.hostname)) { u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); }
+    return u.toString();
+  } catch (e) { return link; }
+};
+
+const lijst = CONFIG.videos.filter((v) => v.src && v.src.trim()).map((v) => ({ src: direct(v.src), titel: v.titel || "" }));
+const grid = $("grid");
+const stil = matchMedia("(prefers-reduced-motion: reduce)");
+const PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+/* ---------- tegels ---------- */
+const zicht = new IntersectionObserver((items) => {
+  for (const it of items) {
+    const v = it.target.querySelector("video");
+    if (it.isIntersecting && !stil.matches && !$("player").open) v.play().catch(() => {});
+    else v.pause();
+  }
+}, { threshold: 0.35 });
+
+lijst.forEach((item, i) => {
+  const tegel = document.createElement("button");
+  tegel.type = "button";
+  tegel.className = "tile";
+  tegel.setAttribute("aria-label", "Play video " + (i + 1) + (item.titel ? ": " + item.titel : ""));
+
+  const film = document.createElement("video");
+  film.muted = true; film.loop = true; film.playsInline = true;
+  film.setAttribute("muted", ""); film.setAttribute("playsinline", "");
+  film.preload = "metadata";
+  film.src = item.src + (item.src.includes("#") ? "" : "#t=0.1");
+
+  /* Tegel krijgt de echte verhouding van de video (staand, liggend of vierkant). */
+  film.addEventListener("loadedmetadata", () => {
+    if (film.videoWidth && film.videoHeight) tegel.style.aspectRatio = film.videoWidth + " / " + film.videoHeight;
+  });
+  /* Video die niet laadt (link verlopen of verwijderd): tegel verdwijnt. */
+  film.addEventListener("error", () => { tegel.remove(); item.kapot = true; leeg(); });
+
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.innerHTML = (item.titel ? '<span class="name"></span>' : "") + '<span class="play">' + PLAY + "</span>";
+  if (item.titel) meta.querySelector(".name").textContent = item.titel;
+
+  tegel.append(film, meta);
+  tegel.addEventListener("click", () => open(i));
+  grid.append(tegel);
+  zicht.observe(tegel);
+});
+
+function leeg() {
+  if (!grid.children.length) {
+    $("note").hidden = false;
+    $("note").textContent = "No videos could be loaded right now.";
+  }
+}
+
+/* ---------- foto-tegels ---------- */
+const fotos = (CONFIG.fotos || []).filter((f) => f.src && f.src.trim()).map((f) => ({ src: f.src.trim(), titel: f.titel || "" }));
+const fotogrid = $("fotogrid");
+const duim = (src) => src.replace(/([^/]+)$/, "thumbs/$1");
+fotos.forEach((item, i) => {
+  const tegel = document.createElement("button");
+  tegel.type = "button";
+  tegel.className = "tile";
+  tegel.setAttribute("aria-label", "View photo " + (i + 1) + (item.titel ? ": " + item.titel : ""));
+  const img = document.createElement("img");
+  img.decoding = "async"; img.alt = item.titel || "SNAP360 photo"; img.draggable = false;
+  img.addEventListener("load", () => {
+    tegel.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight;
+    tegel.classList.toggle("breed", img.naturalWidth > img.naturalHeight);
+    schik();
+  });
+  img.addEventListener("error", () => {
+    if (!img.dataset.vol) { img.dataset.vol = "1"; img.src = item.src; return; }   // geen thumb: gebruik de grote foto
+    tegel.remove(); item.kapot = true; if (!fotogrid.children.length) $("fotokop").hidden = true;
+  });
+  img.src = duim(item.src);
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  if (item.titel) { const n = document.createElement("span"); n.className = "name"; n.textContent = item.titel; meta.append(n); }
+  tegel.append(img, meta);
+  tegel.addEventListener("click", () => open(i, fotos));
+  fotogrid.append(tegel);
+});
+if (!fotos.length) $("fotokop").hidden = true;
+/* Telefoon: blijft er één staande foto zonder partner over, dan komt die gecentreerd. */
+function schik() {
+  const staand = [...fotogrid.querySelectorAll(".tile:not(.breed)")];
+  staand.forEach((t) => t.classList.remove("alleen"));
+  if (staand.length % 2) staand[staand.length - 1].classList.add("alleen");
+}
+
+/* ---------- speler ---------- */
+const speler = $("player");
+const pv = $("p-video");
+const pi = $("p-img");
+let nu = 0;
+let set = lijst;   // lijst = video's, fotos = foto's
+const werkend = () => set.map((v, i) => i).filter((i) => !set[i].kapot);
+
+function toon(i) {
+  nu = i;
+  const w = werkend();
+  const foto = set === fotos;
+  pv.hidden = foto; pi.hidden = !foto;
+  if (foto) { pv.pause(); pi.src = set[i].src; pi.alt = set[i].titel || "SNAP360 photo"; }
+  else { pv.src = set[i].src; pv.muted = false; pv.play().catch(() => {}); }
+  $("counter").innerHTML = "<b>" + String(w.indexOf(i) + 1).padStart(2, "0") + "</b> / " + String(w.length).padStart(2, "0") +
+    (set[i].titel ? " · " + set[i].titel.toUpperCase() : "");
+  const meer = w.length > 1;
+  $("p-prev").hidden = !meer; $("p-next").hidden = !meer;
+}
+function open(i, welke) {
+  set = welke || lijst;
+  speler.setAttribute("aria-label", set === fotos ? "Photo viewer" : "Video player");
+  grid.querySelectorAll("video").forEach((v) => v.pause());
+  speler.showModal();
+  toon(i);
+}
+function stap(r) {
+  const w = werkend();
+  toon(w[(w.indexOf(nu) + r + w.length) % w.length]);
+}
+$("p-close").addEventListener("click", () => speler.close());
+$("p-prev").addEventListener("click", () => stap(-1));
+$("p-next").addEventListener("click", () => stap(1));
+speler.addEventListener("close", () => {
+  pv.pause(); pv.removeAttribute("src"); pv.load(); pi.removeAttribute("src");
+  /* tegels in beeld weer laten spelen */
+  grid.querySelectorAll(".tile").forEach((t) => { zicht.unobserve(t); zicht.observe(t); });
+});
+speler.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { e.preventDefault(); stap(1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); stap(-1); }
+});
+/* Klik naast de video sluit de speler. */
+speler.addEventListener("click", (e) => { if (e.target.classList.contains("stage")) speler.close(); });
+/* Swipen op telefoon */
+let x0 = null;
+speler.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+speler.addEventListener("touchend", (e) => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0; x0 = null;
+  if (Math.abs(dx) > 60) stap(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+/* ---------- e-mail-login (zelfde bezoekers-Sheet als Keller Williams / demo) ---------- */
+let bezoeker = null;
+const loginSleutel = () => "s360_login_" + ((CONFIG.login && CONFIG.login.pagina) || "pagina");
+function logBezoek(actie, detail) {
+  const L = CONFIG.login;
+  if (!L || !bezoeker || !L.endpoint || !L.endpoint.startsWith("http")) return;
+  try {
+    fetch(L.endpoint, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ email: bezoeker.email, naam: bezoeker.naam, pagina: L.pagina, groep: L.groep || L.pagina, actie, detail: detail || "" }) })
+      .catch(() => {});
+  } catch (e) {}
+}
+function toonIngelogd() {
+  const r = $("ingelogd");
+  r.textContent = "Signed in as " + bezoeker.email + " · ";
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "nietIk"; b.textContent = "Not you?";
+  r.append(b); r.hidden = false;
+}
+function toonPoort() {
+  $("poort").style.display = "flex";
+  setTimeout(() => $("poortNaam").focus(), 50);
+}
+if (CONFIG.login && CONFIG.login.endpoint) {
+  try { const o = JSON.parse(localStorage.getItem(loginSleutel()) || "null"); if (o && o.email && o.naam) bezoeker = o; } catch (e) {}
+  if (bezoeker) { toonIngelogd(); logBezoek("bezoek", "terug"); }
+  else toonPoort();
+  $("poortForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = $("poortEmail").value.trim(), naam = $("poortNaam").value.trim();
+    const naamFout = naam.length < 2, mailFout = !/^\S+@\S+\.\S+$/.test(email);
+    $("poortNaam").classList.toggle("bad", naamFout);
+    $("poortEmail").classList.toggle("bad", mailFout);
+    if (naamFout || mailFout) { $("poortErr").classList.add("on"); return; }
+    $("poortErr").classList.remove("on");
+    bezoeker = { email, naam };
+    try { localStorage.setItem(loginSleutel(), JSON.stringify(bezoeker)); } catch (e) {}
+    $("poort").style.display = "none";
+    toonIngelogd();
+    logBezoek("bezoek", "nieuw");
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.id !== "nietIk") return;
+    try { localStorage.removeItem(loginSleutel()); } catch (err) {}
+    bezoeker = null; $("poortEmail").value = ""; $("poortNaam").value = "";
+    $("ingelogd").hidden = true;
+    toonPoort();
+  });
+}
+
+/* ---------- rechterklik en slepen uit (niet in de invulvelden van de login) ---------- */
+document.addEventListener("contextmenu", (e) => { if (!e.target.closest("input")) e.preventDefault(); });
+document.addEventListener("dragstart", (e) => { if (e.target.closest("video, img")) e.preventDefault(); });
+</script>
+</body>
+</html>
