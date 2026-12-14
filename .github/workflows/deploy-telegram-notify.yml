@@ -3,7 +3,7 @@ name: Deploy Telegram notify worker
 on:
   push:
     branches: [main]
-    paths: ["telegram-notify/**", "admin/**", ".github/workflows/deploy-telegram-notify.yml"]
+    paths: ["telegram-notify/**", "admin/**", "call/**", "boeken/**", "scripts/**", ".github/workflows/deploy-telegram-notify.yml"]
   workflow_dispatch:
 
 jobs:
@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Code controleren (dashboard, boekingspagina's, worker)
+        run: node scripts/check-js.mjs
       - uses: cloudflare/wrangler-action@v3
         with:
           workingDirectory: telegram-notify
