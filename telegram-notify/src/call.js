@@ -13,7 +13,8 @@
 // Geboekte slots worden bewaard in R2 als calls/slot/<UTC-start>.json,
 // zodat niemand twee keer hetzelfde uur kan boeken.
 
-import { sendMail, decisionMail, customerMail } from "./mail.js";
+import { sendMail, decisionMail, customerMail, hostMail } from "./mail.js";
+import { zoomEnabled, createZoomMeeting, moveZoomMeeting, deleteZoomMeeting } from "./zoom.js";
 import { packageFor, formatPrice } from "./packages.js";
 
 const SLOT_PREFIX = "calls/slot/";
@@ -157,6 +158,9 @@ export async function handleBook(env, body) {
   if (body._gotcha) return { spam: true };
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { status: 400, error: "invalid" };
   if (kind === "shoot" && address.length < 5) return { status: 400, error: "address" };
+  const via = kind === "call" && body.via === "zoom" ? "zoom" : "phone";
+  const phone = String(body.phone || "").trim().slice(0, 40);
+  if (kind === "call" && via === "phone" && phone.replace(/\D/g, "").length < 7) return { status: 400, error: "phone" };
   if (!env.BOOKINGS) return { status: 500, error: "no_storage" };
   if (!(await freeSlots(env, cfg)).includes(start)) return { status: 409, error: "unavailable" };
   if (await env.BOOKINGS.head(`${SLOT_PREFIX}${start}.json`)) return { status: 409, error: "taken" };
@@ -169,7 +173,8 @@ export async function handleBook(env, body) {
     buffer: cfg.buffer,
     name,
     email,
-    phone: String(body.phone || "").trim().slice(0, 40),
+    phone,
+    ...(kind === "call" ? { via } : {}),
     topic: kind === "shoot" ? pkg.label : String(body.topic || "").trim().slice(0, 80),
     note: String(body.note || "").trim().slice(0, 1500),
     visitorTz: String(body.tz || "").slice(0, 60),
@@ -201,6 +206,8 @@ export function bookingEvent(b, cfg) {
     if (b.propertyType) extra["Type pand"] = b.propertyType;
     if (b.package) extra["Prijs"] = `${formatPrice(b.package)} ${b.package.priceNote || ""}`.trim();
   }
+  if (!shoot) extra["Via"] = b.via === "zoom" ? "🎥 Zoom" : "📞 Telefoon (jij belt)";
+  if (b.meetLink) extra["Zoom-link"] = b.meetLink;
   if (b.visitorTz && b.visitorTz !== cfg.tz) extra["Tijd bij klant"] = `${formatIn(b.start, b.visitorTz)} (${b.visitorTz})`;
   if (cfg.tz !== "Europe/Brussels") extra["Belgische tijd"] = formatIn(b.start, "Europe/Brussels");
   const page = shoot ? (cfg.region === "us" ? "us/book" : "boeken") : (cfg.region === "us" ? "us/call" : "call");
@@ -276,6 +283,9 @@ export async function decideBooking(env, start, accepted, { renderEvent, tg }, t
   b.status = accepted ? "accepted" : "declined";
   b.decidedAt = new Date().toISOString();
 
+  // Zoom gekozen: eerst de meeting aanmaken, zodat de link in de mail en de agenda staat
+  const zoomLine = accepted && b.kind !== "shoot" && b.via === "zoom" ? await attachZoom(env, b) : "";
+
   let mailLine = "";
   if (b.email) {
     try {
@@ -288,6 +298,8 @@ export async function decideBooking(env, start, accepted, { renderEvent, tg }, t
       mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
     }
   }
+
+  const hostLine = accepted && b.kind !== "shoot" ? await notifyHost(env, b, "accepted") : "";
 
   const json = JSON.stringify(b, null, 2);
   const meta = { httpMetadata: { contentType: "application/json" } };
@@ -304,7 +316,7 @@ export async function decideBooking(env, start, accepted, { renderEvent, tg }, t
   if (msg && tg) {
     const status = (accepted
       ? "✅ <b>Geaccepteerd</b>"
-      : "❌ <b>Geweigerd</b> · het uur is weer vrij in je agenda") + mailLine;
+      : "❌ <b>Geweigerd</b> · het uur is weer vrij in je agenda") + zoomLine + mailLine + hostLine;
     const buttons = [];
     const wa = waNumber(b.phone);
     if (wa) {
@@ -322,7 +334,7 @@ export async function decideBooking(env, start, accepted, { renderEvent, tg }, t
       reply_markup: { inline_keyboard: buttons },
     }).catch(() => {});
   }
-  return { booking: b, accepted, mailLine };
+  return { booking: b, accepted, mailLine: zoomLine + mailLine + hostLine };
 }
 
 // Geaccepteerde call verplaatsen naar een nieuw vrij moment.
@@ -344,6 +356,12 @@ export async function rescheduleBooking(env, oldStart, newStart, { renderEvent, 
   b.rescheduledAt = new Date().toISOString();
   delete b.mailError;
 
+  let zoomLine = "";
+  if (b.zoomId) {
+    try { await moveZoomMeeting(env, b); zoomLine = "\n🎥 Zoom-meeting verplaatst (zelfde link)"; }
+    catch (err) { zoomLine = `\n⚠️ Zoom-meeting niet verplaatst (${esc(String(err.message || err).slice(0, 120))}), pas hem zelf aan in Zoom`; }
+  }
+
   let mailLine = "";
   if (b.email) {
     try {
@@ -355,6 +373,7 @@ export async function rescheduleBooking(env, oldStart, newStart, { renderEvent, 
       mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
     }
   }
+  if (b.kind !== "shoot") mailLine += zoomLine + (await notifyHost(env, b, "rescheduled"));
   await putSlot(env, b);
   await env.BOOKINGS.delete(oldKey);
 
@@ -382,6 +401,12 @@ export async function cancelBooking(env, start, { renderEvent, tg }) {
   b.status = "cancelled";
   b.cancelledAt = new Date().toISOString();
 
+  let zoomLine = "";
+  if (b.zoomId) {
+    try { await deleteZoomMeeting(env, b); zoomLine = "\n🎥 Zoom-meeting verwijderd"; }
+    catch (err) { zoomLine = `\n⚠️ Zoom-meeting niet verwijderd (${esc(String(err.message || err).slice(0, 120))})`; }
+  }
+
   let mailLine = "";
   if (b.email) {
     try {
@@ -393,6 +418,7 @@ export async function cancelBooking(env, start, { renderEvent, tg }) {
       mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
     }
   }
+  if (b.kind !== "shoot") mailLine += zoomLine + (await notifyHost(env, b, "cancelled"));
   await env.BOOKINGS.put(`calls/declined/${start}-${b.id}.json`, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
   await env.BOOKINGS.delete(key);
 
@@ -456,28 +482,72 @@ export { SLOT_PREFIX };
 
 // ---------- Agenda-bestand (.ics) voor Apple Agenda / Outlook ----------
 
-export function buildIcs(b, cancel = false) {
+export function buildIcs(b, cancel = false, host = false) {
   const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
   const en = b.lang === "en";
   const shoot = b.kind === "shoot";
   const pk = b.package ? ` – ${b.package.label}` : "";
-  const title = shoot ? (en ? `Photo shoot SNAP360${pk}` : `Fotoshoot SNAP360${pk}`) : en ? "Call with SNAP360" : "Call met SNAP360";
+  const title = host
+    ? `${b.via === "zoom" ? "Zoom" : "Bellen"}: ${b.name}${b.topic ? ` (${b.topic})` : ""}`
+    : shoot ? (en ? `Photo shoot SNAP360${pk}` : `Fotoshoot SNAP360${pk}`) : en ? "Call with SNAP360" : "Call met SNAP360";
   const icsEsc = (t) => String(t).replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SNAP360//Call//NL", "CALSCALE:GREGORIAN", cancel ? "METHOD:CANCEL" : "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${b.id}@snapwithus360.com`,
+    `UID:${b.id}${host ? "-host" : ""}@snapwithus360.com`,
     `SEQUENCE:${(b.sequence || 0) + (cancel ? 1 : 0)}`,
     cancel ? "STATUS:CANCELLED" : "STATUS:CONFIRMED",
     `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`,
     `SUMMARY:${icsEsc(title)}`,
-    ...(shoot && b.address ? [`LOCATION:${icsEsc(b.address)}`] : []),
-    "DESCRIPTION:snapwithus360.com · +32 476 61 10 99",
+    ...(shoot && b.address ? [`LOCATION:${icsEsc(b.address)}`] : b.meetLink ? [`LOCATION:${icsEsc(b.meetLink)}`, `URL:${b.meetLink}`] : []),
+    `DESCRIPTION:${icsEsc(host ? hostDescription(b) : (b.meetLink ? `Zoom: ${b.meetLink}\n` : b.via === "phone" && !shoot && b.phone ? (en ? `We'll call you at ${b.phone}\n` : `We bellen je op ${b.phone}\n`) : "") + "snapwithus360.com · +32 476 61 10 99")}`,
     "ORGANIZER;CN=SNAP360:mailto:info@snap360us.com",
     ...(cancel ? [] : ["BEGIN:VALARM", shoot ? "TRIGGER:-PT2H" : "TRIGGER:-PT15M", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(title)}`, "END:VALARM"]),
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
+}
+
+function hostDescription(b) {
+  return [
+    b.meetLink && `Zoom: ${b.meetLink}`,
+    b.zoomPassword && `Wachtwoord: ${b.zoomPassword}`,
+    b.via === "phone" && b.phone && `Bellen naar: ${b.phone}`,
+    `${b.name} · ${b.email}${b.phone && b.via === "zoom" ? ` · ${b.phone}` : ""}`,
+    b.topic, b.note,
+  ].filter(Boolean).join("\n");
+}
+
+// Zoom-meeting voor een geaccepteerde call. Zet b.meetLink en geeft een regel voor Telegram terug.
+async function attachZoom(env, b) {
+  if (b.meetLink) return "";
+  if (zoomEnabled(env)) {
+    try {
+      const m = await createZoomMeeting(env, b);
+      b.zoomId = m.id; b.meetLink = m.joinUrl; b.zoomPassword = m.password;
+      return "\n🎥 Zoom-meeting aangemaakt";
+    } catch (err) {
+      console.error(JSON.stringify({ action: "zoom", error: String(err.message || err) }));
+      if (env.ZOOM_LINK) b.meetLink = env.ZOOM_LINK;
+      return `\n⚠️ Zoom-meeting niet aangemaakt (${esc(String(err.message || err).slice(0, 120))})` +
+        (b.meetLink ? ", vaste Zoom-link gebruikt" : ", stuur zelf een link");
+    }
+  }
+  if (env.ZOOM_LINK) { b.meetLink = env.ZOOM_LINK; return ""; }
+  return "\n⚠️ Zoom is niet gekoppeld: stuur zelf een link";
+}
+
+// Kopie naar jezelf (met agenda-uitnodiging), zodat de call + Zoom-link ook in jouw agenda staat.
+async function notifyHost(env, b, kind) {
+  const to = env.OWNER_EMAIL;
+  if (!to) return "";
+  try {
+    await sendMail(env, hostMail(b, kind, to, callConfig(env, b.region, b.kind, b.minutes).tz));
+    return `\n📅 Agenda-uitnodiging naar ${esc(to)}`;
+  } catch (err) {
+    console.error(JSON.stringify({ action: "hostMail", error: String(err.message || err) }));
+    return "\n⚠️ Agenda-uitnodiging voor jezelf niet verstuurd";
+  }
 }
 
 export function icsUrl(b) {

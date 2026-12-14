@@ -100,3 +100,33 @@ Elke melding komt in de bucket als `<type>/<datum>/<id>.json`, bv. `booking/2026
   met domain-wide delegation voor scope `https://www.googleapis.com/auth/gmail.send`.
 - De deploy zet `GOOGLE_SA` als worker-secret en registreert de Telegram-webhook automatisch.
 - GOOGLE_SA ingesteld op 2026-12-14.
+
+## Zoom: automatisch een meeting per call
+
+Kiest een klant op /call voor **Zoom** en accepteer jij de call (Telegram of dashboard), dan:
+- maakt de worker een eigen Zoom-meeting aan op dat uur;
+- krijgt de klant de link (en de code) in de bevestigingsmail en in de agendaknoppen;
+- krijg jij een mail met agenda-uitnodiging op `OWNER_EMAIL` (wrangler.toml), en de link staat ook in Telegram;
+- verplaats je de call, dan schuift de meeting mee (zelfde link); annuleer je, dan wordt de meeting verwijderd.
+
+Kiest de klant **telefoon**, dan staat het nummer in jouw uitnodiging en in Telegram.
+
+### Zoom-app aanmaken (eenmalig, ±5 min)
+1. Ga naar https://marketplace.zoom.us → **Develop → Build App** → kies **Server-to-Server OAuth App**.
+2. Geef een naam (bv. `SNAP360 boekingen`), vul bij *Information* je naam en e-mail in.
+3. Bij **Scopes** → *Add Scopes* → zoek **Meeting** en vink aan: meetings aanmaken, bijwerken en verwijderen
+   (`meeting:write:meeting`, `meeting:update:meeting`, `meeting:delete:meeting`, of de `:admin`-varianten).
+4. **Activation** → *Activate your app*.
+5. Neem van de pagina **App Credentials** de drie waarden over als GitHub-secrets
+   (Settings → Secrets and variables → Actions):
+
+| Secret | Waarde |
+|---|---|
+| `ZOOM_ACCOUNT_ID` | Account ID |
+| `ZOOM_CLIENT_ID` | Client ID |
+| `ZOOM_CLIENT_SECRET` | Client Secret |
+
+Daarna: push naar `main` (of start de workflow handmatig). Zonder deze secrets gebruikt de worker de vaste `ZOOM_LINK`,
+of zegt de mail dat de link nog volgt (en waarschuwt Telegram je).
+
+Let op: met een gratis Zoom-account duurt elke meeting max. 40 min. Voor een call van 30 min is dat genoeg.

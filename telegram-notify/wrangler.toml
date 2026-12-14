@@ -9,6 +9,11 @@ routes = [{ pattern = "notify.snap360us.com", custom_domain = true }]
 # Komma-gescheiden lijst van je website-domeinen (leeg = alles toegestaan)
 # Afzender van bevestigingsmails (mailbox in je Google Workspace)
 MAIL_FROM = "info@snap360us.com"
+# Vaste Zoom-link (persoonlijke vergaderruimte) voor calls waarbij de klant Zoom kiest.
+# Leeg = de mail zegt dat de link nog volgt.
+ZOOM_LINK = ""
+# Hier krijg jij een kopie + agenda-uitnodiging van elke geaccepteerde/verplaatste/geannuleerde call
+OWNER_EMAIL = "tom@snapwithus360.com"
 ALLOWED_ORIGINS = "https://snapwithus360.com,https://www.snapwithus360.com,https://elektrovlaanderen.github.io"
 
 # R2-bucket waar elke melding als JSON bewaard wordt.

@@ -83,7 +83,7 @@ h1 span{color:var(--gold)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:560px){.row2{grid-template-columns:1fr}}
 .fg{display:flex;flex-direction:column;gap:7px}
-.fg label{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.fg label,.fg .lbl{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.35)}
 .fg input,.fg textarea,.fg select{background:rgba(255,255,255,.04);border:1px solid var(--border-d);border-radius:var(--r);padding:12px 14px;color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color .2s}
 .fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(221,154,62,.55)}
 .fg textarea{resize:vertical;min-height:96px}
@@ -92,6 +92,12 @@ h1 span{color:var(--gold)}
 .fsub{background:var(--gold);color:#000;border:none;padding:15px;border-radius:var(--r);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s;width:100%}
 .fsub:hover{background:var(--gold-light)}
 .fsub:disabled{opacity:.6;cursor:wait}
+.via{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.via label{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1px solid var(--border-d);border-radius:var(--r);background:rgba(255,255,255,.03);color:#fff;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:0;text-transform:none;transition:all .2s}
+.via label:hover{border-color:rgba(221,154,62,.5)}
+.via input{position:absolute;opacity:0;pointer-events:none}
+.via input:checked+label{background:var(--gold);border-color:var(--gold);color:#000}
+.via input:focus-visible+label{outline:2px solid var(--gold-light);outline-offset:2px}
 .err{color:#E06C5A;font-size:14px;margin-top:4px;display:none}
 
 /* KLAAR */
@@ -169,6 +175,12 @@ button,a,input,select,textarea{touch-action:manipulation}
       <!-- stap 3: gegevens -->
       <form id="form" class="form" style="display:none" novalidate>
         <div class="picked"><span><span data-t="youPicked">Jouw moment:</span> <b id="pickedTxt"></b></span><button type="button" class="link-btn" id="change" data-t="change">Wijzig</button></div>
+        <div class="fg"><span class="lbl" data-t="lVia">Hoe wil je praten?</span>
+          <div class="via" role="radiogroup">
+            <input type="radio" name="via" id="via-phone" value="phone" checked><label for="via-phone" data-t="vPhone">📞 Telefoon</label>
+            <input type="radio" name="via" id="via-zoom" value="zoom"><label for="via-zoom" data-t="vZoom">🎥 Zoom</label>
+          </div>
+        </div>
         <div class="row2">
           <div class="fg"><label for="f-name" data-t="lName">Naam</label><input id="f-name" name="name" autocomplete="name" required></div>
           <div class="fg"><label for="f-email" data-t="lEmail">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
@@ -181,6 +193,7 @@ button,a,input,select,textarea{touch-action:manipulation}
               <option data-t="o2">Matterport 3D / FPV</option>
               <option data-t="o3">Sportportretten</option>
               <option data-t="o4">Social media / reels</option>
+              <option data-t="o6" value="event">Event / beurs filmen</option>
               <option data-t="o5">Iets anders</option>
             </select>
           </div>
@@ -215,11 +228,13 @@ button,a,input,select,textarea{touch-action:manipulation}
       eyebrow: "Vrijblijvend kennismaken", title: "Plan een <span>call</span>",
       lead: "Kies een moment dat jou past. We overlopen je project, je planning en wat je nodig hebt, zonder verkooppraatje.",
       whatH: "Hoe werkt het", min: "minuten", durS: "Kort en to the point.",
-      howB: "Telefoon of videocall", howS: "We bellen je op het nummer dat je opgeeft, of sturen een link.",
-      aboutB: "Vastgoed, sport of social", aboutS: "Foto, FPV, Matterport 3D, sportportretten en reels.",
+      howB: "Telefoon of videocall", howS: "Jij kiest: we bellen je op, of je krijgt een Zoom-link in je bevestigingsmail.",
+      aboutB: "Vastgoed, events, sport of social", aboutS: "Foto, video, FPV, Matterport 3D, eventfilms en reels.",
       wa: "Liever meteen chatten? WhatsApp →", pickH: "Kies een dag", timeH: "Kies een uur", tzL: "Tijden in",
       youPicked: "Jouw moment:", change: "Wijzig", lName: "Naam", lEmail: "E-mail", lPhone: "Telefoon", lTopic: "Waarover",
-      o1: "Vastgoedfotografie", o2: "Matterport 3D / FPV", o3: "Sportportretten", o4: "Social media / reels", o5: "Iets anders",
+      o1: "Vastgoedfotografie", o2: "Matterport 3D / FPV", o3: "Sportportretten", o4: "Social media / reels", o5: "Iets anders", o6: "Event / beurs filmen",
+      lVia: "Hoe wil je praten?", vPhone: "📞 Telefoon", vZoom: "🎥 Zoom", lPhoneReq: "Telefoon (we bellen jou)",
+      ePhone: "Vul je telefoonnummer in, dan bellen we je op het gekozen moment.",
       lNote: "Vertel kort over je project (optioneel)", confirm: "Bevestig call →", sending: "Bezig…",
       doneH: "Aanvraag ontvangen", doneS: "We bevestigen je moment zo snel mogelijk per e-mail. Iets veranderd? Stuur ons gerust een WhatsApp.",
       gcal: "Google Agenda", ics: "Apple / Outlook (.ics)", loading: "Tijden laden…",
@@ -233,11 +248,13 @@ button,a,input,select,textarea{touch-action:manipulation}
       eyebrow: "No-strings intro", title: "Book a <span>call</span>",
       lead: "Pick a time that works for you. We'll go over your project, timing and what you need, no sales pitch.",
       whatH: "How it works", min: "minutes", durS: "Short and to the point.",
-      howB: "Phone or video call", howS: "We'll call the number you give us, or send you a link.",
-      aboutB: "Real estate, sports or social", aboutS: "Photo, FPV, Matterport 3D, sports portraits and reels.",
+      howB: "Phone or video call", howS: "Your choice: we call you, or you get a Zoom link in your confirmation e-mail.",
+      aboutB: "Real estate, events, sports or social", aboutS: "Photo, video, FPV, Matterport 3D, event films and reels.",
       wa: "Rather chat right away? WhatsApp →", pickH: "Pick a day", timeH: "Pick a time", tzL: "Times in",
       youPicked: "Your time:", change: "Change", lName: "Name", lEmail: "E-mail", lPhone: "Phone", lTopic: "Topic",
-      o1: "Real estate photography", o2: "Matterport 3D / FPV", o3: "Sports portraits", o4: "Social media / reels", o5: "Something else",
+      o1: "Real estate photography", o2: "Matterport 3D / FPV", o3: "Sports portraits", o4: "Social media / reels", o5: "Something else", o6: "Event / trade show filming",
+      lVia: "How do you want to talk?", vPhone: "📞 Phone call", vZoom: "🎥 Zoom", lPhoneReq: "Phone (we'll call you)",
+      ePhone: "Please enter your phone number so we can call you at the chosen time.",
       lNote: "Tell us briefly about your project (optional)", confirm: "Confirm call →", sending: "Sending…",
       doneH: "Request received", doneS: "We'll confirm your time by e-mail as soon as possible. Something changed? Just send us a WhatsApp.",
       gcal: "Google Calendar", ics: "Apple / Outlook (.ics)", loading: "Loading times…",
@@ -271,6 +288,20 @@ button,a,input,select,textarea{touch-action:manipulation}
     $("tz").textContent = t("tzL") + " " + tz.split("/").pop().replace(/_/g, " ");
     if (state.slots.length) renderDays();
     if (state.start) $("pickedTxt").textContent = fmtLong(state.start);
+    syncVia();
+  }
+  function via() { var c = document.querySelector('input[name="via"]:checked'); return c ? c.value : "phone"; }
+  function syncVia() {
+    var phone = via() === "phone";
+    document.querySelector('label[for="f-phone"]').textContent = phone ? t("lPhoneReq") : t("lPhone");
+    $("f-phone").required = phone;
+  }
+  document.querySelectorAll('input[name="via"]').forEach(function (r) { r.onchange = syncVia; });
+  // Link-parameters: ?topic=event en/of ?via=zoom|phone zetten de keuzes alvast klaar
+  if (qs.get("via") === "zoom" || qs.get("via") === "phone") $("via-" + qs.get("via")).checked = true;
+  if (qs.get("topic")) {
+    var opt = $("f-topic").querySelector('option[value="' + qs.get("topic").replace(/[^a-z0-9-]/gi, "") + '"]');
+    if (opt) opt.selected = true;
   }
 
   function dayKey(iso) { return new Date(iso).toLocaleDateString("en-CA", { timeZone: tz }); }
@@ -334,8 +365,9 @@ button,a,input,select,textarea{touch-action:manipulation}
     var f = e.target, err = $("err"), btn = $("submit");
     var el = f.elements;
     var data = { start: state.start, name: el.name.value.trim(), email: el.email.value.trim(), phone: el.phone.value.trim(),
-      topic: el.topic.value, note: el.note.value.trim(), tz: tz, lang: lang, region: region, _gotcha: el._gotcha.value };
+      topic: el.topic.options[el.topic.selectedIndex].text, via: via(), note: el.note.value.trim(), tz: tz, lang: lang, region: region, _gotcha: el._gotcha.value };
     if (!data.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) { err.textContent = t("eInvalid"); err.style.display = "block"; return; }
+    if (data.via === "phone" && data.phone.replace(/\D/g, "").length < 7) { err.textContent = t("ePhone"); err.style.display = "block"; $("f-phone").focus(); return; }
     btn.disabled = true; btn.textContent = t("sending"); err.style.display = "none";
     fetch(API + "/call/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
@@ -344,7 +376,7 @@ button,a,input,select,textarea{touch-action:manipulation}
         if (res.j && (res.j.error === "taken" || res.j.error === "unavailable")) {
           err.textContent = t("eTaken"); err.style.display = "block";
           setTimeout(function () { $("form").style.display = "none"; $("pick").style.display = "block"; load(); }, 1600);
-        } else { err.textContent = t(res.j && res.j.error === "invalid" ? "eInvalid" : "eGen"); err.style.display = "block"; }
+        } else { err.textContent = t(res.j && res.j.error === "invalid" ? "eInvalid" : res.j && res.j.error === "phone" ? "ePhone" : "eGen"); err.style.display = "block"; }
       })
       .catch(function () { err.textContent = t("eGen"); err.style.display = "block"; })
       .then(function () { btn.disabled = false; btn.textContent = t("confirm"); });

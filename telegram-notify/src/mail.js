@@ -81,6 +81,27 @@ export async function sendMail(env, { to, subject, html, text, ics }) {
   console.log(JSON.stringify({ mail: "sent", to, subject, withIcs: !!ics }));
 }
 
+// ---------- Kopie voor jezelf (met .ics, zodat het in je eigen agenda komt) ----------
+
+export function hostMail(b, kind, to, tz) {
+  const when = formatIn(b.start, tz, "nl-BE");
+  const head = { accepted: "📅 Call ingepland", rescheduled: "🔁 Call verplaatst", cancelled: "🚫 Call geannuleerd" }[kind];
+  const how = b.via === "zoom" ? (b.meetLink ? `Zoom: ${b.meetLink}` : "Zoom: (nog geen link)") : `Bellen naar: ${b.phone || "?"}`;
+  const lines = [
+    `${head}: ${b.name}`, "", `Wanneer: ${when} (${tz}, ${b.minutes || 30} min)`, how,
+    b.zoomPassword ? `Wachtwoord: ${b.zoomPassword}` : "",
+    `Contact: ${b.name} · ${b.email}${b.phone ? ` · ${b.phone}` : ""}`,
+    b.topic ? `Onderwerp: ${b.topic}` : "", b.note ? `\nBericht:\n${b.note}` : "",
+  ].filter((l) => l !== "");
+  const text = lines.join("\n");
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6">${lines.map((l) =>
+    esc(l).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1">$1</a>')).join("<br>")}</div>`;
+  return {
+    to, subject: `${head}: ${b.name} · ${when}`, html, text,
+    ics: buildIcs(b, kind === "cancelled", true),
+  };
+}
+
 // ---------- Bevestigings- en weigeringsmail (SNAP360-huisstijl) ----------
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -100,7 +121,7 @@ export function customerMail(b, kind) {
   const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
   const gTitle = shoot ? (en ? "Photo shoot SNAP360" : "Fotoshoot SNAP360") + (b.package ? ` – ${b.package.label}` : "") : en ? "Call with SNAP360" : "Call met SNAP360";
-  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(gTitle)}&dates=${z(s)}/${z(e)}&details=${encodeURIComponent("snapwithus360.com · +32 476 61 10 99")}${shoot && b.address ? `&location=${encodeURIComponent(b.address)}` : ""}`;
+  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(gTitle)}&dates=${z(s)}/${z(e)}&details=${encodeURIComponent("snapwithus360.com · +32 476 61 10 99")}${shoot && b.address ? `&location=${encodeURIComponent(b.address)}` : b.meetLink ? `&location=${encodeURIComponent(b.meetLink)}` : ""}`;
   const rebook = shoot
     ? (b.region === "us" ? "https://snapwithus360.com/us/book/" : `https://snapwithus360.com/boeken/${en ? "?lang=en" : ""}`)
     : (b.region === "us" ? "https://snapwithus360.com/us/call/" : `https://snapwithus360.com/call/${en ? "?lang=en" : ""}`);
@@ -122,6 +143,21 @@ export function customerMail(b, kind) {
     },
   };
   const L = T[en ? "en" : "nl"][kind];
+  // Hoe de call verloopt: telefoon of Zoom (alleen bij bevestigde calls)
+  let howHtml = "", howText = "";
+  if (!shoot && accepted) {
+    if (b.via === "zoom") {
+      howText = b.meetLink
+        ? (en ? `Join on Zoom: ${b.meetLink}` : `Deelnemen via Zoom: ${b.meetLink}`) + (b.zoomPassword ? (en ? ` (passcode ${b.zoomPassword})` : ` (code ${b.zoomPassword})`) : "")
+        : (en ? "Zoom call: we'll send you the link before the call." : "Zoom-call: je krijgt de link nog vóór de call.");
+      howHtml = b.meetLink
+        ? `🎥 Zoom · <a href="${esc(b.meetLink)}" style="color:#DD9A3E">${en ? "Join the meeting" : "Deelnemen"}</a>`
+        : esc(howText);
+    } else if (b.phone) {
+      howText = en ? `Phone call: we'll call you at ${b.phone}.` : `Telefonisch: we bellen je op ${b.phone}.`;
+      howHtml = "📞 " + esc(howText);
+    }
+  }
 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;background:#000;padding:32px 12px;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
@@ -132,12 +168,12 @@ export function customerMail(b, kind) {
 <div style="font-size:30px;line-height:1.1;font-weight:bold;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px">${L.h}</div>
 <div style="font-size:15px;line-height:1.6;color:rgba(255,255,255,.7)">${L.p}</div>
 </td></tr>
-<tr><td style="padding:20px 32px"><div style="border:1px solid rgba(221,154,62,.35);background:rgba(221,154,62,.07);border-radius:3px;padding:16px 18px;color:#DD9A3E;font-size:16px;font-weight:bold">${esc(when)}${accepted ? ` · ${b.minutes || 30} min` : ""}${shoot && (b.package || b.address) ? `<div style="margin-top:8px;font-size:14px;font-weight:normal;color:rgba(255,255,255,.75)">${b.package ? esc(b.package.label) : ""}${b.address ? `<br>${esc(b.address)}` : ""}</div>` : ""}</div></td></tr>
+<tr><td style="padding:20px 32px"><div style="border:1px solid rgba(221,154,62,.35);background:rgba(221,154,62,.07);border-radius:3px;padding:16px 18px;color:#DD9A3E;font-size:16px;font-weight:bold">${esc(when)}${accepted ? ` · ${b.minutes || 30} min` : ""}${howHtml ? `<div style="margin-top:8px;font-size:14px;font-weight:normal;color:rgba(255,255,255,.8)">${howHtml}</div>` : ""}${shoot && (b.package || b.address) ? `<div style="margin-top:8px;font-size:14px;font-weight:normal;color:rgba(255,255,255,.75)">${b.package ? esc(b.package.label) : ""}${b.address ? `<br>${esc(b.address)}` : ""}</div>` : ""}</div></td></tr>
 <tr><td style="padding:8px 32px 30px"><a href="${L.url}" style="display:inline-block;background:#DD9A3E;color:#000;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;border-radius:3px;margin:0 8px 8px 0">${L.btn} →</a>${accepted ? `<a href="${icsUrl(b)}" style="display:inline-block;border:1px solid #3a3a3a;color:#fff;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:13px 22px;border-radius:3px;margin:0 0 8px">Apple / Outlook →</a>` : ""}</td></tr>
 <tr><td style="padding:22px 32px;border-top:1px solid #1E1E1E;font-size:12px;line-height:1.6;color:rgba(255,255,255,.45)">${L.foot}<br>SNAPWITHUS360.com · +32 476 61 10 99</td></tr>
 </table></td></tr></table></body></html>`;
 
-  const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}${shoot && b.package ? `\n${b.package.label}` : ""}${shoot && b.address ? `\n${b.address}` : ""}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
+  const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}${shoot && b.package ? `\n${b.package.label}` : ""}${shoot && b.address ? `\n${b.address}` : ""}${howText ? `\n${howText}` : ""}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
   // Geen .ics-bijlage meer: mails met een agenda-bijlage kwamen niet aan in de inbox.
   // De knop "Apple / Outlook" haalt hetzelfde agenda-bestand op via een link (GET /call/ics).
   const ics = undefined;
