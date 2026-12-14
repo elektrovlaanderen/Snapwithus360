@@ -1,7 +1,7 @@
 // Mails versturen via Gmail API met een Google-serviceaccount (domain-wide delegation).
 // Nodig:
 //   secret GOOGLE_SA  -> de JSON-sleutel van het serviceaccount (zelfde als snap360-mailer)
-//   var    MAIL_FROM  -> afzender, bv. tom@snapwithus360.com (moet een mailbox in jouw Google Workspace zijn)
+//   var    MAIL_FROM  -> afzender, bv. info@snap360us.com (moet een mailbox in jouw Google Workspace zijn)
 
 import { formatIn } from "./call.js";
 
@@ -42,7 +42,7 @@ const encWord = (s) => `=?UTF-8?B?${btoa(unescape(encodeURIComponent(s)))}?=`;
 export async function sendMail(env, { to, subject, html, text }) {
   if (!env.GOOGLE_SA) throw new Error("GOOGLE_SA ontbreekt");
   const sa = JSON.parse(env.GOOGLE_SA);
-  const from = env.MAIL_FROM || "tom@snapwithus360.com";
+  const from = env.MAIL_FROM || "info@snap360us.com";
   const token = await accessToken(sa, from);
   const boundary = "b" + crypto.randomUUID().replace(/-/g, "");
   const mime = [
