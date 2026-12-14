@@ -232,7 +232,7 @@ export function bookingEvent(b, cfg, env) {
   if (b.visitorTz && b.visitorTz !== me && b.visitorTz !== cfg.tz) extra["Tijd bij klant"] = `${formatIn(b.start, b.visitorTz)} (${tzLabel(b.visitorTz)})`;
   const page = shoot ? (cfg.region === "us" ? "us/book" : "boeken") : (cfg.region === "us" ? "us/call" : "call");
   return {
-    type: shoot ? (b.package && b.package.category === "sport" ? "sport" : "shoot") : "call",
+    type: shoot ? ({ sport: "sport", personal: "personal" }[b.package && b.package.category] || "shoot") : "call",
     source: `snapwithus360.com/${page}${cfg.region === "us" ? " (USA)" : ""}`,
     name: b.name,
     email: b.email,

@@ -166,7 +166,7 @@ button,a,input,select,textarea{touch-action:manipulation}
       <h3 data-t="howH">Hoe werkt het</h3>
       <div class="info-row">
         <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
-        <div><b data-t="h1b">1. Kies je pakket</b><span data-t="h1s">Vastgoed of sport: kies wat bij je past.</span></div>
+        <div><b data-t="h1b">1. Kies je pakket</b><span data-t="h1s">Vastgoed, persoonlijk of sport: kies wat bij je past.</span></div>
       </div>
       <div class="info-row">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
@@ -184,7 +184,7 @@ button,a,input,select,textarea{touch-action:manipulation}
 
       <!-- stap 1: pakket -->
       <div id="pickPkg">
-        <div class="cats"><button type="button" class="cat on" data-cat="vastgoed" data-t="catRE">🏠 Vastgoed</button><button type="button" class="cat" data-cat="sport" data-t="catSport">🏅 Sport</button></div>
+        <div class="cats"><button type="button" class="cat on" data-cat="vastgoed" data-t="catRE">🏠 Vastgoed</button><button type="button" class="cat" data-cat="personal" data-t="catPersonal">👤 Persoonlijk</button><button type="button" class="cat" data-cat="sport" data-t="catSport">🏅 Sport</button></div>
         <div class="pkgs" id="pkgs"><div class="skeleton"></div><div class="skeleton"></div></div>
         <p class="custom"><span data-t="custom">Iets anders of op maat nodig?</span> <a id="customLink" href="/call/" data-t="customL">Plan een gratis call →</a></p>
       </div>
@@ -219,7 +219,7 @@ button,a,input,select,textarea{touch-action:manipulation}
           <div class="fg" id="fg-club"><label for="f-club" data-t="lClub">Naam van de club of ploeg</label><input id="f-club" name="club"></div>
           <div class="fg" id="fg-sport"><label for="f-sport" data-t="lSport">Sport</label><input id="f-sport" name="sport" list="sports"></div>
           <div class="fg" id="fg-purpose"><label for="f-purpose" data-t="lPurpose">Voor wie</label>
-            <select id="f-purpose" name="purpose"><option data-t="p1">Atleet</option><option data-t="p2">Zelfstandige</option><option data-t="p3">Merk / bedrijf</option><option data-t="p4">Andere</option></select></div>
+            <select id="f-purpose" name="purpose"><option data-t="p1">Atleet</option><option data-t="p2">Zelfstandige</option><option data-t="p3">Merk / bedrijf</option><option data-t="p4">Voor mezelf / andere</option></select></div>
           <div class="fg" id="fg-participants"><label for="f-participants" data-t="lParticipants">Aantal deelnemers (ongeveer)</label><input id="f-participants" name="participants" type="number" min="1" max="1000" inputmode="numeric"></div>
           <div class="fg" id="fg-payer"><label for="f-payer" data-t="lPayer">Wie betaalt</label>
             <select id="f-payer" name="payer"><option value="club" data-t="pay1">De club</option><option value="parents" data-t="pay2">De ouders bestellen zelf</option></select></div>
@@ -256,7 +256,7 @@ button,a,input,select,textarea{touch-action:manipulation}
     nl: {
       eyebrow: "Vastgoedfotografie", title: "Boek je <span>shoot</span>",
       lead: "Kies je pakket en een moment dat jou past. Wij bevestigen je boeking zo snel mogelijk per e-mail.",
-      howH: "Hoe werkt het", h1b: "1. Kies je pakket", h1s: "Vastgoed of sport: kies wat bij je past.", h2b: "2. Kies een moment", h2s: "We tonen enkel momenten waarop we echt vrij zijn.",
+      howH: "Hoe werkt het", h1b: "1. Kies je pakket", h1s: "Vastgoed, persoonlijk of sport: kies wat bij je past.", h2b: "2. Kies een moment", h2s: "We tonen enkel momenten waarop we echt vrij zijn.",
       h3b: "3. Bevestiging per mail", h3s: "Met alle details en een uitnodiging voor je agenda.", wa: "Vragen? Stuur ons een WhatsApp →",
       s1: "Pakket", s2: "Moment", s3: "Gegevens", custom: "Iets anders of op maat nodig?", customL: "Plan een gratis call →",
       pkgL: "Pakket:", change: "Wijzig", pickH: "Kies een dag", timeH: "Kies een startuur", tzL: "Tijden in", onsite: "ter plaatse",
@@ -270,15 +270,15 @@ button,a,input,select,textarea{touch-action:manipulation}
       eInvalid: "Vul je naam en een geldig e-mailadres in.", eAddress: "Vul het adres van het pand in.",
       eTaken: "Dit moment is net geboekt. Kies een ander moment.", eGen: "Er ging iets mis. Probeer het opnieuw of stuur ons een WhatsApp.",
       back: "← Website", locale: "nl-BE", call: "/call/",
-      catRE: "🏠 Vastgoed", catSport: "🏅 Sport", eyeRE: "Vastgoedfotografie", eyeSport: "Sportfotografie",
-      lClub: "Naam van de club of ploeg", lSport: "Sport", lPurpose: "Voor wie", p1: "Atleet", p2: "Zelfstandige", p3: "Merk / bedrijf", p4: "Andere",
+      catRE: "🏠 Vastgoed", catSport: "🏅 Sport", catPersonal: "👤 Persoonlijk", eyeRE: "Vastgoedfotografie", eyeSport: "Sportfotografie", eyePersonal: "Persoonlijke shoot",
+      lClub: "Naam van de club of ploeg", lSport: "Sport", lPurpose: "Voor wie", p1: "Atleet", p2: "Zelfstandige", p3: "Merk / bedrijf", p4: "Voor mezelf / andere",
       lParticipants: "Aantal deelnemers (ongeveer)", lPayer: "Wie betaalt", pay1: "De club", pay2: "De ouders bestellen zelf",
-      lLocation: "Locatie (adres van club, studio of plek)", eLocation: "Vul de locatie in.", eClub: "Vul de naam van de club in."
+      lLocation: "Locatie (adres, club, studio of plek)", eLocation: "Vul de locatie in.", eClub: "Vul de naam van de club in."
     },
     en: {
       eyebrow: "Real estate photography", title: "Book your <span>shoot</span>",
       lead: "Pick your package and a time that works for you. We'll confirm your booking by e-mail as soon as possible.",
-      howH: "How it works", h1b: "1. Pick a package", h1s: "Real estate or sports: pick what fits.", h2b: "2. Pick a time", h2s: "We only show times we're really available.",
+      howH: "How it works", h1b: "1. Pick a package", h1s: "Real estate, personal or sports: pick what fits.", h2b: "2. Pick a time", h2s: "We only show times we're really available.",
       h3b: "3. Confirmation by e-mail", h3s: "With all details and a calendar invite.", wa: "Questions? Send us a WhatsApp →",
       s1: "Package", s2: "Time", s3: "Details", custom: "Need something else or custom?", customL: "Book a free call →",
       pkgL: "Package:", change: "Change", pickH: "Pick a day", timeH: "Pick a start time", tzL: "Times in", onsite: "on site",
@@ -292,10 +292,10 @@ button,a,input,select,textarea{touch-action:manipulation}
       eInvalid: "Please enter your name and a valid e-mail.", eAddress: "Please enter the property address.",
       eTaken: "That time was just taken. Please pick another one.", eGen: "Something went wrong. Please try again or send us a WhatsApp.",
       back: "← Website", locale: "en-US", call: "/call/?lang=en",
-      catRE: "🏠 Real estate", catSport: "🏅 Sports", eyeRE: "Real estate photography", eyeSport: "Sports photography",
-      lClub: "Club or team name", lSport: "Sport", lPurpose: "Who is it for", p1: "Athlete", p2: "Entrepreneur", p3: "Brand / company", p4: "Other",
+      catRE: "🏠 Real estate", catSport: "🏅 Sports", catPersonal: "👤 Personal", eyeRE: "Real estate photography", eyeSport: "Sports photography", eyePersonal: "Personalized shoot",
+      lClub: "Club or team name", lSport: "Sport", lPurpose: "Who is it for", p1: "Athlete", p2: "Entrepreneur", p3: "Brand / company", p4: "Myself / other",
       lParticipants: "Number of participants (approx.)", lPayer: "Who pays", pay1: "The club", pay2: "Parents order themselves",
-      lLocation: "Location (club, studio or place address)", eLocation: "Please enter the location.", eClub: "Please enter the club name."
+      lLocation: "Location (address, club, studio or place)", eLocation: "Please enter the location.", eClub: "Please enter the club name."
     }
   };
 
@@ -327,18 +327,19 @@ button,a,input,select,textarea{touch-action:manipulation}
     $("back").textContent = t("back"); $("back").href = region === "us" ? "/us/" : "/be/";
     $("customLink").href = region === "us" ? "/us/call/" : t("call");
     $("tz").textContent = t("tzL") + " " + tz.split("/").pop().replace(/_/g, " ");
-    var ey = document.querySelector(".eyebrow"); if (ey) ey.textContent = t(S.cat === "sport" ? "eyeSport" : "eyeRE");
-    if (S.pkg) $("l-address").textContent = t(S.pkg.category === "sport" ? "lLocation" : "lAddress");
+    var ey = document.querySelector(".eyebrow"); if (ey) ey.textContent = t(eyeKey(S.cat));
+    if (S.pkg) $("l-address").textContent = t((S.pkg.category || "vastgoed") !== "vastgoed" ? "lLocation" : "lAddress");
     if (S.pkgs.length) renderPkgs();
     if (S.pkg) $("pkgTxt").textContent = S.pkg.label + " · " + price(S.pkg);
     if (S.slots.length) renderDays();
     if (S.start) setPicked();
   }
 
+  function eyeKey(c) { return c === "sport" ? "eyeSport" : c === "personal" ? "eyePersonal" : "eyeRE"; }
   function setCat(c) {
     S.cat = c;
     document.querySelectorAll("[data-cat]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-cat") === c); });
-    var ey = document.querySelector(".eyebrow"); if (ey) ey.textContent = t(c === "sport" ? "eyeSport" : "eyeRE");
+    var ey = document.querySelector(".eyebrow"); if (ey) ey.textContent = t(eyeKey(c));
     renderPkgs();
   }
   function renderPkgs() {
@@ -355,13 +356,13 @@ button,a,input,select,textarea{touch-action:manipulation}
     fetch(API + "/book/packages?region=" + region).then(function (r) { return r.json(); }).then(function (d) {
       S.pkgs = d.packages || []; renderPkgs();
       var pre = qs.get("pakket") || qs.get("package");
-      if (qs.get("cat") === "sport") setCat("sport");
+      if (qs.get("cat") === "sport" || qs.get("cat") === "personal") setCat(qs.get("cat"));
       if (pre) { var p = S.pkgs.filter(function (x) { return x.id === pre; })[0]; if (p) { setCat(p.category || "vastgoed"); choosePkg(p); } }
     }).catch(function () { $("pkgs").innerHTML = '<p class="muted">' + t("loadErr") + "</p>"; });
   }
 
   function setFields(p) {
-    var f = p.fields || [], sport = (p.category || "vastgoed") === "sport";
+    var f = p.fields || [], sport = (p.category || "vastgoed") !== "vastgoed";
     ["club", "sport", "purpose", "participants", "payer"].forEach(function (k) { $("fg-" + k).style.display = f.indexOf(k) !== -1 ? "flex" : "none"; });
     $("sportRow").style.display = f.length ? "grid" : "none";
     $("fg-type").style.display = sport ? "none" : "flex";
@@ -420,11 +421,11 @@ button,a,input,select,textarea{touch-action:manipulation}
     var el = e.target.elements, err = $("err"), btn = $("submit");
     var data = { start: S.start, package: S.pkg.id, region: region, lang: lang, tz: tz,
       name: el.name.value.trim(), email: el.email.value.trim(), phone: el.phone.value.trim(),
-      propertyType: S.pkg.category === "sport" ? "" : el.propertyType.value, address: el.address.value.trim(), note: el.note.value.trim(), _gotcha: el._gotcha.value,
+      propertyType: (S.pkg.category || "vastgoed") !== "vastgoed" ? "" : el.propertyType.value, address: el.address.value.trim(), note: el.note.value.trim(), _gotcha: el._gotcha.value,
       club: el.club.value.trim(), sport: el.sport.value.trim(), purpose: el.purpose.value, participants: el.participants.value, payer: el.payer.value };
     if (!data.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) { err.textContent = t("eInvalid"); err.style.display = "block"; return; }
     if ((S.pkg.fields || []).indexOf("club") !== -1 && !data.club) { err.textContent = t("eClub"); err.style.display = "block"; return; }
-    if (data.address.length < 5) { err.textContent = t(S.pkg.category === "sport" ? "eLocation" : "eAddress"); err.style.display = "block"; return; }
+    if (data.address.length < 5) { err.textContent = t((S.pkg.category || "vastgoed") !== "vastgoed" ? "eLocation" : "eAddress"); err.style.display = "block"; return; }
     btn.disabled = true; btn.textContent = t("sending"); err.style.display = "none";
     fetch(API + "/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })

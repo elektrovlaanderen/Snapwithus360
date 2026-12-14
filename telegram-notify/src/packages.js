@@ -2,7 +2,7 @@
 // minutes = tijd ter plaatse (blokkeert je agenda), daarna volgt nog de reistijd (SHOOT_BUFFER_MIN).
 // Prijzen aanpassen? Doe het hier én in be/index.html / us/index.html (de pakketkaarten op de site).
 
-// category: "vastgoed" of "sport". fields: extra vragen op de boekingspagina.
+// category: "vastgoed", "personal" of "sport". label (optioneel) vervangt "tier – name". fields: extra vragen op de boekingspagina.
 // priceText (optioneel) vervangt de prijsweergave, priceFrom toont "vanaf".
 export const PACKAGES = [
   {
@@ -34,11 +34,12 @@ export const PACKAGES = [
       features: ["Everything in Pro", "FPV real estate film (60–90 sec)", "Version for social media + portals", "Priority delivery within 48h", "1× free revision"] },
   },
   {
-    id: "sport-individueel", category: "sport", minutes: 30, fields: ["sport", "purpose"],
-    be: { tier: "Sport", name: "Individuele shoot", price: 250, priceFrom: true, currency: "EUR", priceNote: "30 min · op locatie of in studio", ideal: "Persoonlijke shoot voor atleten, zelfstandigen of merken",
-      features: ["Persoonlijke shoot van 30 min", "Voor atleten, zelfstandigen of merken", "Op locatie of in studio"] },
-    us: { tier: "Sport", name: "Individual shoot", price: 250, priceFrom: true, currency: "USD", priceNote: "30 min · on location or in studio", ideal: "Personal shoot for athletes, entrepreneurs or brands",
-      features: ["Personal 30-minute shoot", "For athletes, entrepreneurs or brands", "On location or in studio"] },
+    // id blijft "sport-individueel" zodat bestaande links en boekingen blijven werken
+    id: "sport-individueel", category: "personal", minutes: 30, fields: ["purpose"],
+    be: { tier: "Persoonlijk", name: "Persoonlijke shoot", label: "Persoonlijke shoot", price: 250, priceFrom: true, currency: "EUR", priceNote: "30 min · op locatie of in studio", ideal: "Voor atleten, zelfstandigen, merken of gewoon jezelf",
+      features: ["Persoonlijke shoot van 30 min", "Voor atleten, zelfstandigen, merken of jezelf", "Op locatie of in studio"] },
+    us: { tier: "Personal", name: "Personalized shoot", label: "Personalized shoot", price: 250, priceFrom: true, currency: "USD", priceNote: "30 min · on location or in studio", ideal: "For athletes, entrepreneurs, brands or just yourself",
+      features: ["Personal 30-minute shoot", "For athletes, entrepreneurs, brands or yourself", "On location or in studio"] },
   },
   {
     id: "sport-team", category: "sport", minutes: 120, fields: ["club", "sport", "participants"],
@@ -61,7 +62,7 @@ export function packageFor(id, region) {
   if (!p) return null;
   const r = region === "us" ? p.us : p.be;
   const fields = [...(p.fields || []), ...(r.extraFields || [])];
-  return { id: p.id, category: p.category || "vastgoed", minutes: p.minutes, popular: !!p.popular, fields, ...r, label: `${r.tier} – ${r.name}` };
+  return { id: p.id, category: p.category || "vastgoed", minutes: p.minutes, popular: !!p.popular, fields, ...r, label: r.label || `${r.tier} – ${r.name}` };
 }
 
 export function packageList(region) {

@@ -22,6 +22,7 @@ const LABELS = {
   call: "📞 Nieuwe call geboekt",
   shoot: "📸 Nieuwe shoot-boeking",
   sport: "🏅 Nieuwe sport-boeking",
+  personal: "👤 Nieuwe persoonlijke shoot",
   contact: "✉️ Nieuw contactbericht",
   cancel: "❌ Afspraak geannuleerd",
   reschedule: "🔁 Afspraak verzet",
