@@ -2,7 +2,7 @@
 <html lang="nl-BE">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Plan een call | SNAP360</title>
 <meta name="description" content="Plan een vrijblijvende call met SNAP360 over vastgoedbeelden, sportportretten of social media content. Kies zelf een moment.">
 <link rel="canonical" href="https://snapwithus360.com/call/">
@@ -111,6 +111,15 @@ footer{border-top:1px solid var(--border-d);padding:28px 5%;display:flex;justify
 footer img{height:22px;opacity:.85}
 footer a{text-decoration:none}
 footer a:hover{color:#fff}
+/* Mobiel: niet zoomen, alleen verticaal scrollen */
+html,body{max-width:100%;overflow-x:hidden;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+@media(max-width:700px){
+  .fg input,.fg textarea,.fg select{font-size:16px}
+  .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;padding-bottom:0}
+  .day{width:auto}
+  .times{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -354,6 +363,9 @@ footer a:hover{color:#fff}
     document.querySelector(".info .wa").href = "https://wa.me/17028810971";
     $("f-phone").placeholder = "+1 …";
   }
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+  });
   applyLang();
   $("times").innerHTML = '<p class="muted">' + t("loading") + "</p>";
   load();
