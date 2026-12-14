@@ -198,8 +198,15 @@ export function formatIn(iso, tz, locale = "nl-BE") {
 
 // ---------- Telegram: Accepteren / Weigeren ----------
 
-export function bookingEvent(b, cfg) {
+// Jouw eigen tijdzone (waar jij bent). Telegram en het dashboard tonen afspraken eerst in deze tijd.
+export const ownerTz = (env) => (env && env.OWNER_TZ) || "America/Los_Angeles";
+export function tzLabel(tz) {
+  return { "America/Los_Angeles": "Pacific", "Europe/Brussels": "België", "America/New_York": "Eastern", "America/Chicago": "Central", "America/Denver": "Mountain" }[tz] || String(tz).split("/").pop().replace(/_/g, " ");
+}
+
+export function bookingEvent(b, cfg, env) {
   const extra = {};
+  const me = ownerTz(env);
   const shoot = b.kind === "shoot";
   if (shoot) {
     extra["Adres"] = b.address;
@@ -208,8 +215,9 @@ export function bookingEvent(b, cfg) {
   }
   if (!shoot) extra["Via"] = b.via === "zoom" ? "🎥 Zoom" : "📞 Telefoon (jij belt)";
   if (b.meetLink) extra["Zoom-link"] = b.meetLink;
-  if (b.visitorTz && b.visitorTz !== cfg.tz) extra["Tijd bij klant"] = `${formatIn(b.start, b.visitorTz)} (${b.visitorTz})`;
-  if (cfg.tz !== "Europe/Brussels") extra["Belgische tijd"] = formatIn(b.start, "Europe/Brussels");
+  // Jouw tijd staat bovenaan (Datum); hier de andere tijdzones ter info.
+  if (cfg.tz !== me) extra[`Tijd ${cfg.tz === "Europe/Brussels" ? "in België" : `(${tzLabel(cfg.tz)})`}`] = formatIn(b.start, cfg.tz);
+  if (b.visitorTz && b.visitorTz !== me && b.visitorTz !== cfg.tz) extra["Tijd bij klant"] = `${formatIn(b.start, b.visitorTz)} (${tzLabel(b.visitorTz)})`;
   const page = shoot ? (cfg.region === "us" ? "us/book" : "boeken") : (cfg.region === "us" ? "us/call" : "call");
   return {
     type: shoot ? "shoot" : "call",
@@ -218,7 +226,7 @@ export function bookingEvent(b, cfg) {
     email: b.email,
     phone: b.phone,
     service: b.topic,
-    date: `${formatIn(b.start, cfg.tz)}${cfg.region === "us" ? " Pacific" : ""} (${b.minutes} min${shoot ? " ter plaatse" : ""})`,
+    date: `${formatIn(b.start, me)} · jouw tijd (${tzLabel(me)}) · ${b.minutes} min${shoot ? " ter plaatse" : ""}`,
     message: b.note,
     extra,
   };
@@ -328,7 +336,7 @@ export async function decideBooking(env, start, accepted, { renderEvent, tg }, t
     await tg(env, "editMessageText", {
       chat_id: msg.chat,
       message_id: msg.id,
-      text: (renderEvent(bookingEvent(b, cfg)) + `\n\n${status}`).slice(0, 4000),
+      text: (renderEvent(bookingEvent(b, cfg, env)) + `\n\n${status}`).slice(0, 4000),
       parse_mode: "HTML",
       disable_web_page_preview: true,
       reply_markup: { inline_keyboard: buttons },
@@ -378,11 +386,12 @@ export async function rescheduleBooking(env, oldStart, newStart, { renderEvent, 
   await env.BOOKINGS.delete(oldKey);
 
   if (tg) {
-    const note = `🔁 <b>Verplaatst</b> van ${formatIn(oldStart, cfg.tz)} naar ${formatIn(newStart, cfg.tz)}${cfg.region === "us" ? " (Pacific)" : ""}` + mailLine;
+    const me = ownerTz(env);
+    const note = `🔁 <b>Verplaatst</b> van ${formatIn(oldStart, me)} naar ${formatIn(newStart, me)} (jouw tijd, ${tzLabel(me)})` + mailLine;
     if (b.tgChat && b.tgMsg) {
       await tg(env, "editMessageText", {
         chat_id: b.tgChat, message_id: b.tgMsg,
-        text: (renderEvent(bookingEvent(b, cfg)) + `\n\n✅ <b>Geaccepteerd</b>\n${note}`).slice(0, 4000),
+        text: (renderEvent(bookingEvent(b, cfg, env)) + `\n\n✅ <b>Geaccepteerd</b>\n${note}`).slice(0, 4000),
         parse_mode: "HTML", disable_web_page_preview: true, reply_markup: { inline_keyboard: [] },
       }).catch(() => {});
     }
@@ -425,7 +434,7 @@ export async function cancelBooking(env, start, { renderEvent, tg }) {
   if (tg && b.tgChat && b.tgMsg) {
     await tg(env, "editMessageText", {
       chat_id: b.tgChat, message_id: b.tgMsg,
-      text: (renderEvent(bookingEvent(b, cfg)) + `\n\n🚫 <b>Geannuleerd</b> · het uur is weer vrij` + mailLine).slice(0, 4000),
+      text: (renderEvent(bookingEvent(b, cfg, env)) + `\n\n🚫 <b>Geannuleerd</b> · het uur is weer vrij` + mailLine).slice(0, 4000),
       parse_mode: "HTML", disable_web_page_preview: true, reply_markup: { inline_keyboard: [] },
     }).catch(() => {});
   }

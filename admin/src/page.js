@@ -148,6 +148,8 @@ h1 span{color:var(--gold)}
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function tzOf(b) { return b.region === "us" ? "America/Los_Angeles" : "Europe/Brussels"; }
+  function meTz() { return (S.data && S.data.ownerTz) || "America/Los_Angeles"; }
+  function tzName(tz) { return { "America/Los_Angeles": "Pacific", "Europe/Brussels": "België" }[tz] || tz.split("/").pop().replace(/_/g, " "); }
   function fmt(iso, tz, o) { return new Date(iso).toLocaleString("nl-BE", Object.assign({ timeZone: tz }, o)); }
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = "none"; }, 4200); }
   function regionOfForm(f) { return /\/us\b|\(USA\)/i.test(f.source || "") ? "us" : "be"; }
@@ -216,7 +218,7 @@ h1 span{color:var(--gold)}
     if (S.filter === "past" || S.filter === "closed" || S.filter === "all") list = list.slice().reverse();
     if (!list.length) return '<div class="empty">Niets te tonen' + (S.filter !== "all" ? ' in dit filter. <a href="#" data-filter="all" style="color:var(--gold)">Toon alles →</a>' : ".") + "</div>";
     return list.map(function (b) {
-      var st = callState(b), tz = tzOf(b);
+      var st = callState(b), tz = meTz(), agTz = tzOf(b);
       var labels = { pending: "Wacht op jou", accepted: "Geaccepteerd", declined: "Geweigerd", cancelled: "Geannuleerd", past: "Voorbij" };
       var acts = "";
       if (st === "pending") acts = '<button class="btn ok" data-act="accept" data-s="' + esc(b.start) + '">✓ Accepteren</button><button class="btn no" data-act="decline" data-s="' + esc(b.start) + '">✕ Weigeren</button>';
@@ -224,11 +226,11 @@ h1 span{color:var(--gold)}
       if (st === "past" || st === "declined" || st === "cancelled") acts += '<button class="btn no" data-delcall="' + esc(b.key) + '">Verwijderen</button>';
       if (b.whatsappAccept && (st === "accepted" || st === "pending")) acts += '<a class="btn" target="_blank" rel="noopener" href="' + esc(b.whatsappAccept) + '">WhatsApp</a>';
       var extra = [];
-      if (b.region === "us") extra.push("Belgische tijd: " + fmt(b.start, "Europe/Brussels", { weekday: "short", hour: "2-digit", minute: "2-digit" }));
-      if (b.visitorTz && b.visitorTz !== tz) extra.push("Bij klant: " + fmt(b.start, b.visitorTz, { hour: "2-digit", minute: "2-digit" }) + " (" + b.visitorTz + ")");
+      if (agTz !== tz) extra.push((agTz === "Europe/Brussels" ? "In België: " : tzName(agTz) + ": ") + fmt(b.start, agTz, { weekday: "short", hour: "2-digit", minute: "2-digit" }));
+      if (b.visitorTz && b.visitorTz !== tz && b.visitorTz !== agTz) extra.push("Bij klant: " + fmt(b.start, b.visitorTz, { hour: "2-digit", minute: "2-digit" }) + " (" + tzName(b.visitorTz) + ")");
       if (b.previousStart) extra.push("Verplaatst van " + fmt(b.previousStart, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       if (b.tgMsg == null && st === "pending") extra.push("Geboekt " + fmt(b.bookedAt, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
-      return '<div class="item"><div class="when"><div class="d">' + esc(fmt(b.start, tz, { weekday: "short", day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(b.start, tz, { hour: "2-digit", minute: "2-digit" })) + (b.region === "us" ? " PT" : "") + '</div><div class="x">' + (b.minutes || 30) + " min</div></div>" +
+      return '<div class="item"><div class="when"><div class="d">' + esc(fmt(b.start, tz, { weekday: "short", day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(b.start, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + (b.minutes || 30) + " min · " + esc(tzName(tz)) + "</div></div>" +
         '<div class="who"><div><span class="badge b-' + st + '">' + labels[st] + "</span>" + (b.kind === "shoot" ? '<span class="badge b-shoot">📸 Shoot</span>' : '<span class="badge b-call">Call</span>') + (b.region === "us" ? '<span class="badge b-region">US</span>' : "") + (b.topic ? '<span class="badge b-type">' + esc(b.topic) + (b.package ? " · " + (b.package.currency === "USD" ? "$" : "€") + b.package.price : "") + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(b.name) + '</div><div class="meta">' + contact(b) + "</div>" +
         (b.address ? '<div class="addr">📍 <a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + encodeURIComponent(b.address) + '">' + esc(b.address) + "</a>" + (b.propertyType ? " · " + esc(b.propertyType) : "") + "</div>" : "") +
         (b.note ? '<div class="note">' + esc(b.note) + "</div>" : "") + (extra.length ? '<div class="extra">' + esc(extra.join(" · ")) + "</div>" : "") + (b.mailError ? '<div class="warn">⚠ Mail niet verstuurd: ' + esc(b.mailError) + "</div>" : "") + "</div>" +
@@ -328,8 +330,8 @@ h1 span{color:var(--gold)}
   // ---- Verplaatsen ----
   function openMove(call) {
     S.move = { call: call, slots: [], byDay: {}, day: null, pick: null };
-    var tz = tzOf(call);
-    $("m-sub").textContent = call.name + " · nu " + fmt(call.start, tz, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + (call.region === "us" ? " (Pacific)" : "");
+    var tz = meTz();
+    $("m-sub").textContent = call.name + " · nu " + fmt(call.start, tz, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " · tijden in jouw tijd (" + tzName(tz) + ")";
     $("m-days").innerHTML = '<span class="sub">Vrije momenten laden…</span>'; $("m-times").innerHTML = ""; $("m-ok").disabled = true;
     $("modal").classList.add("on");
     $("m-title").textContent = call.kind === "shoot" ? "Shoot verplaatsen" : "Call verplaatsen";
@@ -341,7 +343,7 @@ h1 span{color:var(--gold)}
     });
   }
   function drawMove() {
-    var m = S.move, tz = tzOf(m.call);
+    var m = S.move, tz = meTz();
     $("m-days").innerHTML = ""; $("m-times").innerHTML = "";
     if (!m.day) { $("m-days").innerHTML = '<span class="sub">Geen vrije momenten.</span>'; return; }
     Object.keys(m.byDay).forEach(function (k) {

@@ -32,7 +32,7 @@ export default {
 
     if (url.pathname === "/api/data" && request.method === "GET") {
       const [calls, forms] = await Promise.all([loadCalls(env), loadForms(env)]);
-      return json({ user, calls, forms }, 200, sec);
+      return json({ user, calls, forms, ownerTz: env.OWNER_TZ || "America/Los_Angeles" }, 200, sec);
     }
 
     if (url.pathname === "/api/slots" && request.method === "GET") {

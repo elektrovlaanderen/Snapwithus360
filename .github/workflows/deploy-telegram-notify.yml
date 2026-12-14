@@ -87,6 +87,7 @@ jobs:
 
           [vars]
           ADMIN_EMAIL = "tom@snapwithus360.com"
+          OWNER_TZ = "America/Los_Angeles"
           MAIL_FROM = "info@snap360us.com"
           OWNER_EMAIL = "tom@snapwithus360.com"
           ZOOM_LINK = ""

@@ -62,7 +62,7 @@ export default {
         if (res.spam) return json({ ok: true }, 200, cors);
         if (res.error) return json({ error: res.error }, res.status, cors);
         const b = res.booking;
-        const msg = await sendTelegram(env, bookingEvent(b, res.cfg), decisionButtons(b));
+        const msg = await sendTelegram(env, bookingEvent(b, res.cfg, env), decisionButtons(b));
         if (msg && msg.message_id) await rememberTelegramMessage(env, b.start, msg.chat.id, msg.message_id).catch(() => {});
         return json({ ok: true, id: b.id, start: b.start, minutes: b.minutes }, 200, cors);
       } catch (err) {
