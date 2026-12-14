@@ -36,10 +36,14 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           SECRET=$(printf 'snap360-webhook:%s' "$TELEGRAM_BOT_TOKEN" | sha256sum | cut -c1-48)
-          curl -sf "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
-            --data-urlencode "url=https://notify.snap360us.com/telegram/webhook" \
-            --data-urlencode "secret_token=${SECRET}" \
-            --data-urlencode 'allowed_updates=["callback_query"]' > /dev/null && echo "Webhook geregistreerd"
+          for i in 1 2 3; do
+            if curl -sf "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
+              --data-urlencode "url=https://notify.snap360us.com/telegram/webhook" \
+              --data-urlencode "secret_token=${SECRET}" \
+              --data-urlencode 'allowed_updates=["callback_query"]' > /dev/null; then echo "Webhook geregistreerd"; exit 0; fi
+            echo "Poging $i mislukt, opnieuw over 10s"; sleep 10
+          done
+          echo "::warning::Webhook niet opnieuw geregistreerd (vorige registratie blijft actief)"
       - name: Admin-dashboard deployen (adres uit secrets)
         working-directory: admin
         env:
