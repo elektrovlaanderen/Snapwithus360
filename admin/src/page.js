@@ -70,6 +70,17 @@ h1 span{color:var(--gold)}
 .b-shoot{background:rgba(221,154,62,.9);color:#000}
 .b-call{background:rgba(111,168,220,.12);color:var(--blue)}
 .addr{margin-top:6px;font-size:13px}
+.how{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.8)}
+.how .lnk{color:var(--gold);word-break:break-all}
+.how .pw{color:var(--muted);font-size:12px}
+.b-zoom{background:rgba(45,140,255,.15);color:#6FB1FF}
+.b-phone{background:rgba(76,175,122,.15);color:var(--green)}
+.next{display:none;border:1px solid rgba(221,154,62,.45);background:linear-gradient(90deg,rgba(221,154,62,.12),rgba(221,154,62,.03));border-radius:var(--r);padding:18px 20px;margin-bottom:26px;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.next.on{display:flex}
+.next .k{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.next .w{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.02em;line-height:1.1}
+.next .s{color:rgba(255,255,255,.7);font-size:14px}
+.next .in{color:var(--gold);font-weight:700}
 .addr a{color:var(--gold)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 @media(max-width:760px){.acts{justify-content:flex-start}}
@@ -106,6 +117,11 @@ h1 span{color:var(--gold)}
 <main>
   <h1>Dash<span>board</span></h1>
   <p class="sub" id="sub">Laden…</p>
+
+  <div class="next" id="next">
+    <div><div class="k" id="next-k">Eerstvolgende afspraak</div><div class="w" id="next-w"></div><div class="s" id="next-s"></div></div>
+    <div class="acts" id="next-a"></div>
+  </div>
 
   <div class="stats">
     <div class="stat" data-go="calls:action"><div class="n gold" id="s-pending">–</div><div class="l">Wachten op jou</div></div>
@@ -154,6 +170,53 @@ h1 span{color:var(--gold)}
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = "none"; }, 4200); }
   function regionOfForm(f) { return /\/us\b|\(USA\)/i.test(f.source || "") ? "us" : "be"; }
   function tel(p) { return String(p || "").replace(/[^\d+]/g, ""); }
+  function viaBadge(b) {
+    if (b.kind === "shoot") return "";
+    return b.via === "zoom" ? '<span class="badge b-zoom">🎥 Zoom</span>' : '<span class="badge b-phone">📞 Telefoon</span>';
+  }
+  function howBlock(b, st) {
+    if (b.kind === "shoot") return "";
+    if (b.via === "zoom") {
+      if (b.meetLink) {
+        return '<div class="how">🎥 <a class="lnk" target="_blank" rel="noopener" href="' + esc(b.meetLink) + '">' + esc(b.meetLink) + "</a>" +
+          (b.zoomPassword ? '<span class="pw">wachtwoord: ' + esc(b.zoomPassword) + "</span>" : "") + "</div>";
+      }
+      return '<div class="how pw">🎥 Zoom-link ' + (st === "pending" ? "wordt aangemaakt zodra je accepteert." : "nog niet beschikbaar.") + "</div>";
+    }
+    return b.phone ? '<div class="how">📞 Jij belt de klant op <a class="lnk" href="tel:' + esc(tel(b.phone)) + '">' + esc(b.phone) + "</a></div>" : "";
+  }
+  function joinActs(b) {
+    var a = "";
+    if (b.kind !== "shoot" && b.via === "zoom" && b.meetLink) {
+      a += '<a class="btn gold" target="_blank" rel="noopener" href="' + esc(b.meetLink) + '">🎥 Zoom openen</a>';
+      a += '<button class="btn" data-copy="' + esc(b.meetLink) + '">Kopieer link</button>';
+    }
+    if (b.kind !== "shoot" && b.via !== "zoom" && b.phone) a += '<a class="btn gold" href="tel:' + esc(tel(b.phone)) + '">📞 Bellen</a>';
+    if (b.kind === "shoot" && b.address) a += '<a class="btn gold" target="_blank" rel="noopener" href="https://maps.google.com/?q=' + encodeURIComponent(b.address) + '">📍 Route</a>';
+    return a;
+  }
+  function until(ms) {
+    if (ms <= 0) return "nu bezig";
+    var m = Math.round(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    return "over " + (d ? d + " d " : "") + (h ? h + " u " : "") + (d ? "" : mm + " min");
+  }
+  function renderNext() {
+    var now = Date.now(), tz = meTz();
+    var up = S.data.calls.filter(function (b) {
+      return (b.status === "accepted" || b.status === "pending") && new Date(b.start).getTime() + (b.minutes || 30) * 60000 > now;
+    }).sort(function (a, b) { return a.start.localeCompare(b.start); });
+    var box = $("next");
+    if (!up.length) { box.classList.remove("on"); return; }
+    var b = up[0], start = new Date(b.start).getTime();
+    var today = new Date().toLocaleDateString("en-CA", { timeZone: tz });
+    var nToday = up.filter(function (x) { return new Date(x.start).toLocaleDateString("en-CA", { timeZone: tz }) === today; }).length;
+    $("next-k").textContent = "Eerstvolgende afspraak" + (nToday ? " · vandaag nog " + nToday : "");
+    $("next-w").textContent = fmt(b.start, tz, { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    $("next-s").innerHTML = '<span class="in">' + until(start - now) + "</span> · " + (b.kind === "shoot" ? "📸 Shoot" : b.via === "zoom" ? "🎥 Zoom" : "📞 Telefoon") +
+      " · " + esc(b.name) + (b.topic ? " · " + esc(b.topic) : "") + (b.status === "pending" ? ' · <span style="color:var(--gold)">wacht op jou</span>' : "");
+    $("next-a").innerHTML = joinActs(b);
+    box.classList.add("on");
+  }
 
   function load() {
     $("sub").textContent = "Laden…";
@@ -222,7 +285,7 @@ h1 span{color:var(--gold)}
       var labels = { pending: "Wacht op jou", accepted: "Geaccepteerd", declined: "Geweigerd", cancelled: "Geannuleerd", past: "Voorbij" };
       var acts = "";
       if (st === "pending") acts = '<button class="btn ok" data-act="accept" data-s="' + esc(b.start) + '">✓ Accepteren</button><button class="btn no" data-act="decline" data-s="' + esc(b.start) + '">✕ Weigeren</button>';
-      if (st === "accepted") acts = '<button class="btn" data-act="move" data-s="' + esc(b.start) + '">↻ Verplaatsen</button><button class="btn no" data-act="cancel" data-s="' + esc(b.start) + '">Annuleren</button>';
+      if (st === "accepted") acts = joinActs(b) + '<button class="btn" data-act="move" data-s="' + esc(b.start) + '">↻ Verplaatsen</button><button class="btn no" data-act="cancel" data-s="' + esc(b.start) + '">Annuleren</button>';
       if (st === "past" || st === "declined" || st === "cancelled") acts += '<button class="btn no" data-delcall="' + esc(b.key) + '">Verwijderen</button>';
       if (b.whatsappAccept && (st === "accepted" || st === "pending")) acts += '<a class="btn" target="_blank" rel="noopener" href="' + esc(b.whatsappAccept) + '">WhatsApp</a>';
       var extra = [];
@@ -231,7 +294,8 @@ h1 span{color:var(--gold)}
       if (b.previousStart) extra.push("Verplaatst van " + fmt(b.previousStart, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       if (b.tgMsg == null && st === "pending") extra.push("Geboekt " + fmt(b.bookedAt, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       return '<div class="item"><div class="when"><div class="d">' + esc(fmt(b.start, tz, { weekday: "short", day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(b.start, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + (b.minutes || 30) + " min · " + esc(tzName(tz)) + "</div></div>" +
-        '<div class="who"><div><span class="badge b-' + st + '">' + labels[st] + "</span>" + (b.kind === "shoot" ? '<span class="badge b-shoot">📸 Shoot</span>' : '<span class="badge b-call">Call</span>') + (b.region === "us" ? '<span class="badge b-region">US</span>' : "") + (b.topic ? '<span class="badge b-type">' + esc(b.topic) + (b.package ? " · " + (b.package.currency === "USD" ? "$" : "€") + b.package.price : "") + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(b.name) + '</div><div class="meta">' + contact(b) + "</div>" +
+        '<div class="who"><div><span class="badge b-' + st + '">' + labels[st] + "</span>" + (b.kind === "shoot" ? '<span class="badge b-shoot">📸 Shoot</span>' : '<span class="badge b-call">Call</span>' + viaBadge(b)) + (b.region === "us" ? '<span class="badge b-region">US</span>' : "") + (b.topic ? '<span class="badge b-type">' + esc(b.topic) + (b.package ? " · " + (b.package.currency === "USD" ? "$" : "€") + b.package.price : "") + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(b.name) + '</div><div class="meta">' + contact(b) + "</div>" +
+        howBlock(b, st) +
         (b.address ? '<div class="addr">📍 <a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + encodeURIComponent(b.address) + '">' + esc(b.address) + "</a>" + (b.propertyType ? " · " + esc(b.propertyType) : "") + "</div>" : "") +
         (b.note ? '<div class="note">' + esc(b.note) + "</div>" : "") + (extra.length ? '<div class="extra">' + esc(extra.join(" · ")) + "</div>" : "") + (b.mailError ? '<div class="warn">⚠ Mail niet verstuurd: ' + esc(b.mailError) + "</div>" : "") + "</div>" +
         '<div class="acts">' + acts + "</div></div>";
@@ -256,7 +320,7 @@ h1 span{color:var(--gold)}
 
   function render() {
     if (!S.data) return;
-    stats(); renderFilters();
+    stats(); renderNext(); renderFilters();
     $("list").innerHTML = S.tab === "calls" ? renderCalls() : renderForms();
   }
 
@@ -282,6 +346,12 @@ h1 span{color:var(--gold)}
     render();
   }
   document.addEventListener("click", function (e) {
+    var cp = e.target.closest("[data-copy]");
+    if (cp) {
+      var v = cp.getAttribute("data-copy");
+      (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast("Link gekopieerd."); }, function () { prompt("Kopieer de link:", v); });
+      return;
+    }
     var g = e.target.closest("[data-go]");
     if (g) { var p = g.getAttribute("data-go").split(":"); goTab(p[0], p[1]); return; }
     var fa = e.target.closest("[data-filter]");
@@ -386,6 +456,7 @@ h1 span{color:var(--gold)}
   $("refresh").onclick = load;
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   setInterval(load, 60000);
+  setInterval(function () { if (S.data) renderNext(); }, 30000);
   load();
 })();
 </script>
