@@ -92,3 +92,10 @@ curl -X POST localhost:8787/notify -H 'content-type: application/json' -d '{"typ
 
 ## Opslag in R2
 Elke melding komt in de bucket als `<type>/<datum>/<id>.json`, bv. `booking/2026-12-14/….json`.
+
+## Calls accepteren/weigeren + bevestigingsmail
+- Geboekte calls via /call en /us/call komen in Telegram met knoppen ✅ Accepteren / ❌ Weigeren.
+- Bij een beslissing krijgt de klant een mail vanaf `MAIL_FROM` (info@snap360us.com) via de Gmail API.
+- Nodig: GitHub-secret `GOOGLE_SA` = JSON-sleutel van serviceaccount `snap360-mailer@snap360-mailer.iam.gserviceaccount.com`
+  met domain-wide delegation voor scope `https://www.googleapis.com/auth/gmail.send`.
+- De deploy zet `GOOGLE_SA` als worker-secret en registreert de Telegram-webhook automatisch.
