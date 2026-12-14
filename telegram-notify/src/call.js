@@ -17,16 +17,20 @@ import { sendMail, decisionMail } from "./mail.js";
 
 const SLOT_PREFIX = "calls/slot/";
 
-export function callConfig(env) {
+export function callConfig(env, region = "be") {
+  // Regio "us" heeft eigen uren in Amerikaanse tijd (CALL_US_*), de rest valt terug op de algemene instellingen.
+  const us = region === "us";
+  const v = (name, def) => (us && env[`CALL_US_${name}`]) || env[`CALL_${name}`] || def;
   return {
-    tz: env.CALL_TZ || "Europe/Brussels",
-    days: parseInt(env.CALL_DAYS || "14", 10),
-    weekdays: (env.CALL_WEEKDAYS || "1,2,3,4,5").split(",").map((n) => parseInt(n, 10)),
-    start: env.CALL_START || "10:00",
-    end: env.CALL_END || "17:00",
-    minutes: parseInt(env.CALL_MINUTES || "30", 10),
-    noticeH: parseFloat(env.CALL_NOTICE_H || "12"),
-    blocked: (env.CALL_BLOCKED || "").split(",").map((s) => s.trim()).filter(Boolean),
+    region: us ? "us" : "be",
+    tz: us ? env.CALL_US_TZ || "America/Los_Angeles" : env.CALL_TZ || "Europe/Brussels",
+    days: parseInt(v("DAYS", "14"), 10),
+    weekdays: v("WEEKDAYS", "1,2,3,4,5").split(",").map((n) => parseInt(n, 10)),
+    start: us ? env.CALL_US_START || "09:00" : env.CALL_START || "10:00",
+    end: us ? env.CALL_US_END || "17:00" : env.CALL_END || "17:00",
+    minutes: parseInt(v("MINUTES", "30"), 10),
+    noticeH: parseFloat(v("NOTICE_H", "12")),
+    blocked: v("BLOCKED", "").split(",").map((s) => s.trim()).filter(Boolean),
   };
 }
 
@@ -92,16 +96,16 @@ async function bookedSet(env) {
   return set;
 }
 
-export async function handleSlots(env) {
-  const cfg = callConfig(env);
+export async function handleSlots(env, region) {
+  const cfg = callConfig(env, region);
   const booked = await bookedSet(env);
   const slots = allSlots(cfg).filter((s) => !booked.has(s));
-  return { tz: cfg.tz, minutes: cfg.minutes, slots };
+  return { region: cfg.region, tz: cfg.tz, minutes: cfg.minutes, slots };
 }
 
 // Valideert en reserveert. Geeft { error, status } of { booking } terug.
 export async function handleBook(env, body) {
-  const cfg = callConfig(env);
+  const cfg = callConfig(env, body.region);
   const start = String(body.start || "");
   const name = String(body.name || "").trim().slice(0, 120);
   const email = String(body.email || "").trim().slice(0, 160);
@@ -124,6 +128,7 @@ export async function handleBook(env, body) {
     note: String(body.note || "").trim().slice(0, 1500),
     visitorTz: String(body.tz || "").slice(0, 60),
     lang: body.lang === "en" ? "en" : "nl",
+    region: cfg.region,
     bookedAt: new Date().toISOString(),
   };
   await env.BOOKINGS.put(key, JSON.stringify(booking, null, 2), { httpMetadata: { contentType: "application/json" } });
@@ -137,17 +142,19 @@ export function formatIn(iso, tz, locale = "nl-BE") {
 // ---------- Telegram: Accepteren / Weigeren ----------
 
 export function bookingEvent(b, cfg) {
-  const local = b.visitorTz && b.visitorTz !== cfg.tz ? `${formatIn(b.start, b.visitorTz)} (${b.visitorTz})` : null;
+  const extra = {};
+  if (b.visitorTz && b.visitorTz !== cfg.tz) extra["Tijd bij klant"] = `${formatIn(b.start, b.visitorTz)} (${b.visitorTz})`;
+  if (cfg.tz !== "Europe/Brussels") extra["Belgische tijd"] = formatIn(b.start, "Europe/Brussels");
   return {
     type: "call",
-    source: "snapwithus360.com/call",
+    source: cfg.region === "us" ? "snapwithus360.com/us/call (USA)" : "snapwithus360.com/call",
     name: b.name,
     email: b.email,
     phone: b.phone,
     service: b.topic,
-    date: `${formatIn(b.start, cfg.tz)} (${b.minutes} min)`,
+    date: `${formatIn(b.start, cfg.tz)}${cfg.region === "us" ? " Pacific" : ""} (${b.minutes} min)`,
     message: b.note,
-    extra: local ? { "Tijd bij klant": local } : {},
+    extra,
   };
 }
 
@@ -180,7 +187,7 @@ function clientMessage(b, accepted) {
       : `Hoi ${first}, je call met SNAP360 op ${when} is bevestigd. Tot dan! – Tom, SNAP360`;
   }
   return en
-    ? `Hi ${first}, unfortunately ${when} doesn't work for us after all. Feel free to pick another time here: https://snapwithus360.com/call/?lang=en – Tom, SNAP360`
+    ? `Hi ${first}, unfortunately ${when} doesn't work for us after all. Feel free to pick another time here: ${b.region === "us" ? "https://snapwithus360.com/us/call/" : "https://snapwithus360.com/call/?lang=en"} – Tom, SNAP360`
     : `Hoi ${first}, helaas past ${when} toch niet voor ons. Kies gerust een ander moment via https://snapwithus360.com/call/ – Tom, SNAP360`;
 }
 
@@ -219,7 +226,7 @@ export async function handleTelegramWebhook(request, env, { renderEvent, tg }) {
     return ok();
   }
 
-  const cfg = callConfig(env);
+  const cfg = callConfig(env, b.region);
   const accepted = action === "acc";
   b.status = accepted ? "accepted" : "declined";
   b.decidedAt = new Date().toISOString();

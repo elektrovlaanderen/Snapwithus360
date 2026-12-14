@@ -241,7 +241,8 @@ footer a:hover{color:#fff}
   };
 
   var qs = new URLSearchParams(location.search);
-  var lang = qs.get("lang") || (/^nl/i.test(navigator.language || "") ? "nl" : "en");
+  var region = qs.get("region") === "us" || /^\/us\//.test(location.pathname) ? "us" : "be";
+  var lang = qs.get("lang") || (region === "us" ? "en" : (/^nl/i.test(navigator.language || "") ? "nl" : "en"));
   if (!T[lang]) lang = "nl";
   var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Brussels";
   var $ = function (id) { return document.getElementById(id); };
@@ -256,7 +257,7 @@ footer a:hover{color:#fff}
       if (el.hasAttribute("data-html")) el.innerHTML = v; else el.textContent = v;
     });
     document.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
-    $("back").textContent = t("back"); $("back").href = t("backHref");
+    $("back").textContent = t("back"); $("back").href = region === "us" ? "/us/" : t("backHref");
     $("dur").textContent = state.minutes + " " + t("min");
     $("tz").textContent = t("tzL") + " " + tz.split("/").pop().replace(/_/g, " ");
     if (state.slots.length) renderDays();
@@ -271,7 +272,7 @@ footer a:hover{color:#fff}
 
   function load() {
     $("pickMsg").style.display = "none";
-    fetch(API + "/call/slots", { cache: "no-store" })
+    fetch(API + "/call/slots?region=" + region, { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (d) {
         state.minutes = d.minutes || 30;
@@ -324,7 +325,7 @@ footer a:hover{color:#fff}
     var f = e.target, err = $("err"), btn = $("submit");
     var el = f.elements;
     var data = { start: state.start, name: el.name.value.trim(), email: el.email.value.trim(), phone: el.phone.value.trim(),
-      topic: el.topic.value, note: el.note.value.trim(), tz: tz, lang: lang, _gotcha: el._gotcha.value };
+      topic: el.topic.value, note: el.note.value.trim(), tz: tz, lang: lang, region: region, _gotcha: el._gotcha.value };
     if (!data.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) { err.textContent = t("eInvalid"); err.style.display = "block"; return; }
     btn.disabled = true; btn.textContent = t("sending"); err.style.display = "none";
     fetch(API + "/call/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) })
@@ -349,6 +350,10 @@ footer a:hover{color:#fff}
     b.onclick = function () { lang = b.getAttribute("data-lang"); applyLang(); };
   });
 
+  if (region === "us") {
+    document.querySelector(".info .wa").href = "https://wa.me/17028810971";
+    $("f-phone").placeholder = "+1 …";
+  }
   applyLang();
   $("times").innerHTML = '<p class="muted">' + t("loading") + "</p>";
   load();

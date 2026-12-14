@@ -77,7 +77,7 @@ export function decisionMail(b, accepted) {
   const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
   const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(en ? "Call with SNAP360" : "Call met SNAP360")}&dates=${z(s)}/${z(e)}&details=${encodeURIComponent("snapwithus360.com · +32 476 61 10 99")}`;
-  const rebook = `https://snapwithus360.com/call/${en ? "?lang=en" : ""}`;
+  const rebook = b.region === "us" ? "https://snapwithus360.com/us/call/" : `https://snapwithus360.com/call/${en ? "?lang=en" : ""}`;
 
   const L = en
     ? accepted

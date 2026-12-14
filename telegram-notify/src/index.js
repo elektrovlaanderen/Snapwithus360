@@ -31,7 +31,7 @@ export default {
 
     if (url.pathname === "/call/slots" && request.method === "GET") {
       try {
-        return json(await handleSlots(env), 200, { ...cors, "cache-control": "no-store" });
+        return json(await handleSlots(env, url.searchParams.get("region")), 200, { ...cors, "cache-control": "no-store" });
       } catch (err) {
         console.error(err);
         return json({ error: "slots_failed" }, 500, cors);
