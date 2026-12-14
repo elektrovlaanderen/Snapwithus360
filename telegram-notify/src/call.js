@@ -13,6 +13,8 @@
 // Geboekte slots worden bewaard in R2 als calls/slot/<UTC-start>.json,
 // zodat niemand twee keer hetzelfde uur kan boeken.
 
+import { sendMail, decisionMail } from "./mail.js";
+
 const SLOT_PREFIX = "calls/slot/";
 
 export function callConfig(env) {
@@ -130,4 +132,139 @@ export async function handleBook(env, body) {
 
 export function formatIn(iso, tz, locale = "nl-BE") {
   return new Date(iso).toLocaleString(locale, { timeZone: tz, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+}
+
+// ---------- Telegram: Accepteren / Weigeren ----------
+
+export function bookingEvent(b, cfg) {
+  const local = b.visitorTz && b.visitorTz !== cfg.tz ? `${formatIn(b.start, b.visitorTz)} (${b.visitorTz})` : null;
+  return {
+    type: "call",
+    source: "snapwithus360.com/call",
+    name: b.name,
+    email: b.email,
+    phone: b.phone,
+    service: b.topic,
+    date: `${formatIn(b.start, cfg.tz)} (${b.minutes} min)`,
+    message: b.note,
+    extra: local ? { "Tijd bij klant": local } : {},
+  };
+}
+
+export function decisionButtons(b) {
+  return {
+    inline_keyboard: [[
+      { text: "✅ Accepteren", callback_data: `acc:${b.start}` },
+      { text: "❌ Weigeren", callback_data: `dec:${b.start}` },
+    ]],
+  };
+}
+
+// Telefoonnummer -> wa.me formaat (Belgische 0-nummers worden +32)
+function waNumber(phone) {
+  let d = String(phone || "").replace(/[^\d+]/g, "");
+  if (d.startsWith("+")) d = d.slice(1);
+  else if (d.startsWith("00")) d = d.slice(2);
+  else if (d.startsWith("0")) d = "32" + d.slice(1);
+  return d.length >= 8 ? d : null;
+}
+
+function clientMessage(b, accepted) {
+  const tz = b.visitorTz || "Europe/Brussels";
+  const en = b.lang === "en";
+  const when = formatIn(b.start, tz, en ? "en-US" : "nl-BE");
+  const first = (b.name || "").split(" ")[0];
+  if (accepted) {
+    return en
+      ? `Hi ${first}, your call with SNAP360 on ${when} is confirmed. Talk soon! – Tom, SNAP360`
+      : `Hoi ${first}, je call met SNAP360 op ${when} is bevestigd. Tot dan! – Tom, SNAP360`;
+  }
+  return en
+    ? `Hi ${first}, unfortunately ${when} doesn't work for us after all. Feel free to pick another time here: https://snapwithus360.com/call/?lang=en – Tom, SNAP360`
+    : `Hoi ${first}, helaas past ${when} toch niet voor ons. Kies gerust een ander moment via https://snapwithus360.com/call/ – Tom, SNAP360`;
+}
+
+// Geheime sleutel voor de webhook, afgeleid van de bot-token (geen extra secret nodig).
+export async function webhookSecret(env) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("snap360-webhook:" + env.TELEGRAM_BOT_TOKEN));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 48);
+}
+
+export async function handleTelegramWebhook(request, env, { renderEvent, tg }) {
+  const ok = () => new Response("ok");
+  if (request.headers.get("x-telegram-bot-api-secret-token") !== (await webhookSecret(env))) {
+    return new Response("forbidden", { status: 403 });
+  }
+  const update = await request.json().catch(() => ({}));
+  const cq = update.callback_query;
+  if (!cq || !cq.data || !cq.message) return ok();
+
+  // Alleen jij (jouw chat) mag beslissen
+  if (String(cq.message.chat.id) !== String(env.TELEGRAM_CHAT_ID)) {
+    await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Niet toegestaan" });
+    return ok();
+  }
+
+  const [action, start] = [cq.data.slice(0, 3), cq.data.slice(4)];
+  const key = `${SLOT_PREFIX}${start}.json`;
+  const obj = env.BOOKINGS && (await env.BOOKINGS.get(key));
+  if (!obj) {
+    await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Deze afspraak bestaat niet meer." });
+    await tg(env, "editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
+    return ok();
+  }
+  const b = await obj.json();
+  if (b.status) {
+    await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Al verwerkt." });
+    return ok();
+  }
+
+  const cfg = callConfig(env);
+  const accepted = action === "acc";
+  b.status = accepted ? "accepted" : "declined";
+  b.decidedAt = new Date().toISOString();
+
+  if (accepted) {
+    await env.BOOKINGS.put(key, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
+  } else {
+    // Weigeren: uur vrijgeven, boeking archiveren
+    await env.BOOKINGS.put(`calls/declined/${start}-${b.id}.json`, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
+    await env.BOOKINGS.delete(key);
+  }
+
+  let mailLine = "";
+  if (b.email) {
+    try {
+      await sendMail(env, decisionMail(b, accepted));
+      mailLine = `\n📧 ${accepted ? "Bevestigingsmail" : "Mail"} verstuurd naar ${b.email}`;
+      b.mailSent = true;
+    } catch (err) {
+      console.error(err);
+      mailLine = `\n⚠️ Mail niet verstuurd (${String(err.message || err).slice(0, 120).replace(/</g, "")})`;
+    }
+  }
+
+  const status = (accepted
+    ? "✅ <b>Geaccepteerd</b>"
+    : "❌ <b>Geweigerd</b> · het uur is weer vrij in je agenda") + mailLine;
+  const buttons = [];
+  const wa = waNumber(b.phone);
+  if (wa) {
+    buttons.push([{
+      text: accepted ? "💬 Ook via WhatsApp bevestigen" : "💬 Ook via WhatsApp laten weten",
+      url: `https://wa.me/${wa}?text=${encodeURIComponent(clientMessage(b, accepted))}`,
+    }]);
+  }
+  const mailNote = "";
+
+  await tg(env, "editMessageText", {
+    chat_id: cq.message.chat.id,
+    message_id: cq.message.message_id,
+    text: (renderEvent(bookingEvent(b, cfg)) + `\n\n${status}` + mailNote).slice(0, 4000),
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: buttons },
+  });
+  await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: accepted ? "Afspraak geaccepteerd" : "Afspraak geweigerd, uur vrijgegeven" });
+  return ok();
 }

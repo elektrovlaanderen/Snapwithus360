@@ -22,3 +22,21 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Google-serviceaccount voor mails (optioneel)
+        working-directory: telegram-notify
+        env:
+          GOOGLE_SA: ${{ secrets.GOOGLE_SA }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$GOOGLE_SA" ]; then echo "Geen GOOGLE_SA ingesteld, mails worden overgeslagen"; exit 0; fi
+          printf '%s' "$GOOGLE_SA" | npx --yes wrangler@4 secret put GOOGLE_SA
+      - name: Telegram-knoppen (webhook) registreren
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          SECRET=$(printf 'snap360-webhook:%s' "$TELEGRAM_BOT_TOKEN" | sha256sum | cut -c1-48)
+          curl -sf "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
+            --data-urlencode "url=https://notify.snap360us.com/telegram/webhook" \
+            --data-urlencode "secret_token=${SECRET}" \
+            --data-urlencode 'allowed_updates=["callback_query"]' > /dev/null && echo "Webhook geregistreerd"

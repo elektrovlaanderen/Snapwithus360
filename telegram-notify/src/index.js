@@ -8,8 +8,9 @@
 //   GET  /health            -> check of de worker draait
 //   GET  /call/slots        -> vrije tijdsloten voor de /call pagina
 //   POST /call/book         -> een call boeken (JSON)
+//   POST /telegram/webhook  -> knoppen Accepteren / Weigeren in Telegram
 
-import { handleSlots, handleBook, formatIn } from "./call.js";
+import { handleSlots, handleBook, bookingEvent, decisionButtons, handleTelegramWebhook } from "./call.js";
 
 const LABELS = {
   booking: "📅 Nieuwe boeking",
@@ -44,24 +45,16 @@ export default {
         if (res.spam) return json({ ok: true }, 200, cors);
         if (res.error) return json({ error: res.error }, res.status, cors);
         const b = res.booking;
-        const local = b.visitorTz && b.visitorTz !== res.cfg.tz ? `${formatIn(b.start, b.visitorTz)} (${b.visitorTz})` : null;
-        const event = {
-          type: "call",
-          source: "snapwithus360.com/call",
-          name: b.name,
-          email: b.email,
-          phone: b.phone,
-          service: b.topic,
-          date: `${formatIn(b.start, res.cfg.tz)} (${b.minutes} min)`,
-          message: b.note,
-          extra: local ? { "Tijd bij klant": local } : {},
-        };
-        await sendTelegram(env, event);
+        await sendTelegram(env, bookingEvent(b, res.cfg), decisionButtons(b));
         return json({ ok: true, id: b.id, start: b.start, minutes: b.minutes }, 200, cors);
       } catch (err) {
         console.error(err);
         return json({ error: "book_failed" }, 500, cors);
       }
+    }
+
+    if (url.pathname === "/telegram/webhook" && request.method === "POST") {
+      return handleTelegramWebhook(request, env, { renderEvent, tg });
     }
 
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, cors);
@@ -154,9 +147,7 @@ function fromCalendly(body) {
 
 // ---------- Telegram ----------
 
-async function sendTelegram(env, e) {
-  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) throw new Error("Telegram secrets ontbreken");
-
+export function renderEvent(e) {
   const lines = [`<b>${LABELS[e.type] || "🔔 Nieuwe melding"}</b>`, ""];
   const add = (label, v) => v && lines.push(`<b>${label}:</b> ${esc(v)}`);
   add("Naam", e.name);
@@ -167,18 +158,28 @@ async function sendTelegram(env, e) {
   for (const [k, v] of Object.entries(e.extra || {})) if (v) add(k, String(v).slice(0, 300));
   if (e.message) lines.push("", `<b>Bericht:</b>\n${esc(e.message)}`);
   lines.push("", `<i>Bron: ${esc(e.source)}</i>`);
+  return lines.join("\n");
+}
 
-  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+async function sendTelegram(env, e, replyMarkup) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) throw new Error("Telegram secrets ontbreken");
+  const body = {
+    chat_id: env.TELEGRAM_CHAT_ID,
+    text: renderEvent(e).slice(0, 4000),
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+  };
+  if (replyMarkup) body.reply_markup = replyMarkup;
+  const res = await tg(env, "sendMessage", body);
+  if (!res.ok) throw new Error(`Telegram fout: ${res.status} ${await res.text()}`);
+}
+
+export function tg(env, method, body) {
+  return fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      chat_id: env.TELEGRAM_CHAT_ID,
-      text: lines.join("\n").slice(0, 4000),
-      parse_mode: "HTML",
-      disable_web_page_preview: true,
-    }),
+    body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`Telegram fout: ${res.status} ${await res.text()}`);
 }
 
 // ---------- R2 opslag (optioneel) ----------

@@ -185,13 +185,9 @@ footer a:hover{color:#fff}
       <!-- stap 4: bevestigd -->
       <div id="done" class="done" style="display:none">
         <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h2 data-t="doneH">Je call staat gepland</h2>
+        <h2 data-t="doneH">Aanvraag ontvangen</h2>
         <p class="when" id="doneWhen"></p>
-        <p class="muted" data-t="doneS">We nemen op dat moment contact met je op. Iets veranderd? Stuur ons gerust een WhatsApp.</p>
-        <div class="actions">
-          <a class="btn-o" id="gcal" target="_blank" rel="noopener" data-t="gcal">Google Agenda</a>
-          <a class="btn-o" id="ics" download="snap360-call.ics" data-t="ics">Apple / Outlook (.ics)</a>
-        </div>
+        <p class="muted" data-t="doneS">We bevestigen je moment zo snel mogelijk per e-mail. Iets veranderd? Stuur ons gerust een WhatsApp.</p>
       </div>
     </section>
   </div>
@@ -216,7 +212,7 @@ footer a:hover{color:#fff}
       youPicked: "Jouw moment:", change: "Wijzig", lName: "Naam", lEmail: "E-mail", lPhone: "Telefoon", lTopic: "Waarover",
       o1: "Vastgoedfotografie", o2: "Matterport 3D / FPV", o3: "Sportportretten", o4: "Social media / reels", o5: "Iets anders",
       lNote: "Vertel kort over je project (optioneel)", confirm: "Bevestig call →", sending: "Bezig…",
-      doneH: "Je call staat gepland", doneS: "We nemen op dat moment contact met je op. Iets veranderd? Stuur ons gerust een WhatsApp.",
+      doneH: "Aanvraag ontvangen", doneS: "We bevestigen je moment zo snel mogelijk per e-mail. Iets veranderd? Stuur ons gerust een WhatsApp.",
       gcal: "Google Agenda", ics: "Apple / Outlook (.ics)", loading: "Tijden laden…",
       none: "Er zijn momenteel geen vrije momenten. Stuur ons een WhatsApp, dan plannen we samen iets in.",
       loadErr: "De agenda kon niet geladen worden. Probeer het opnieuw of stuur ons een WhatsApp.",
@@ -234,7 +230,7 @@ footer a:hover{color:#fff}
       youPicked: "Your time:", change: "Change", lName: "Name", lEmail: "E-mail", lPhone: "Phone", lTopic: "Topic",
       o1: "Real estate photography", o2: "Matterport 3D / FPV", o3: "Sports portraits", o4: "Social media / reels", o5: "Something else",
       lNote: "Tell us briefly about your project (optional)", confirm: "Confirm call →", sending: "Sending…",
-      doneH: "Your call is booked", doneS: "We'll reach out at that time. Something changed? Just send us a WhatsApp.",
+      doneH: "Request received", doneS: "We'll confirm your time by e-mail as soon as possible. Something changed? Just send us a WhatsApp.",
       gcal: "Google Calendar", ics: "Apple / Outlook (.ics)", loading: "Loading times…",
       none: "There are no open times right now. Send us a WhatsApp and we'll find a moment together.",
       loadErr: "The calendar couldn't load. Please try again or send us a WhatsApp.",
@@ -345,15 +341,7 @@ footer a:hover{color:#fff}
   });
 
   function success(j) {
-    var s = new Date(j.start), e = new Date(s.getTime() + (j.minutes || state.minutes) * 60000);
-    var z = function (d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); };
     $("doneWhen").textContent = fmtLong(j.start);
-    $("gcal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(t("calTitle")) +
-      "&dates=" + z(s) + "/" + z(e) + "&details=" + encodeURIComponent("snapwithus360.com · +32 476 61 10 99");
-    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SNAP360//Call//NL", "BEGIN:VEVENT", "UID:" + j.id + "@snapwithus360.com",
-      "DTSTAMP:" + z(new Date()), "DTSTART:" + z(s), "DTEND:" + z(e), "SUMMARY:" + t("calTitle"),
-      "DESCRIPTION:snapwithus360.com · +32 476 61 10 99", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    $("ics").href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
     $("form").style.display = "none"; $("done").style.display = "block";
   }
 
