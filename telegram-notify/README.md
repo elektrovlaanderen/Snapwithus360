@@ -1,0 +1,94 @@
+# Telegram-meldingen voor je website
+
+Elke boeking, call-aanvraag of afspraak op je website → direct een bericht in Telegram.
+Draait als Cloudflare Worker (gratis tier volstaat), bewaart alles in R2, en deployt automatisch via GitHub.
+
+## 1. Bot maken bij BotFather (2 min)
+
+1. Open Telegram, zoek **@BotFather**, stuur `/newbot`.
+2. Kies een naam (bv. `Mijn Boekingen`) en een username die eindigt op `bot`.
+3. Je krijgt een **token** zoals `7123456789:AAH...` → dat is `TELEGRAM_BOT_TOKEN`. Deel dit met niemand.
+4. Open je nieuwe bot en stuur hem `/start` (anders mag hij jou geen berichten sturen).
+5. Ga in je browser naar `https://api.telegram.org/bot<JOUW_TOKEN>/getUpdates`
+   en zoek `"chat":{"id":123456789` → dat getal is `TELEGRAM_CHAT_ID`.
+   - Wil je meldingen in een **groep**? Voeg de bot toe aan de groep, stuur een bericht in de groep,
+     en neem de chat id uit getUpdates (begint met `-100...`).
+
+## 2. R2-bucket aanmaken
+
+Cloudflare dashboard → **R2** → *Create bucket* → naam `bookings`.
+(Geen opslag nodig? Verwijder het `[[r2_buckets]]`-blok uit `wrangler.toml`.)
+
+Zet in `wrangler.toml` bij `ALLOWED_ORIGINS` je eigen domein(en).
+
+## 3. GitHub-secrets instellen
+
+Staat in de repo Snapwithus360; de workflow staat in .github/workflows/deploy-telegram-notify.yml. Ga naar **Settings → Secrets and variables → Actions** en voeg toe:
+
+| Secret | Waar vind je het |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → *Create Token* → template **Edit Cloudflare Workers** |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard, rechts op de Workers-pagina |
+| `TELEGRAM_BOT_TOKEN` | stap 1.3 |
+| `TELEGRAM_CHAT_ID` | stap 1.5 |
+| `WEBHOOK_SECRET` | zelf verzinnen, lange random string (voor Cal.com/Calendly) |
+
+Elke push naar `main` deployt de worker. Je URL wordt iets als
+`https://notify.snap360us.com` (of koppel een eigen route zoals `api.jouwdomein.be`).
+
+Test: `https://telegram-notify.<…>.workers.dev/health` → `{"ok":true}`
+
+## 4. Koppelen aan je website
+
+### a) Eigen formulieren (boeking, call, afspraak, contact)
+
+Zet op elk formulier een verborgen `type`-veld: `booking`, `appointment`, `call` of `contact`.
+
+```html
+<form id="boekForm">
+  <input type="hidden" name="type" value="booking">
+  <input name="name" placeholder="Naam" required>
+  <input name="email" type="email" placeholder="E-mail">
+  <input name="phone" placeholder="Telefoon">
+  <input name="service" placeholder="Dienst">
+  <input name="date" type="date">
+  <input name="time" type="time">
+  <textarea name="message" placeholder="Bericht"></textarea>
+  <!-- honeypot tegen spam: niet weghalen -->
+  <input name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+  <button>Versturen</button>
+</form>
+
+<script>
+const NOTIFY_URL = "https://notify.snap360us.com/notify";
+document.querySelectorAll("form[id]").forEach(form => {
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const res = await fetch(NOTIFY_URL, { method: "POST", body: new FormData(form) });
+    alert(res.ok ? "Bedankt! We nemen snel contact op." : "Er ging iets mis, probeer opnieuw.");
+    if (res.ok) form.reset();
+  });
+});
+</script>
+```
+
+Werkt je formulier al met eigen code? Voeg dan gewoon één `fetch(NOTIFY_URL, …)` toe na het opslaan.
+
+### b) Cal.com
+Settings → Developer → Webhooks → *New*:
+URL `https://notify.snap360us.com/webhook/calcom?key=<WEBHOOK_SECRET>`, triggers: Booking Created / Cancelled / Rescheduled.
+
+### c) Calendly
+Webhooks (vereist betaald plan) → URL `https://notify.snap360us.com/webhook/calendly?key=<WEBHOOK_SECRET>`,
+events `invitee.created` en `invitee.canceled`.
+
+## Lokaal testen
+
+```bash
+cp .dev.vars.example .dev.vars   # vul je echte waarden in
+npm install && npm run dev
+curl -X POST localhost:8787/notify -H 'content-type: application/json' -d '{"type":"call","name":"Test","phone":"0470123456"}'
+```
+
+## Opslag in R2
+Elke melding komt in de bucket als `<type>/<datum>/<id>.json`, bv. `booking/2026-12-14/….json`.

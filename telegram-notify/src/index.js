@@ -1,0 +1,193 @@
+// Cloudflare Worker: stuurt boekingen, calls en afspraken van je website naar Telegram
+// en bewaart elke melding als JSON in Cloudflare R2 (optioneel).
+//
+// Endpoints:
+//   POST /notify            -> eigen formulieren op je website (JSON of form-data)
+//   POST /webhook/calcom    -> Cal.com webhook
+//   POST /webhook/calendly  -> Calendly webhook
+//   GET  /health            -> check of de worker draait
+
+const LABELS = {
+  booking: "📅 Nieuwe boeking",
+  appointment: "🗓️ Nieuwe afspraak",
+  call: "📞 Nieuwe call aangevraagd",
+  contact: "✉️ Nieuw contactbericht",
+  cancel: "❌ Afspraak geannuleerd",
+  reschedule: "🔁 Afspraak verzet",
+};
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const cors = corsHeaders(request, env);
+
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (url.pathname === "/health") return json({ ok: true }, 200, cors);
+    if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, cors);
+
+    try {
+      let event;
+      if (url.pathname === "/notify") {
+        if (!originAllowed(request, env)) return json({ error: "Origin not allowed" }, 403, cors);
+        const data = await readBody(request);
+        if (data._gotcha || data.website_url) return json({ ok: true }, 200, cors); // honeypot: spam stil negeren
+        event = fromForm(data);
+      } else if (url.pathname === "/webhook/calcom") {
+        if (!checkSecret(url, env)) return json({ error: "Unauthorized" }, 401, cors);
+        event = fromCalcom(await request.json());
+      } else if (url.pathname === "/webhook/calendly") {
+        if (!checkSecret(url, env)) return json({ error: "Unauthorized" }, 401, cors);
+        event = fromCalendly(await request.json());
+      } else {
+        return json({ error: "Not found" }, 404, cors);
+      }
+
+      event.receivedAt = new Date().toISOString();
+      event.id = crypto.randomUUID();
+
+      await Promise.all([sendTelegram(env, event), saveToR2(env, event)]);
+      return json({ ok: true, id: event.id }, 200, cors);
+    } catch (err) {
+      console.error(err);
+      return json({ error: "Er ging iets mis" }, 500, cors);
+    }
+  },
+};
+
+// ---------- Bronnen omzetten naar één formaat ----------
+
+function fromForm(d) {
+  const type = LABELS[d.type] ? d.type : "booking";
+  const known = ["type","source","name","naam","email","phone","telefoon","date","datum","time","tijd","service","dienst","message","bericht","_gotcha","website_url"];
+  const rest = Object.fromEntries(Object.entries(d).filter(([k, v]) => !known.includes(k) && v !== ""));
+  return {
+    type,
+    source: d.source || "website",
+    name: d.name || d.naam,
+    email: d.email,
+    phone: d.phone || d.telefoon,
+    date: d.date || d.datum,
+    time: d.time || d.tijd,
+    service: d.service || d.dienst,
+    message: d.message || d.bericht,
+    extra: rest,
+  };
+}
+
+function fromCalcom(body) {
+  const p = body.payload || {};
+  const attendee = (p.attendees || [])[0] || {};
+  const map = { BOOKING_CREATED: "booking", BOOKING_CANCELLED: "cancel", BOOKING_RESCHEDULED: "reschedule" };
+  return {
+    type: map[body.triggerEvent] || "booking",
+    source: "Cal.com",
+    name: attendee.name,
+    email: attendee.email,
+    phone: p.responses?.attendeePhoneNumber?.value || attendee.phoneNumber,
+    date: formatDate(p.startTime, attendee.timeZone),
+    service: p.title || p.type,
+    message: p.description || p.additionalNotes,
+    extra: { location: p.location },
+  };
+}
+
+function fromCalendly(body) {
+  const p = body.payload || {};
+  const ev = p.scheduled_event || {};
+  return {
+    type: body.event === "invitee.canceled" ? "cancel" : "booking",
+    source: "Calendly",
+    name: p.name,
+    email: p.email,
+    phone: p.text_reminder_number,
+    date: formatDate(ev.start_time, p.timezone),
+    service: ev.name,
+    message: (p.questions_and_answers || []).map((q) => `${q.question}: ${q.answer}`).join("\n"),
+    extra: {},
+  };
+}
+
+// ---------- Telegram ----------
+
+async function sendTelegram(env, e) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) throw new Error("Telegram secrets ontbreken");
+
+  const lines = [`<b>${LABELS[e.type] || "🔔 Nieuwe melding"}</b>`, ""];
+  const add = (label, v) => v && lines.push(`<b>${label}:</b> ${esc(v)}`);
+  add("Naam", e.name);
+  add("E-mail", e.email);
+  add("Telefoon", e.phone);
+  add("Dienst", e.service);
+  add("Datum", [e.date, e.time].filter(Boolean).join(" "));
+  for (const [k, v] of Object.entries(e.extra || {})) if (v) add(k, String(v).slice(0, 300));
+  if (e.message) lines.push("", `<b>Bericht:</b>\n${esc(e.message)}`);
+  lines.push("", `<i>Bron: ${esc(e.source)}</i>`);
+
+  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      chat_id: env.TELEGRAM_CHAT_ID,
+      text: lines.join("\n").slice(0, 4000),
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    }),
+  });
+  if (!res.ok) throw new Error(`Telegram fout: ${res.status} ${await res.text()}`);
+}
+
+// ---------- R2 opslag (optioneel) ----------
+
+async function saveToR2(env, e) {
+  if (!env.BOOKINGS) return; // geen R2 binding -> overslaan
+  const day = e.receivedAt.slice(0, 10);
+  await env.BOOKINGS.put(`${e.type}/${day}/${e.id}.json`, JSON.stringify(e, null, 2), {
+    httpMetadata: { contentType: "application/json" },
+  });
+}
+
+// ---------- Helpers ----------
+
+async function readBody(request) {
+  const ct = request.headers.get("content-type") || "";
+  if (ct.includes("application/json")) return await request.json();
+  return Object.fromEntries((await request.formData()).entries());
+}
+
+function originAllowed(request, env) {
+  if (!env.ALLOWED_ORIGINS) return true;
+  const origin = request.headers.get("origin");
+  return !origin || env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()).includes(origin);
+}
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get("origin") || "*";
+  const allowed = !env.ALLOWED_ORIGINS || env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()).includes(origin);
+  return {
+    "Access-Control-Allow-Origin": allowed ? origin : "null",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "content-type",
+    Vary: "Origin",
+  };
+}
+
+function checkSecret(url, env) {
+  return !env.WEBHOOK_SECRET || url.searchParams.get("key") === env.WEBHOOK_SECRET;
+}
+
+function formatDate(iso, tz) {
+  if (!iso) return undefined;
+  try {
+    return new Date(iso).toLocaleString("nl-BE", { timeZone: tz || "Europe/Brussels", dateStyle: "full", timeStyle: "short" });
+  } catch {
+    return iso;
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function json(obj, status, headers) {
+  return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json" } });
+}

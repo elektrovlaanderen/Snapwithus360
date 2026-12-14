@@ -1,0 +1,17 @@
+name = "telegram-notify"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Komma-gescheiden lijst van je website-domeinen (leeg = alles toegestaan)
+ALLOWED_ORIGINS = "https://snapwithus360.com,https://www.snapwithus360.com,https://elektrovlaanderen.github.io"
+
+# R2-bucket waar elke melding als JSON bewaard wordt.
+# Verwijder dit blok als je geen opslag wilt.
+[[r2_buckets]]
+binding = "BOOKINGS"
+bucket_name = "snap360-bookings"
+
+# Eigen adres (snap360us.com staat al op Cloudflare)
+workers_dev = true
+routes = [{ pattern = "notify.snap360us.com", custom_domain = true }]
