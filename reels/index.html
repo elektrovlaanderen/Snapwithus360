@@ -6,12 +6,12 @@
 <title>SNAP360 One-take reels US</title>
 <link rel="canonical" href="https://snapwithus360.com/reels/">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Short reels filmed in one continuous take, on location at your business. Black Friday deal: $99 per reel, from 5 reels per shoot day.">
+<meta name="description" content="Short reels filmed in one continuous take, on location at your business. Christmas deal: $99 per reel, from 5 reels per shoot day.">
 <!-- voorbeeld bij het delen van de link (iMessage, WhatsApp, Facebook, LinkedIn) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SNAP360">
 <meta property="og:title" content="One-take reels for your business | SNAP360">
-<meta property="og:description" content="Short reels filmed in one continuous take, right where you work. Black Friday deal: $99 per reel, from 5 reels per shoot day.">
+<meta property="og:description" content="Short reels filmed in one continuous take, right where you work. Christmas deal: $99 per reel, from 5 reels per shoot day.">
 <meta property="og:url" content="https://snapwithus360.com/reels/">
 <meta property="og:image" content="https://snapwithus360.com/reels/og-reels.jpg">
 <meta property="og:image:width" content="1200">
@@ -101,7 +101,39 @@
     font-variant-numeric: tabular-nums;
   }
   .runtime .rec { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
-  /* Black Friday-stempel: schuin, dubbele rand, licht verweerd */
+  /* ---------- kerstthema ---------- */
+  :root { --xred: #e2402f; --xgreen: #3f9a5c; }
+  .wrap { position: relative; z-index: 1; }
+  .snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .snow i {
+    position: absolute; top: -12px; border-radius: 50%; background: #fff;
+    opacity: 0.75; filter: blur(0.4px);
+    animation: val linear infinite;
+  }
+  @keyframes val {
+    from { transform: translate3d(0, -12px, 0); }
+    to { transform: translate3d(var(--drift, 30px), 105vh, 0); }
+  }
+  .lights { position: relative; z-index: 2; height: 46px; overflow: hidden; pointer-events: none; }
+  .lights svg { display: block; width: 100%; height: 46px; }
+  .lights .bulb { animation: twinkel 2.4s ease-in-out infinite alternate; }
+  @keyframes twinkel { from { opacity: 1; } to { opacity: 0.35; } }
+  .xmas {
+    justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.4rem 0.85rem; border-radius: 999px;
+    background: var(--xred); color: #fff;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.18), 0 0 0 2px var(--xgreen);
+    font-family: var(--font-mono); font-weight: 500; font-size: 0.7rem;
+    letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  .price-pane { box-shadow: inset 0 3px 0 0 transparent; }
+  .price-pane::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+    border-radius: 14px 14px 0 0;
+    background: repeating-linear-gradient(-45deg, var(--xred) 0 10px, #f3eee7 10px 20px);
+    opacity: 0.85;
+  }
+  /* kerststempel: schuin, rood met groene buitenrand, licht verweerd */
   .price-pane { position: relative; }
   .stamp {
     position: absolute; top: 1.6rem; left: 42%; z-index: 3;
@@ -109,14 +141,15 @@
     display: grid; place-content: center; justify-items: center; gap: 0.1rem;
     color: #e2402f; background: rgba(11, 10, 9, 0.92);
     border: 3px solid currentColor;
-    box-shadow: 0 0 0 3px rgba(11, 10, 9, 0.92), 0 0 0 4.5px currentColor;
+    box-shadow: 0 0 0 3px rgba(11, 10, 9, 0.92), 0 0 0 5px var(--xgreen), 0 0 22px rgba(226, 64, 47, 0.25);
     transform: rotate(-14deg);
     font-family: var(--font-display); text-transform: uppercase; text-align: center; line-height: 1;
     pointer-events: none;
     -webkit-mask-image: radial-gradient(circle at 70% 30%, #000 60%, rgba(0,0,0,.82) 100%);
     mask-image: radial-gradient(circle at 70% 30%, #000 60%, rgba(0,0,0,.82) 100%);
   }
-  .stamp small { font-family: var(--font-mono); font-size: 0.56rem; font-weight: 500; letter-spacing: 0.2em; }
+  .stamp small { font-family: var(--font-mono); font-size: 0.54rem; font-weight: 500; letter-spacing: 0.14em; }
+  .stamp .ster { color: var(--gold); font-size: 0.8rem; line-height: 1; margin-bottom: 0.1rem; }
   .stamp b { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.02em; }
   .stamp strong { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.03em; margin-top: 0.1rem; }
   .was { color: var(--faint); text-decoration: line-through; text-decoration-color: #e2402f; text-decoration-thickness: 2px; }
@@ -344,16 +377,22 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .snow { display: none; }
+    .lights .bulb { animation: none; }
     .frame, .playhead, .shot .state { transition: none; }
   }
 </style>
 
 </head>
 <body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="lights" id="lights" aria-hidden="true"></div>
+
 <main class="wrap">
 
   <header class="head">
     <div class="brand"><b>SNAP<span>360</span></b><span class="label">One-take reels</span></div>
+    <p class="xmas"><span aria-hidden="true">❄</span>Christmas special</p>
     <h1 class="title">One take. Ten seconds. Ready to post.</h1>
     <p class="intro">
       Short reels filmed in one continuous shot, right where you work: your restaurant, your shop
@@ -364,8 +403,8 @@
   </header>
 
   <section class="pane price-pane" aria-label="Choose the number of reels">
-    <div class="stamp" id="stamp" role="img" aria-label="Black Friday deal">
-      <small>Black</small><b>Friday</b><strong id="stamp-off">−21%</strong>
+    <div class="stamp" id="stamp" role="img" aria-label="Christmas deal">
+      <span class="ster" aria-hidden="true">★</span><small>Christmas</small><b>Deal</b><strong id="stamp-off">−21%</strong>
     </div>
     <div class="figures" aria-live="polite">
       <div class="figure">
@@ -1102,6 +1141,46 @@ teken();
       knop.disabled = false;
     }
   });
+})();
+/* ---------- kerst: sneeuw en lichtjes ---------- */
+(function () {
+  const snow = document.getElementById("snow");
+  const n = matchMedia("(max-width: 40rem)").matches ? 28 : 55;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement("i");
+    const s = 2 + Math.random() * 4;
+    f.style.width = f.style.height = s + "px";
+    f.style.left = Math.random() * 100 + "%";
+    f.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+    f.style.setProperty("--drift", (Math.random() * 80 - 40).toFixed(0) + "px");
+    const d = 9 + Math.random() * 12;
+    f.style.animationDuration = d.toFixed(1) + "s";
+    f.style.animationDelay = (-Math.random() * d).toFixed(1) + "s";
+    snow.appendChild(f);
+  }
+
+  const lights = document.getElementById("lights");
+  const KLEUR = ["#e2402f", "#3f9a5c", "#dd9a3e", "#4c8fd6", "#f3eee7"];
+  function hang() {
+    const w = lights.clientWidth || innerWidth;
+    const stap = 44, aantal = Math.ceil(w / stap) + 1;
+    let pad = "M0 8", lampen = "";
+    for (let i = 0; i < aantal; i++) {
+      const x = i * stap, mx = x + stap / 2;
+      pad += " Q" + mx + " 26 " + (x + stap) + " 8";
+      const y = 17.5, k = KLEUR[i % KLEUR.length];
+      const vertraging = ((i * 0.37) % 2.4).toFixed(2);
+      lampen += '<g class="bulb" style="animation-delay:-' + vertraging + 's">' +
+        '<rect x="' + (mx - 2.5) + '" y="' + (y - 2) + '" width="5" height="4" rx="1" fill="#3a352f"/>' +
+        '<ellipse cx="' + mx + '" cy="' + (y + 8) + '" rx="4.6" ry="7" fill="' + k + '"/>' +
+        '<ellipse cx="' + mx + '" cy="' + (y + 8) + '" rx="10" ry="12" fill="' + k + '" opacity="0.18"/></g>';
+    }
+    lights.innerHTML = '<svg viewBox="0 0 ' + w + ' 46" preserveAspectRatio="none">' +
+      '<path d="' + pad + '" fill="none" stroke="#2a2621" stroke-width="2"/>' + lampen + '</svg>';
+  }
+  hang();
+  let wacht;
+  addEventListener("resize", () => { clearTimeout(wacht); wacht = setTimeout(hang, 150); });
 })();
 </script>
 
