@@ -51,6 +51,8 @@ export default {
         res = await rescheduleBooking(env, body.start, body.newStart, helpers);
       } else if (url.pathname === "/api/cancel" && body.start) {
         res = await cancelBooking(env, body.start, helpers);
+      } else if (url.pathname === "/api/call/delete" && body.key) {
+        return json(await trashCall(env, String(body.key)), 200, sec);
       } else if (url.pathname === "/api/form/delete" && body.key) {
         return json(await trashForm(env, String(body.key)), 200, sec);
       } else {
@@ -116,6 +118,22 @@ async function trashForm(env, key) {
   const data = await obj.json();
   data.deletedAt = new Date().toISOString();
   await env.BOOKINGS.put(`deleted/${key}`, JSON.stringify(data, null, 2), { httpMetadata: { contentType: "application/json" } });
+  await env.BOOKINGS.delete(key);
+  return { ok: true };
+}
+
+// Call uit de lijst halen (naar deleted/). Enkel voorbije, geweigerde of geannuleerde calls;
+// komende calls moeten eerst geannuleerd worden (dan krijgt de klant een mail).
+async function trashCall(env, key) {
+  const okKey = /^calls\/(slot|declined)\/[A-Za-z0-9:.\-]+\.json$/.test(key) && !key.includes("..");
+  if (!okKey) return { error: "invalid" };
+  const obj = await env.BOOKINGS.get(key);
+  if (!obj) return { error: "not_found" };
+  const b = await obj.json();
+  const ended = new Date(b.start).getTime() + (b.minutes || 30) * 60000 < Date.now();
+  if (key.startsWith(SLOT_PREFIX) && !ended) return { error: "upcoming" };
+  b.deletedAt = new Date().toISOString();
+  await env.BOOKINGS.put(`deleted/${key}`, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
   await env.BOOKINGS.delete(key);
   return { ok: true };
 }

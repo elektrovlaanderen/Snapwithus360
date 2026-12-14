@@ -33,7 +33,8 @@ h1 span{color:var(--gold)}
 .sub{color:var(--muted);font-size:14px;margin-bottom:28px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:30px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat{border:1px solid var(--border);background:var(--dark);border-radius:var(--r);padding:18px 20px}
+.stat{border:1px solid var(--border);background:var(--dark);border-radius:var(--r);padding:18px 20px;cursor:pointer;transition:border-color .2s}
+.stat:hover{border-color:rgba(221,154,62,.5)}
 .stat .n{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;color:#fff}
 .stat .n.gold{color:var(--gold)}
 .stat .l{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:6px}
@@ -96,10 +97,10 @@ h1 span{color:var(--gold)}
   <p class="sub" id="sub">Laden…</p>
 
   <div class="stats">
-    <div class="stat"><div class="n gold" id="s-pending">–</div><div class="l">Calls wachten op jou</div></div>
-    <div class="stat"><div class="n" id="s-upcoming">–</div><div class="l">Komende calls</div></div>
-    <div class="stat"><div class="n" id="s-week">–</div><div class="l">Aanvragen, 7 dagen</div></div>
-    <div class="stat"><div class="n" id="s-total">–</div><div class="l">Aanvragen totaal</div></div>
+    <div class="stat" data-go="calls:action"><div class="n gold" id="s-pending">–</div><div class="l">Calls wachten op jou</div></div>
+    <div class="stat" data-go="calls:upcoming"><div class="n" id="s-upcoming">–</div><div class="l">Komende calls</div></div>
+    <div class="stat" data-go="forms"><div class="n" id="s-week">–</div><div class="l">Aanvragen, 7 dagen</div></div>
+    <div class="stat" data-go="forms"><div class="n" id="s-total">–</div><div class="l">Aanvragen totaal</div></div>
   </div>
 
   <div class="tabs">
@@ -130,8 +131,8 @@ h1 span{color:var(--gold)}
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var S = { data: null, tab: "calls", filter: "action", region: "all", q: "", move: null };
-  var CALL_FILTERS = [["action", "Actie nodig"], ["upcoming", "Komend"], ["past", "Voorbij"], ["closed", "Geweigerd / geannuleerd"], ["all", "Alles"]];
+  var S = { data: null, tab: "calls", filter: "upcoming", region: "all", q: "", move: null };
+  var CALL_FILTERS = [["upcoming", "Komend"], ["action", "Actie nodig"], ["past", "Voorbij"], ["closed", "Geweigerd / geannuleerd"], ["all", "Alles"]];
   var TYPE = { booking: "Boeking", appointment: "Afspraak", call: "Call", contact: "Contact", cancel: "Annulering", reschedule: "Verzet" };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -159,8 +160,8 @@ h1 span{color:var(--gold)}
     var pending = c.filter(function (b) { return callState(b) === "pending"; }).length;
     $("s-pending").textContent = pending;
     $("s-upcoming").textContent = c.filter(function (b) { return callState(b) === "accepted"; }).length;
-    $("s-week").textContent = f.filter(function (x) { return new Date(x.receivedAt).getTime() > week; }).length + c.filter(function (b) { return new Date(b.bookedAt).getTime() > week; }).length;
-    $("s-total").textContent = f.length + c.length;
+    $("s-week").textContent = f.filter(function (x) { return new Date(x.receivedAt).getTime() > week; }).length;
+    $("s-total").textContent = f.length;
     $("c-pending").textContent = pending; $("c-pending").style.display = pending ? "inline-block" : "none";
     $("sub").textContent = "Bijgewerkt om " + new Date().toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
   }
@@ -201,13 +202,14 @@ h1 span{color:var(--gold)}
       return true;
     });
     if (S.filter === "past" || S.filter === "closed" || S.filter === "all") list = list.slice().reverse();
-    if (!list.length) return '<div class="empty">Niets te tonen.</div>';
+    if (!list.length) return '<div class="empty">Niets te tonen' + (S.filter !== "all" ? ' in dit filter. <a href="#" data-filter="all" style="color:var(--gold)">Toon alles →</a>' : ".") + "</div>";
     return list.map(function (b) {
       var st = callState(b), tz = tzOf(b);
       var labels = { pending: "Wacht op jou", accepted: "Geaccepteerd", declined: "Geweigerd", cancelled: "Geannuleerd", past: "Voorbij" };
       var acts = "";
       if (st === "pending") acts = '<button class="btn ok" data-act="accept" data-s="' + esc(b.start) + '">✓ Accepteren</button><button class="btn no" data-act="decline" data-s="' + esc(b.start) + '">✕ Weigeren</button>';
       if (st === "accepted") acts = '<button class="btn" data-act="move" data-s="' + esc(b.start) + '">↻ Verplaatsen</button><button class="btn no" data-act="cancel" data-s="' + esc(b.start) + '">Annuleren</button>';
+      if (st === "past" || st === "declined" || st === "cancelled") acts += '<button class="btn no" data-delcall="' + esc(b.key) + '">Verwijderen</button>';
       if (b.whatsappAccept && (st === "accepted" || st === "pending")) acts += '<a class="btn" target="_blank" rel="noopener" href="' + esc(b.whatsappAccept) + '">WhatsApp</a>';
       var extra = [];
       if (b.region === "us") extra.push("Belgische tijd: " + fmt(b.start, "Europe/Brussels", { weekday: "short", hour: "2-digit", minute: "2-digit" }));
@@ -259,7 +261,31 @@ h1 span{color:var(--gold)}
       .then(function (j) { if (btn) btn.disabled = false; return j; });
   }
 
+  function goTab(tab, filter) {
+    S.tab = tab; if (filter) S.filter = filter;
+    document.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-tab") === tab); });
+    render();
+  }
   document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]");
+    if (g) { var p = g.getAttribute("data-go").split(":"); goTab(p[0], p[1]); return; }
+    var fa = e.target.closest("[data-filter]");
+    if (fa) { e.preventDefault(); S.filter = fa.getAttribute("data-filter"); render(); return; }
+    var dc = e.target.closest("[data-delcall]");
+    if (dc) {
+      var ck = dc.getAttribute("data-delcall");
+      var call = S.data.calls.filter(function (c) { return c.key === ck; })[0] || {};
+      if (!confirm("Call van " + (call.name || "onbekend") + " uit de lijst verwijderen?")) return;
+      dc.disabled = true;
+      fetch("/api/call/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: ck }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.ok) { S.data.calls = S.data.calls.filter(function (c) { return c.key !== ck; }); render(); toast("Call verwijderd."); }
+          else { dc.disabled = false; toast(j.error === "upcoming" ? "Komende calls annuleer je eerst." : "Verwijderen mislukt (" + j.error + ")."); }
+        })
+        .catch(function () { dc.disabled = false; toast("Geen verbinding."); });
+      return;
+    }
     var d = e.target.closest("[data-del]");
     if (d) {
       var key = d.getAttribute("data-del");
