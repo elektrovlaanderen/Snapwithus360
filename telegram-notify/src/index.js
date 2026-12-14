@@ -6,11 +6,15 @@
 //   POST /webhook/calcom    -> Cal.com webhook
 //   POST /webhook/calendly  -> Calendly webhook
 //   GET  /health            -> check of de worker draait
+//   GET  /call/slots        -> vrije tijdsloten voor de /call pagina
+//   POST /call/book         -> een call boeken (JSON)
+
+import { handleSlots, handleBook, formatIn } from "./call.js";
 
 const LABELS = {
   booking: "📅 Nieuwe boeking",
   appointment: "🗓️ Nieuwe afspraak",
-  call: "📞 Nieuwe call aangevraagd",
+  call: "📞 Nieuwe call geboekt",
   contact: "✉️ Nieuw contactbericht",
   cancel: "❌ Afspraak geannuleerd",
   reschedule: "🔁 Afspraak verzet",
@@ -23,6 +27,43 @@ export default {
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (url.pathname === "/health") return json({ ok: true }, 200, cors);
+
+    if (url.pathname === "/call/slots" && request.method === "GET") {
+      try {
+        return json(await handleSlots(env), 200, { ...cors, "cache-control": "no-store" });
+      } catch (err) {
+        console.error(err);
+        return json({ error: "slots_failed" }, 500, cors);
+      }
+    }
+
+    if (url.pathname === "/call/book" && request.method === "POST") {
+      if (!originAllowed(request, env)) return json({ error: "Origin not allowed" }, 403, cors);
+      try {
+        const res = await handleBook(env, await readBody(request));
+        if (res.spam) return json({ ok: true }, 200, cors);
+        if (res.error) return json({ error: res.error }, res.status, cors);
+        const b = res.booking;
+        const local = b.visitorTz && b.visitorTz !== res.cfg.tz ? `${formatIn(b.start, b.visitorTz)} (${b.visitorTz})` : null;
+        const event = {
+          type: "call",
+          source: "snapwithus360.com/call",
+          name: b.name,
+          email: b.email,
+          phone: b.phone,
+          service: b.topic,
+          date: `${formatIn(b.start, res.cfg.tz)} (${b.minutes} min)`,
+          message: b.note,
+          extra: local ? { "Tijd bij klant": local } : {},
+        };
+        await sendTelegram(env, event);
+        return json({ ok: true, id: b.id, start: b.start, minutes: b.minutes }, 200, cors);
+      } catch (err) {
+        console.error(err);
+        return json({ error: "book_failed" }, 500, cors);
+      }
+    }
+
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, cors);
 
     try {
@@ -169,7 +210,7 @@ function corsHeaders(request, env) {
   const allowed = !env.ALLOWED_ORIGINS || env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()).includes(origin);
   return {
     "Access-Control-Allow-Origin": allowed ? origin : "null",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "content-type",
     Vary: "Origin",
   };
