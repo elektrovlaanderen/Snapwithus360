@@ -183,7 +183,14 @@ export async function handleBook(env, body) {
     bookedAt: new Date().toISOString(),
   };
   if (kind === "shoot") {
-    booking.package = { id: pkg.id, label: pkg.label, price: pkg.price, currency: pkg.currency, priceNote: pkg.priceNote };
+    booking.package = { id: pkg.id, category: pkg.category, label: pkg.label, price: pkg.price, currency: pkg.currency, priceNote: pkg.priceNote, priceText: pkg.priceText, priceFrom: pkg.priceFrom };
+    // Extra vragen per pakket (sport)
+    const clip = (v, n) => String(v || "").trim().slice(0, n);
+    if (pkg.fields.includes("sport")) booking.sport = clip(body.sport, 60);
+    if (pkg.fields.includes("purpose")) booking.purpose = clip(body.purpose, 60);
+    if (pkg.fields.includes("club")) booking.club = clip(body.club, 100);
+    if (pkg.fields.includes("participants")) booking.participants = Math.max(0, Math.min(1000, parseInt(body.participants, 10) || 0)) || undefined;
+    if (pkg.fields.includes("payer")) booking.payer = body.payer === "parents" ? "parents" : "club";
     booking.address = address;
     booking.propertyType = String(body.propertyType || "").trim().slice(0, 80);
     booking.payment = { status: "open" }; // betaling volgt later
@@ -211,7 +218,12 @@ export function bookingEvent(b, cfg, env) {
   if (shoot) {
     extra["Adres"] = b.address;
     if (b.propertyType) extra["Type pand"] = b.propertyType;
-    if (b.package) extra["Prijs"] = `${formatPrice(b.package)} ${b.package.priceNote || ""}`.trim();
+    if (b.club) extra["Club"] = b.club;
+    if (b.sport) extra["Sport"] = b.sport;
+    if (b.purpose) extra["Doel"] = b.purpose;
+    if (b.participants) extra["Deelnemers"] = String(b.participants);
+    if (b.payer) extra["Betaalt"] = b.payer === "parents" ? "De ouders (bestellen zelf)" : "De club";
+    if (b.package) extra["Prijs"] = [formatPrice(b.package), b.package.priceNote].filter(Boolean).join(" · ");
   }
   if (!shoot) extra["Via"] = b.via === "zoom" ? "🎥 Zoom" : "📞 Telefoon (jij belt)";
   if (b.meetLink) extra["Zoom-link"] = b.meetLink;
@@ -220,7 +232,7 @@ export function bookingEvent(b, cfg, env) {
   if (b.visitorTz && b.visitorTz !== me && b.visitorTz !== cfg.tz) extra["Tijd bij klant"] = `${formatIn(b.start, b.visitorTz)} (${tzLabel(b.visitorTz)})`;
   const page = shoot ? (cfg.region === "us" ? "us/book" : "boeken") : (cfg.region === "us" ? "us/call" : "call");
   return {
-    type: shoot ? "shoot" : "call",
+    type: shoot ? (b.package && b.package.category === "sport" ? "sport" : "shoot") : "call",
     source: `snapwithus360.com/${page}${cfg.region === "us" ? " (USA)" : ""}`,
     name: b.name,
     email: b.email,
@@ -510,7 +522,7 @@ export function buildIcs(b, cancel = false, host = false) {
     `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`,
     `SUMMARY:${icsEsc(title)}`,
     ...(shoot && b.address ? [`LOCATION:${icsEsc(b.address)}`] : b.meetLink ? [`LOCATION:${icsEsc(b.meetLink)}`, `URL:${b.meetLink}`] : []),
-    `DESCRIPTION:${icsEsc(host ? hostDescription(b) : (b.meetLink ? `Zoom: ${b.meetLink}\n` : b.via === "phone" && !shoot && b.phone ? (en ? `We'll call you at ${b.phone}\n` : `We bellen je op ${b.phone}\n`) : "") + "snapwithus360.com · +32 476 61 10 99")}`,
+    `DESCRIPTION:${icsEsc(host ? hostDescription(b) : (b.meetLink ? `Zoom: ${b.meetLink}\n` : b.via === "phone" && !shoot && b.phone ? (en ? `We'll call you at ${b.phone}\n` : `We bellen je op ${b.phone}\n`) : "") + "snapwithus360.com · België +32 476 61 10 99 · USA +1 (702) 881-0971")}`,
     "ORGANIZER;CN=SNAP360:mailto:info@snap360us.com",
     ...(cancel ? [] : ["BEGIN:VALARM", shoot ? "TRIGGER:-PT2H" : "TRIGGER:-PT15M", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(title)}`, "END:VALARM"]),
     "END:VEVENT", "END:VCALENDAR", "",

@@ -121,7 +121,7 @@ export function customerMail(b, kind) {
   const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
   const gTitle = shoot ? (en ? "Photo shoot SNAP360" : "Fotoshoot SNAP360") + (b.package ? ` – ${b.package.label}` : "") : en ? "Call with SNAP360" : "Call met SNAP360";
-  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(gTitle)}&dates=${z(s)}/${z(e)}&details=${encodeURIComponent("snapwithus360.com · +32 476 61 10 99")}${shoot && b.address ? `&location=${encodeURIComponent(b.address)}` : b.meetLink ? `&location=${encodeURIComponent(b.meetLink)}` : ""}`;
+  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(gTitle)}&dates=${z(s)}/${z(e)}&details=${encodeURIComponent("snapwithus360.com · België +32 476 61 10 99 · USA +1 (702) 881-0971")}${shoot && b.address ? `&location=${encodeURIComponent(b.address)}` : b.meetLink ? `&location=${encodeURIComponent(b.meetLink)}` : ""}`;
   const rebook = shoot
     ? (b.region === "us" ? "https://snapwithus360.com/us/book/" : `https://snapwithus360.com/boeken/${en ? "?lang=en" : ""}`)
     : (b.region === "us" ? "https://snapwithus360.com/us/call/" : `https://snapwithus360.com/call/${en ? "?lang=en" : ""}`);
@@ -170,10 +170,10 @@ export function customerMail(b, kind) {
 </td></tr>
 <tr><td style="padding:20px 32px"><div style="border:1px solid rgba(221,154,62,.35);background:rgba(221,154,62,.07);border-radius:3px;padding:16px 18px;color:#DD9A3E;font-size:16px;font-weight:bold">${esc(when)}${accepted ? ` · ${b.minutes || 30} min` : ""}${howHtml ? `<div style="margin-top:8px;font-size:14px;font-weight:normal;color:rgba(255,255,255,.8)">${howHtml}</div>` : ""}${shoot && (b.package || b.address) ? `<div style="margin-top:8px;font-size:14px;font-weight:normal;color:rgba(255,255,255,.75)">${b.package ? esc(b.package.label) : ""}${b.address ? `<br>${esc(b.address)}` : ""}</div>` : ""}</div></td></tr>
 <tr><td style="padding:8px 32px 30px"><a href="${L.url}" style="display:inline-block;background:#DD9A3E;color:#000;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;border-radius:3px;margin:0 8px 8px 0">${L.btn} →</a>${accepted ? `<a href="${icsUrl(b)}" style="display:inline-block;border:1px solid #3a3a3a;color:#fff;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:13px 22px;border-radius:3px;margin:0 0 8px">Apple / Outlook →</a>` : ""}</td></tr>
-<tr><td style="padding:22px 32px;border-top:1px solid #1E1E1E;font-size:12px;line-height:1.6;color:rgba(255,255,255,.45)">${L.foot}<br>SNAPWITHUS360.com · +32 476 61 10 99</td></tr>
+<tr><td style="padding:22px 32px;border-top:1px solid #1E1E1E;font-size:12px;line-height:1.6;color:rgba(255,255,255,.45)">${L.foot}<br>SNAPWITHUS360.com<br>🇧🇪 België <a href="tel:+32476611099" style="color:rgba(255,255,255,.6)">+32 476 61 10 99</a> · 🇺🇸 USA <a href="tel:+17028810971" style="color:rgba(255,255,255,.6)">+1 (702) 881-0971</a></td></tr>
 </table></td></tr></table></body></html>`;
 
-  const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}${shoot && b.package ? `\n${b.package.label}` : ""}${shoot && b.address ? `\n${b.address}` : ""}${howText ? `\n${howText}` : ""}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
+  const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}${shoot && b.package ? `\n${b.package.label}` : ""}${shoot && b.address ? `\n${b.address}` : ""}${howText ? `\n${howText}` : ""}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · België +32 476 61 10 99 · USA +1 (702) 881-0971`;
   // Geen .ics-bijlage meer: mails met een agenda-bijlage kwamen niet aan in de inbox.
   // De knop "Apple / Outlook" haalt hetzelfde agenda-bestand op via een link (GET /call/ics).
   const ics = undefined;

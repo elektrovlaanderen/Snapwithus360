@@ -170,6 +170,19 @@ h1 span{color:var(--gold)}
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = "none"; }, 4200); }
   function regionOfForm(f) { return /\/us\b|\(USA\)/i.test(f.source || "") ? "us" : "be"; }
   function tel(p) { return String(p || "").replace(/[^\d+]/g, ""); }
+  function pkgPrice(p) {
+    if (p.priceText) return p.priceText;
+    return (p.priceFrom ? "vanaf " : "") + (p.currency === "USD" ? "$" : "€") + p.price;
+  }
+  function sportLine(b) {
+    var x = [];
+    if (b.club) x.push("🏅 " + esc(b.club));
+    if (b.sport) x.push(esc(b.sport));
+    if (b.purpose) x.push(esc(b.purpose));
+    if (b.participants) x.push(esc(b.participants) + " deelnemers");
+    if (b.payer) x.push(b.payer === "parents" ? "ouders betalen" : "club betaalt");
+    return x.length ? '<div class="addr">' + x.join(" · ") + "</div>" : "";
+  }
   function viaBadge(b) {
     if (b.kind === "shoot") return "";
     return b.via === "zoom" ? '<span class="badge b-zoom">🎥 Zoom</span>' : '<span class="badge b-phone">📞 Telefoon</span>';
@@ -244,7 +257,7 @@ h1 span{color:var(--gold)}
 
   function matches(obj) {
     if (!S.q) return true;
-    var hay = [obj.name, obj.email, obj.phone, obj.note, obj.message, obj.topic, obj.service, obj.source, obj.address, JSON.stringify(obj.extra || {})].join(" ").toLowerCase();
+    var hay = [obj.name, obj.email, obj.phone, obj.note, obj.message, obj.topic, obj.service, obj.source, obj.address, obj.club, obj.sport, JSON.stringify(obj.extra || {})].join(" ").toLowerCase();
     return hay.indexOf(S.q) !== -1;
   }
 
@@ -294,8 +307,8 @@ h1 span{color:var(--gold)}
       if (b.previousStart) extra.push("Verplaatst van " + fmt(b.previousStart, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       if (b.tgMsg == null && st === "pending") extra.push("Geboekt " + fmt(b.bookedAt, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       return '<div class="item"><div class="when"><div class="d">' + esc(fmt(b.start, tz, { weekday: "short", day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(b.start, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + (b.minutes || 30) + " min · " + esc(tzName(tz)) + "</div></div>" +
-        '<div class="who"><div><span class="badge b-' + st + '">' + labels[st] + "</span>" + (b.kind === "shoot" ? '<span class="badge b-shoot">📸 Shoot</span>' : '<span class="badge b-call">Call</span>' + viaBadge(b)) + (b.region === "us" ? '<span class="badge b-region">US</span>' : "") + (b.topic ? '<span class="badge b-type">' + esc(b.topic) + (b.package ? " · " + (b.package.currency === "USD" ? "$" : "€") + b.package.price : "") + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(b.name) + '</div><div class="meta">' + contact(b) + "</div>" +
-        howBlock(b, st) +
+        '<div class="who"><div><span class="badge b-' + st + '">' + labels[st] + "</span>" + (b.kind === "shoot" ? '<span class="badge b-shoot">' + (b.package && b.package.category === "sport" ? "🏅 Sport" : "📸 Shoot") + "</span>' : '<span class="badge b-call">Call</span>' + viaBadge(b)) + (b.region === "us" ? '<span class="badge b-region">US</span>' : "") + (b.topic ? '<span class="badge b-type">' + esc(b.topic) + (b.package ? " · " + pkgPrice(b.package) : "") + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(b.name) + '</div><div class="meta">' + contact(b) + "</div>" +
+        howBlock(b, st) + sportLine(b) +
         (b.address ? '<div class="addr">📍 <a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + encodeURIComponent(b.address) + '">' + esc(b.address) + "</a>" + (b.propertyType ? " · " + esc(b.propertyType) : "") + "</div>" : "") +
         (b.note ? '<div class="note">' + esc(b.note) + "</div>" : "") + (extra.length ? '<div class="extra">' + esc(extra.join(" · ")) + "</div>" : "") + (b.mailError ? '<div class="warn">⚠ Mail niet verstuurd: ' + esc(b.mailError) + "</div>" : "") + "</div>" +
         '<div class="acts">' + acts + "</div></div>";

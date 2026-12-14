@@ -2,6 +2,8 @@
 // minutes = tijd ter plaatse (blokkeert je agenda), daarna volgt nog de reistijd (SHOOT_BUFFER_MIN).
 // Prijzen aanpassen? Doe het hier én in be/index.html / us/index.html (de pakketkaarten op de site).
 
+// category: "vastgoed" of "sport". fields: extra vragen op de boekingspagina.
+// priceText (optioneel) vervangt de prijsweergave, priceFrom toont "vanaf".
 export const PACKAGES = [
   {
     id: "essentials", minutes: 60,
@@ -31,13 +33,28 @@ export const PACKAGES = [
     us: { tier: "Full", name: "All-In", price: 799, currency: "USD", priceNote: "excl. tax · per property", ideal: "Best for 4,000+ sq ft, luxury & commercial",
       features: ["Everything in Pro", "FPV real estate film (60–90 sec)", "Version for social media + portals", "Priority delivery within 48h", "1× free revision"] },
   },
+  {
+    id: "sport-individueel", category: "sport", minutes: 30, fields: ["sport", "purpose"],
+    be: { tier: "Sport", name: "Individuele shoot", price: 250, priceFrom: true, currency: "EUR", priceNote: "30 min · op locatie of in studio", ideal: "Persoonlijke shoot voor atleten, zelfstandigen of merken",
+      features: ["Persoonlijke shoot van 30 min", "Voor atleten, zelfstandigen of merken", "Op locatie of in studio"] },
+    us: { tier: "Sport", name: "Individual shoot", price: 250, priceFrom: true, currency: "USD", priceNote: "30 min · on location or in studio", ideal: "Personal shoot for athletes, entrepreneurs or brands",
+      features: ["Personal 30-minute shoot", "For athletes, entrepreneurs or brands", "On location or in studio"] },
+  },
+  {
+    id: "sport-club", category: "sport", minutes: 180, fields: ["club", "sport", "participants"],
+    be: { tier: "Club & ploeg", name: "Clubshoot", price: 19.99, currency: "EUR", priceText: "€19,99 / foto", priceNote: "incl. btw · pakket 8 foto's €44,99", ideal: "Clubs, ploegen en groepen krijgen hun groepsfoto's gratis",
+      features: ["Wij komen naar de club", "Minimaal 3 poses per deelnemer", "Individuele download via persoonlijke link", "Geen abonnement, geen verplichtingen"] },
+    us: { tier: "Club & team", name: "Club shoot", price: 400, currency: "USD", priceText: "$400 / team of 10", priceNote: "$18.80 per player from 20 · or parents order at $50", ideal: "Clubs, teams and groups get their group photos free of charge", extraFields: ["payer"],
+      features: ["We come to your club", "At least 3 poses per participant", "Individual download via personal link", "No subscription, no obligations"] },
+  },
 ];
 
 export function packageFor(id, region) {
   const p = PACKAGES.find((x) => x.id === id);
   if (!p) return null;
   const r = region === "us" ? p.us : p.be;
-  return { id: p.id, minutes: p.minutes, popular: !!p.popular, ...r, label: `${r.tier} – ${r.name}` };
+  const fields = [...(p.fields || []), ...(r.extraFields || [])];
+  return { id: p.id, category: p.category || "vastgoed", minutes: p.minutes, popular: !!p.popular, fields, ...r, label: `${r.tier} – ${r.name}` };
 }
 
 export function packageList(region) {
@@ -45,5 +62,7 @@ export function packageList(region) {
 }
 
 export function formatPrice(pkg) {
-  return pkg.currency === "USD" ? `$${pkg.price}` : `€${pkg.price}`;
+  if (pkg.priceText) return pkg.priceText;
+  const p = pkg.currency === "USD" ? `$${pkg.price}` : `€${pkg.price}`;
+  return pkg.priceFrom ? `${pkg.currency === "USD" ? "From" : "Vanaf"} ${p}` : p;
 }
