@@ -232,7 +232,8 @@ h1 span{color:var(--gold)}
       return '<div class="item"><div class="when"><div class="d">' + esc(fmt(f.receivedAt, tz, { day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(f.receivedAt, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + esc(fmt(f.receivedAt, tz, { year: "numeric" })) + "</div></div>" +
         '<div class="who"><div><span class="badge b-type">' + esc(TYPE[f.type] || f.type) + "</span>" + (regionOfForm(f) === "us" ? '<span class="badge b-region">US</span>' : "") + (f.service ? '<span class="badge b-type">' + esc(f.service) + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(f.name || "(geen naam)") + '</div><div class="meta">' + contact(f) + "</div>" +
         (f.message ? '<div class="note">' + esc(f.message) + "</div>" : "") + '<div class="extra">' + esc([f.date, f.time].filter(Boolean).join(" ")) + (extra ? " " + esc(extra) : "") + " · Bron: " + esc(f.source || "website") + "</div></div>" +
-        '<div class="acts">' + (wa && wa.length >= 8 ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + '">WhatsApp</a>' : "") + (f.email ? '<a class="btn" href="mailto:' + esc(f.email) + '">Mail</a>' : "") + "</div></div>";
+        '<div class="acts">' + (wa && wa.length >= 8 ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + '">WhatsApp</a>' : "") + (f.email ? '<a class="btn" href="mailto:' + esc(f.email) + '">Mail</a>' : "") +
+        '<button class="btn no" data-del="' + esc(f.key) + '">Verwijderen</button></div></div>';
     }).join("");
   }
 
@@ -259,6 +260,23 @@ h1 span{color:var(--gold)}
   }
 
   document.addEventListener("click", function (e) {
+    var d = e.target.closest("[data-del]");
+    if (d) {
+      var key = d.getAttribute("data-del");
+      var form = S.data.forms.filter(function (f) { return f.key === key; })[0] || {};
+      if (!confirm("Aanvraag van " + (form.name || "onbekend") + " verwijderen?")) return;
+      d.disabled = true;
+      fetch("/api/form/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: key }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.ok) {
+            S.data.forms = S.data.forms.filter(function (f) { return f.key !== key; });
+            render(); toast("Aanvraag verwijderd.");
+          } else { d.disabled = false; toast("Verwijderen mislukt (" + j.error + ")."); }
+        })
+        .catch(function () { d.disabled = false; toast("Geen verbinding."); });
+      return;
+    }
     var b = e.target.closest("[data-act]"); if (!b) return;
     var start = b.getAttribute("data-s"), act = b.getAttribute("data-act");
     var call = S.data.calls.filter(function (c) { return c.start === start; })[0] || {};

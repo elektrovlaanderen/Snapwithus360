@@ -51,6 +51,8 @@ export default {
         res = await rescheduleBooking(env, body.start, body.newStart, helpers);
       } else if (url.pathname === "/api/cancel" && body.start) {
         res = await cancelBooking(env, body.start, helpers);
+      } else if (url.pathname === "/api/form/delete" && body.key) {
+        return json(await trashForm(env, String(body.key)), 200, sec);
       } else {
         return json({ error: "invalid" }, 400, sec);
       }
@@ -103,6 +105,19 @@ async function loadForms(env) {
   keys.sort((a, b) => b.split("/")[1].localeCompare(a.split("/")[1]));
   const items = await getMany(env, keys.slice(0, 300));
   return items.sort((a, b) => String(b.receivedAt).localeCompare(String(a.receivedAt)));
+}
+
+// Aanvraag "verwijderen": verplaatsen naar deleted/ (terug te halen in R2), niet definitief wissen.
+async function trashForm(env, key) {
+  const ok = FORM_PREFIXES.some((p) => key.startsWith(p)) && /^[a-z]+\/\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\.json$/.test(key);
+  if (!ok) return { error: "invalid" };
+  const obj = await env.BOOKINGS.get(key);
+  if (!obj) return { error: "not_found" };
+  const data = await obj.json();
+  data.deletedAt = new Date().toISOString();
+  await env.BOOKINGS.put(`deleted/${key}`, JSON.stringify(data, null, 2), { httpMetadata: { contentType: "application/json" } });
+  await env.BOOKINGS.delete(key);
+  return { ok: true };
 }
 
 // ---------- Cloudflare Access ----------
