@@ -10,7 +10,7 @@
 //   POST /call/book         -> een call boeken (JSON)
 //   POST /telegram/webhook  -> knoppen Accepteren / Weigeren in Telegram
 
-import { handleSlots, handleBook, bookingEvent, decisionButtons, handleTelegramWebhook } from "./call.js";
+import { handleSlots, handleBook, bookingEvent, decisionButtons, handleTelegramWebhook, handleIcs } from "./call.js";
 
 const LABELS = {
   booking: "📅 Nieuwe boeking",
@@ -37,6 +37,8 @@ export default {
         return json({ error: "slots_failed" }, 500, cors);
       }
     }
+
+    if (url.pathname === "/call/ics" && request.method === "GET") return handleIcs(env, url);
 
     if (url.pathname === "/call/book" && request.method === "POST") {
       if (!originAllowed(request, env)) return json({ error: "Origin not allowed" }, 403, cors);

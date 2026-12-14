@@ -275,3 +275,43 @@ export async function handleTelegramWebhook(request, env, { renderEvent, tg }) {
   await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: accepted ? "Afspraak geaccepteerd" : "Afspraak geweigerd, uur vrijgegeven" });
   return ok();
 }
+
+// ---------- Agenda-bestand (.ics) voor Apple Agenda / Outlook ----------
+
+export function buildIcs(b) {
+  const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
+  const en = b.lang === "en";
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SNAP360//Call//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${b.id}@snapwithus360.com`,
+    `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`,
+    `SUMMARY:${en ? "Call with SNAP360" : "Call met SNAP360"}`,
+    "DESCRIPTION:snapwithus360.com · +32 476 61 10 99",
+    "ORGANIZER;CN=SNAP360:mailto:info@snap360us.com",
+    "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", `DESCRIPTION:${en ? "Call with SNAP360" : "Call met SNAP360"}`, "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR", "",
+  ].join("\r\n");
+}
+
+export function icsUrl(b) {
+  return `https://notify.snap360us.com/call/ics?s=${encodeURIComponent(b.start)}&id=${encodeURIComponent(b.id)}`;
+}
+
+// GET /call/ics?s=<start>&id=<id> -> alleen voor geaccepteerde boekingen met juiste id
+export async function handleIcs(env, url) {
+  const start = url.searchParams.get("s") || "";
+  const id = url.searchParams.get("id") || "";
+  const obj = env.BOOKINGS && /^[0-9T:.\-Z]+$/.test(start) && (await env.BOOKINGS.get(`${SLOT_PREFIX}${start}.json`));
+  if (!obj) return new Response("Niet gevonden", { status: 404 });
+  const b = await obj.json();
+  if (b.id !== id || b.status !== "accepted") return new Response("Niet gevonden", { status: 404 });
+  return new Response(buildIcs(b), {
+    headers: {
+      "content-type": "text/calendar; charset=utf-8",
+      "content-disposition": 'inline; filename="snap360-call.ics"',
+      "cache-control": "no-store",
+    },
+  });
+}

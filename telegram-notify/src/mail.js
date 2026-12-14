@@ -3,7 +3,7 @@
 //   secret GOOGLE_SA  -> de JSON-sleutel van het serviceaccount (zelfde als snap360-mailer)
 //   var    MAIL_FROM  -> afzender, bv. info@snap360us.com (moet een mailbox in jouw Google Workspace zijn)
 
-import { formatIn } from "./call.js";
+import { formatIn, buildIcs, icsUrl } from "./call.js";
 
 const b64url = (buf) =>
   btoa(typeof buf === "string" ? buf : String.fromCharCode(...new Uint8Array(buf)))
@@ -39,24 +39,35 @@ async function accessToken(sa, subject) {
 
 const encWord = (s) => `=?UTF-8?B?${btoa(unescape(encodeURIComponent(s)))}?=`;
 
-export async function sendMail(env, { to, subject, html, text }) {
+export async function sendMail(env, { to, subject, html, text, ics }) {
   if (!env.GOOGLE_SA) throw new Error("GOOGLE_SA ontbreekt");
   const sa = JSON.parse(env.GOOGLE_SA);
   const from = env.MAIL_FROM || "info@snap360us.com";
   const token = await accessToken(sa, from);
   const boundary = "b" + crypto.randomUUID().replace(/-/g, "");
-  const mime = [
+  const mixed = "m" + crypto.randomUUID().replace(/-/g, "");
+  const alt = [
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    "",
+    `--${boundary}`, "Content-Type: text/plain; charset=UTF-8", "", text,
+    `--${boundary}`, "Content-Type: text/html; charset=UTF-8", "", html,
+    `--${boundary}--`,
+  ];
+  const head = [
     `From: ${encWord(env.MAIL_FROM_NAME || "SNAP360")} <${from}>`,
     `To: ${to}`,
     `Reply-To: ${from}`,
     `Subject: ${encWord(subject)}`,
     "MIME-Version: 1.0",
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
-    "",
-    `--${boundary}`, "Content-Type: text/plain; charset=UTF-8", "", text,
-    `--${boundary}`, "Content-Type: text/html; charset=UTF-8", "", html,
-    `--${boundary}--`, "",
-  ].join("\r\n");
+  ];
+  const icsB64 = ics ? btoa(unescape(encodeURIComponent(ics))).replace(/.{1,76}/g, "$&\r\n").trim() : "";
+  const mime = (ics
+    ? [...head, `Content-Type: multipart/mixed; boundary="${mixed}"`, "",
+       `--${mixed}`, ...alt,
+       `--${mixed}`, 'Content-Type: text/calendar; charset=UTF-8; method=PUBLISH; name="snap360-call.ics"',
+       'Content-Disposition: attachment; filename="snap360-call.ics"', "Content-Transfer-Encoding: base64", "", icsB64,
+       `--${mixed}--`, ""]
+    : [...head, ...alt, ""]).join("\r\n");
   const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -97,10 +108,10 @@ export function decisionMail(b, accepted) {
 <div style="font-size:15px;line-height:1.6;color:rgba(255,255,255,.7)">${L.p}</div>
 </td></tr>
 <tr><td style="padding:20px 32px"><div style="border:1px solid rgba(221,154,62,.35);background:rgba(221,154,62,.07);border-radius:3px;padding:16px 18px;color:#DD9A3E;font-size:16px;font-weight:bold">${esc(when)}${accepted ? ` · ${b.minutes || 30} min` : ""}</div></td></tr>
-<tr><td style="padding:8px 32px 30px"><a href="${L.url}" style="display:inline-block;background:#DD9A3E;color:#000;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;border-radius:3px">${L.btn} →</a></td></tr>
+<tr><td style="padding:8px 32px 30px"><a href="${L.url}" style="display:inline-block;background:#DD9A3E;color:#000;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;border-radius:3px;margin:0 8px 8px 0">${L.btn} →</a>${accepted ? `<a href="${icsUrl(b)}" style="display:inline-block;border:1px solid #3a3a3a;color:#fff;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:13px 22px;border-radius:3px;margin:0 0 8px">Apple / Outlook →</a>` : ""}</td></tr>
 <tr><td style="padding:22px 32px;border-top:1px solid #1E1E1E;font-size:12px;line-height:1.6;color:rgba(255,255,255,.45)">${L.foot}<br>SNAPWITHUS360.com · +32 476 61 10 99</td></tr>
 </table></td></tr></table></body></html>`;
 
-  const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}\n\n${L.btn}: ${L.url}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
-  return { to: b.email, subject: L.subject, html, text };
+  const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
+  return { to: b.email, subject: L.subject, html, text, ics: accepted ? buildIcs(b) : undefined };
 }
