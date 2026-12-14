@@ -31,6 +31,10 @@ export default {
         if (!originAllowed(request, env)) return json({ error: "Origin not allowed" }, 403, cors);
         const data = await readBody(request);
         if (data._gotcha || data.website_url) return json({ ok: true }, 200, cors); // honeypot: spam stil negeren
+        if (!data.source) {
+          const ref = request.headers.get("referer");
+          if (ref) { try { const u = new URL(ref); data.source = u.hostname + u.pathname; } catch {} }
+        }
         event = fromForm(data);
       } else if (url.pathname === "/webhook/calcom") {
         if (!checkSecret(url, env)) return json({ error: "Unauthorized" }, 401, cors);

@@ -832,7 +832,7 @@ async function handleSubmit(e) {
   err.style.display = 'none'
 
   try {
-    const res = await fetch('https://formspree.io/f/mdajlrde', {
+    const res = await fetch('https://notify.snap360us.com/notify', {
       method: 'POST',
       body: new FormData(form),
       headers: { 'Accept': 'application/json' }
