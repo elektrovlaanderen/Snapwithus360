@@ -313,7 +313,7 @@ button,a,input,select,textarea{touch-action:manipulation}
     var v = (p.currency === "USD" ? "$" : "€") + p.price;
     return p.priceFrom ? (lang === "nl" ? "Vanaf " : "From ") + v : v;
   }
-  function dur(m) { return m >= 60 ? (Math.round(m / 6) / 10).toString().replace(".", lang === "nl" ? "," : ".") + " " + t("hours") : m + " " + t("min"); }
+  function dur(m) { if (m >= 480) return lang === "nl" ? "hele dag" : "full day"; return m >= 60 ? (Math.round(m / 6) / 10).toString().replace(".", lang === "nl" ? "," : ".") + " " + t("hours") : m + " " + t("min"); }
   function step(n) { [1, 2, 3].forEach(function (i) { $("st" + i).classList.toggle("on", i === n); }); }
 
   function applyLang() {

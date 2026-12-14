@@ -170,6 +170,7 @@ h1 span{color:var(--gold)}
   function toast(t) { var el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(function () { el.style.display = "none"; }, 4200); }
   function regionOfForm(f) { return /\/us\b|\(USA\)/i.test(f.source || "") ? "us" : "be"; }
   function tel(p) { return String(p || "").replace(/[^\d+]/g, ""); }
+  function durTxt(m) { m = m || 30; if (m >= 480) return "hele dag"; if (m < 60) return m + " min"; return String(Math.round(m / 6) / 10).replace(".", ",") + " u"; }
   function pkgPrice(p) {
     if (p.priceText) return p.priceText;
     return (p.priceFrom ? "vanaf " : "") + (p.currency === "USD" ? "$" : "€") + p.price;
@@ -306,7 +307,7 @@ h1 span{color:var(--gold)}
       if (b.visitorTz && b.visitorTz !== tz && b.visitorTz !== agTz) extra.push("Bij klant: " + fmt(b.start, b.visitorTz, { hour: "2-digit", minute: "2-digit" }) + " (" + tzName(b.visitorTz) + ")");
       if (b.previousStart) extra.push("Verplaatst van " + fmt(b.previousStart, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       if (b.tgMsg == null && st === "pending") extra.push("Geboekt " + fmt(b.bookedAt, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
-      return '<div class="item"><div class="when"><div class="d">' + esc(fmt(b.start, tz, { weekday: "short", day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(b.start, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + (b.minutes || 30) + " min · " + esc(tzName(tz)) + "</div></div>" +
+      return '<div class="item"><div class="when"><div class="d">' + esc(fmt(b.start, tz, { weekday: "short", day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(b.start, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + durTxt(b.minutes) + " · " + esc(tzName(tz)) + "</div></div>" +
         '<div class="who"><div><span class="badge b-' + st + '">' + labels[st] + "</span>" + (b.kind === "shoot" ? '<span class="badge b-shoot">' + (b.package && b.package.category === "sport" ? "🏅 Sport" : "📸 Shoot") + "</span>' : '<span class="badge b-call">Call</span>' + viaBadge(b)) + (b.region === "us" ? '<span class="badge b-region">US</span>' : "") + (b.topic ? '<span class="badge b-type">' + esc(b.topic) + (b.package ? " · " + pkgPrice(b.package) : "") + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(b.name) + '</div><div class="meta">' + contact(b) + "</div>" +
         howBlock(b, st) + sportLine(b) +
         (b.address ? '<div class="addr">📍 <a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + encodeURIComponent(b.address) + '">' + esc(b.address) + "</a>" + (b.propertyType ? " · " + esc(b.propertyType) : "") + "</div>" : "") +

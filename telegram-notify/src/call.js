@@ -238,10 +238,19 @@ export function bookingEvent(b, cfg, env) {
     email: b.email,
     phone: b.phone,
     service: b.topic,
-    date: `${formatIn(b.start, me)} · jouw tijd (${tzLabel(me)}) · ${b.minutes} min${shoot ? " ter plaatse" : ""}`,
+    date: `${formatIn(b.start, me)} · jouw tijd (${tzLabel(me)}) · ${durText(b.minutes)}${shoot ? " ter plaatse" : ""}`,
     message: b.note,
     extra,
   };
+}
+
+// 30 -> "30 min", 120 -> "2 u", 540 -> "hele dag (9 u)"
+function durText(m) {
+  m = m || 30;
+  if (m >= 480) return `hele dag (${Math.round(m / 60)} u)`;
+  if (m < 60) return `${m} min`;
+  const h = m / 60;
+  return `${Number.isInteger(h) ? h : h.toFixed(1).replace(".", ",")} u`;
 }
 
 const cfgFor = (env, b) => callConfig(env, b.region, b.kind, b.minutes);

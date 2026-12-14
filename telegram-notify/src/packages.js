@@ -41,11 +41,18 @@ export const PACKAGES = [
       features: ["Personal 30-minute shoot", "For athletes, entrepreneurs or brands", "On location or in studio"] },
   },
   {
-    id: "sport-club", category: "sport", minutes: 180, fields: ["club", "sport", "participants"],
-    be: { tier: "Club & ploeg", name: "Clubshoot", price: 19.99, currency: "EUR", priceText: "€19,99 / foto", priceNote: "incl. btw · pakket 8 foto's €44,99", ideal: "Clubs, ploegen en groepen krijgen hun groepsfoto's gratis",
+    id: "sport-team", category: "sport", minutes: 120, fields: ["club", "sport", "participants"],
+    be: { tier: "Ploeg", name: "Teamshoot", price: 19.99, currency: "EUR", priceText: "€19,99 / foto", priceNote: "incl. btw · pakket 8 foto's €44,99 · 1 ploeg, 2 u", ideal: "Eén ploeg of team — de groepsfoto is gratis",
       features: ["Wij komen naar de club", "Minimaal 3 poses per deelnemer", "Individuele download via persoonlijke link", "Geen abonnement, geen verplichtingen"] },
-    us: { tier: "Club & team", name: "Club shoot", price: 400, currency: "USD", priceText: "$400 / team of 10", priceNote: "$18.80 per player from 20 · or parents order at $50", ideal: "Clubs, teams and groups get their group photos free of charge", extraFields: ["payer"],
+    us: { tier: "Team", name: "Team shoot", price: 400, currency: "USD", priceText: "$400 / team of 10", priceNote: "or parents order at $50 · 1 team, 2 hours", ideal: "One team — the group photo is free", extraFields: ["payer"],
       features: ["We come to your club", "At least 3 poses per participant", "Individual download via personal link", "No subscription, no obligations"] },
+  },
+  {
+    id: "sport-club", category: "sport", minutes: 540, fields: ["club", "sport", "participants"],
+    be: { tier: "Club", name: "Clubdag", price: 19.99, currency: "EUR", priceText: "€19,99 / foto", priceNote: "incl. btw · pakket 8 foto's €44,99 · hele dag", ideal: "De hele club op één dag — groepsfoto's gratis",
+      features: ["Een volledige dag op jullie club", "Alle ploegen na elkaar", "Minimaal 3 poses per deelnemer", "Individuele download via persoonlijke link"] },
+    us: { tier: "Club", name: "Club day", price: 18.8, currency: "USD", priceText: "$18.80 / player", priceNote: "from 20 players · or parents order at $50 · full day", ideal: "Your whole club in one day — group photos free", extraFields: ["payer"],
+      features: ["A full day at your club", "All teams back to back", "At least 3 poses per participant", "Individual download via personal link"] },
   },
 ];
 
