@@ -138,6 +138,8 @@ export function customerMail(b, kind) {
 </table></td></tr></table></body></html>`;
 
   const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}${shoot && b.package ? `\n${b.package.label}` : ""}${shoot && b.address ? `\n${b.address}` : ""}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
-  const ics = accepted ? buildIcs(b) : kind === "cancelled" && b.mailSent ? buildIcs(b, true) : undefined;
+  // Geen .ics-bijlage meer: mails met een agenda-bijlage kwamen niet aan in de inbox.
+  // De knop "Apple / Outlook" haalt hetzelfde agenda-bestand op via een link (GET /call/ics).
+  const ics = undefined;
   return { to: b.email, subject: L.subject, html, text, ics };
 }

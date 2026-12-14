@@ -17,7 +17,9 @@ a{color:inherit;text-decoration:none}
 button{font-family:'Outfit',sans-serif;cursor:pointer}
 nav{position:sticky;top:0;z-index:20;height:64px;padding:0 4%;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
 nav img{height:28px;display:block}
-.nav-r{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted)}
+.nav-r{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.nav-r .user{margin-left:6px}
+@media(max-width:760px){.nav-r .user{display:none}}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:#fff;border-radius:var(--r);padding:8px 14px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;transition:all .2s}
 .btn:hover{border-color:var(--gold);color:var(--gold)}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:#000}
@@ -93,7 +95,12 @@ h1 span{color:var(--gold)}
 <body>
 <nav>
   <a href="https://snapwithus360.com" target="_blank" rel="noopener"><img src="https://snapwithus360.com/Assets/snap360-logo.png" alt="SNAP360"></a>
-  <div class="nav-r"><span id="user"></span><button class="btn" id="refresh">↻ Vernieuwen</button></div>
+  <div class="nav-r">
+    <a class="btn gold" href="https://snapwithus360.com/boeken/" target="_blank" rel="noopener" title="Opent in een nieuw tabblad">+ Shoot</a>
+    <a class="btn" href="https://snapwithus360.com/call/" target="_blank" rel="noopener" title="Opent in een nieuw tabblad">+ Call</a>
+    <button class="btn" id="refresh">↻ Vernieuwen</button>
+    <span id="user" class="user"></span>
+  </div>
 </nav>
 
 <main>
@@ -375,6 +382,7 @@ h1 span{color:var(--gold)}
   });
   $("q").oninput = function () { S.q = this.value.trim().toLowerCase(); render(); };
   $("refresh").onclick = load;
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   setInterval(load, 60000);
   load();
 })();
