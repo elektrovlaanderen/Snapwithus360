@@ -13,7 +13,7 @@
 // Geboekte slots worden bewaard in R2 als calls/slot/<UTC-start>.json,
 // zodat niemand twee keer hetzelfde uur kan boeken.
 
-import { sendMail, decisionMail } from "./mail.js";
+import { sendMail, decisionMail, customerMail } from "./mail.js";
 
 const SLOT_PREFIX = "calls/slot/";
 
@@ -197,7 +197,157 @@ export async function webhookSecret(env) {
   return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 48);
 }
 
-export async function handleTelegramWebhook(request, env, { renderEvent, tg }) {
+// Beslissing uitvoeren (gedeeld door Telegram-knoppen en het admin-dashboard).
+// Geeft { error } of { booking, accepted, mailLine } terug.
+export async function decideBooking(env, start, accepted, { renderEvent, tg }, tgMessage) {
+  const key = `${SLOT_PREFIX}${start}.json`;
+  const obj = env.BOOKINGS && (await env.BOOKINGS.get(key));
+  if (!obj) return { error: "not_found" };
+  const b = await obj.json();
+  if (b.status) return { error: "already", booking: b };
+
+  const cfg = callConfig(env, b.region);
+  b.status = accepted ? "accepted" : "declined";
+  b.decidedAt = new Date().toISOString();
+
+  let mailLine = "";
+  if (b.email) {
+    try {
+      await sendMail(env, decisionMail(b, accepted));
+      mailLine = `\n📧 ${accepted ? "Bevestigingsmail" : "Mail"} verstuurd naar ${b.email}`;
+      b.mailSent = true;
+    } catch (err) {
+      console.error(err);
+      b.mailError = String(err.message || err).slice(0, 200);
+      mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
+    }
+  }
+
+  const json = JSON.stringify(b, null, 2);
+  const meta = { httpMetadata: { contentType: "application/json" } };
+  if (accepted) {
+    await env.BOOKINGS.put(key, json, meta);
+  } else {
+    // Weigeren: uur vrijgeven, boeking archiveren
+    await env.BOOKINGS.put(`calls/declined/${start}-${b.id}.json`, json, meta);
+    await env.BOOKINGS.delete(key);
+  }
+
+  // Telegram-bericht bijwerken (vanaf de knop zelf, of via het opgeslagen bericht-id)
+  const msg = tgMessage || (b.tgChat && b.tgMsg ? { chat: b.tgChat, id: b.tgMsg } : null);
+  if (msg && tg) {
+    const status = (accepted
+      ? "✅ <b>Geaccepteerd</b>"
+      : "❌ <b>Geweigerd</b> · het uur is weer vrij in je agenda") + mailLine;
+    const buttons = [];
+    const wa = waNumber(b.phone);
+    if (wa) {
+      buttons.push([{
+        text: accepted ? "💬 Ook via WhatsApp bevestigen" : "💬 Ook via WhatsApp laten weten",
+        url: `https://wa.me/${wa}?text=${encodeURIComponent(clientMessage(b, accepted))}`,
+      }]);
+    }
+    await tg(env, "editMessageText", {
+      chat_id: msg.chat,
+      message_id: msg.id,
+      text: (renderEvent(bookingEvent(b, cfg)) + `\n\n${status}`).slice(0, 4000),
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+      reply_markup: { inline_keyboard: buttons },
+    }).catch(() => {});
+  }
+  return { booking: b, accepted, mailLine };
+}
+
+// Geaccepteerde call verplaatsen naar een nieuw vrij moment.
+export async function rescheduleBooking(env, oldStart, newStart, { renderEvent, tg }) {
+  const oldKey = `${SLOT_PREFIX}${oldStart}.json`;
+  const obj = await env.BOOKINGS.get(oldKey);
+  if (!obj) return { error: "not_found" };
+  const b = await obj.json();
+  if (b.status !== "accepted") return { error: "not_accepted" };
+  if (newStart === oldStart) return { error: "same" };
+  const cfg = callConfig(env, b.region);
+  if (!allSlots(cfg).includes(newStart)) return { error: "unavailable" };
+  const newKey = `${SLOT_PREFIX}${newStart}.json`;
+  if (await env.BOOKINGS.head(newKey)) return { error: "taken" };
+
+  b.previousStart = oldStart;
+  b.start = newStart;
+  b.sequence = (b.sequence || 0) + 1;
+  b.rescheduledAt = new Date().toISOString();
+  delete b.mailError;
+
+  let mailLine = "";
+  if (b.email) {
+    try {
+      await sendMail(env, customerMail(b, "rescheduled"));
+      mailLine = `\n📧 Mail met nieuw moment verstuurd naar ${b.email}`;
+    } catch (err) {
+      b.mailError = String(err.message || err).slice(0, 200);
+      mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
+    }
+  }
+  const meta = { httpMetadata: { contentType: "application/json" } };
+  await env.BOOKINGS.put(newKey, JSON.stringify(b, null, 2), meta);
+  await env.BOOKINGS.delete(oldKey);
+
+  if (tg) {
+    const note = `🔁 <b>Verplaatst</b> van ${formatIn(oldStart, cfg.tz)} naar ${formatIn(newStart, cfg.tz)}${cfg.region === "us" ? " (Pacific)" : ""}` + mailLine;
+    if (b.tgChat && b.tgMsg) {
+      await tg(env, "editMessageText", {
+        chat_id: b.tgChat, message_id: b.tgMsg,
+        text: (renderEvent(bookingEvent(b, cfg)) + `\n\n✅ <b>Geaccepteerd</b>\n${note}`).slice(0, 4000),
+        parse_mode: "HTML", disable_web_page_preview: true, reply_markup: { inline_keyboard: [] },
+      }).catch(() => {});
+    }
+    await tg(env, "sendMessage", { chat_id: env.TELEGRAM_CHAT_ID, text: `${note}\n<b>${esc(b.name)}</b>`, parse_mode: "HTML" }).catch(() => {});
+  }
+  return { booking: b, mailLine };
+}
+
+// Geaccepteerde call annuleren: uur vrijgeven, klant mailen.
+export async function cancelBooking(env, start, { renderEvent, tg }) {
+  const key = `${SLOT_PREFIX}${start}.json`;
+  const obj = await env.BOOKINGS.get(key);
+  if (!obj) return { error: "not_found" };
+  const b = await obj.json();
+  const cfg = callConfig(env, b.region);
+  b.status = "cancelled";
+  b.cancelledAt = new Date().toISOString();
+
+  let mailLine = "";
+  if (b.email) {
+    try {
+      await sendMail(env, customerMail(b, "cancelled"));
+      mailLine = `\n📧 Annuleringsmail verstuurd naar ${b.email}`;
+    } catch (err) {
+      b.mailError = String(err.message || err).slice(0, 200);
+      mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
+    }
+  }
+  await env.BOOKINGS.put(`calls/declined/${start}-${b.id}.json`, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
+  await env.BOOKINGS.delete(key);
+
+  if (tg && b.tgChat && b.tgMsg) {
+    await tg(env, "editMessageText", {
+      chat_id: b.tgChat, message_id: b.tgMsg,
+      text: (renderEvent(bookingEvent(b, cfg)) + `\n\n🚫 <b>Geannuleerd</b> · het uur is weer vrij` + mailLine).slice(0, 4000),
+      parse_mode: "HTML", disable_web_page_preview: true, reply_markup: { inline_keyboard: [] },
+    }).catch(() => {});
+  }
+  return { booking: b, mailLine };
+}
+
+const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+export function whatsappLink(b, accepted) {
+  const wa = waNumber(b.phone);
+  return wa ? `https://wa.me/${wa}?text=${encodeURIComponent(clientMessage(b, accepted))}` : null;
+}
+
+export async function handleTelegramWebhook(request, env, helpers) {
+  const { tg } = helpers;
   const ok = () => new Response("ok");
   if (request.headers.get("x-telegram-bot-api-secret-token") !== (await webhookSecret(env))) {
     return new Response("forbidden", { status: 403 });
@@ -213,84 +363,48 @@ export async function handleTelegramWebhook(request, env, { renderEvent, tg }) {
   }
 
   const [action, start] = [cq.data.slice(0, 3), cq.data.slice(4)];
-  const key = `${SLOT_PREFIX}${start}.json`;
-  const obj = env.BOOKINGS && (await env.BOOKINGS.get(key));
-  if (!obj) {
+  const res = await decideBooking(env, start, action === "acc", helpers, { chat: cq.message.chat.id, id: cq.message.message_id });
+  if (res.error === "not_found") {
     await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Deze afspraak bestaat niet meer." });
     await tg(env, "editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } });
-    return ok();
-  }
-  const b = await obj.json();
-  if (b.status) {
+  } else if (res.error === "already") {
     await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Al verwerkt." });
-    return ok();
-  }
-
-  const cfg = callConfig(env, b.region);
-  const accepted = action === "acc";
-  b.status = accepted ? "accepted" : "declined";
-  b.decidedAt = new Date().toISOString();
-
-  if (accepted) {
-    await env.BOOKINGS.put(key, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
   } else {
-    // Weigeren: uur vrijgeven, boeking archiveren
-    await env.BOOKINGS.put(`calls/declined/${start}-${b.id}.json`, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
-    await env.BOOKINGS.delete(key);
+    await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: res.accepted ? "Afspraak geaccepteerd" : "Afspraak geweigerd, uur vrijgegeven" });
   }
-
-  let mailLine = "";
-  if (b.email) {
-    try {
-      await sendMail(env, decisionMail(b, accepted));
-      mailLine = `\n📧 ${accepted ? "Bevestigingsmail" : "Mail"} verstuurd naar ${b.email}`;
-      b.mailSent = true;
-    } catch (err) {
-      console.error(err);
-      mailLine = `\n⚠️ Mail niet verstuurd (${String(err.message || err).slice(0, 120).replace(/</g, "")})`;
-    }
-  }
-
-  const status = (accepted
-    ? "✅ <b>Geaccepteerd</b>"
-    : "❌ <b>Geweigerd</b> · het uur is weer vrij in je agenda") + mailLine;
-  const buttons = [];
-  const wa = waNumber(b.phone);
-  if (wa) {
-    buttons.push([{
-      text: accepted ? "💬 Ook via WhatsApp bevestigen" : "💬 Ook via WhatsApp laten weten",
-      url: `https://wa.me/${wa}?text=${encodeURIComponent(clientMessage(b, accepted))}`,
-    }]);
-  }
-  const mailNote = "";
-
-  await tg(env, "editMessageText", {
-    chat_id: cq.message.chat.id,
-    message_id: cq.message.message_id,
-    text: (renderEvent(bookingEvent(b, cfg)) + `\n\n${status}` + mailNote).slice(0, 4000),
-    parse_mode: "HTML",
-    disable_web_page_preview: true,
-    reply_markup: { inline_keyboard: buttons },
-  });
-  await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: accepted ? "Afspraak geaccepteerd" : "Afspraak geweigerd, uur vrijgegeven" });
   return ok();
 }
 
+// Telegram-bericht-id bij de boeking bewaren, zodat het dashboard het later kan bijwerken.
+export async function rememberTelegramMessage(env, start, chat, id) {
+  const key = `${SLOT_PREFIX}${start}.json`;
+  const obj = await env.BOOKINGS.get(key);
+  if (!obj) return;
+  const b = await obj.json();
+  b.tgChat = chat; b.tgMsg = id;
+  await env.BOOKINGS.put(key, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
+}
+
+export { SLOT_PREFIX };
+
 // ---------- Agenda-bestand (.ics) voor Apple Agenda / Outlook ----------
 
-export function buildIcs(b) {
+export function buildIcs(b, cancel = false) {
   const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
   const en = b.lang === "en";
+  const title = en ? "Call with SNAP360" : "Call met SNAP360";
   return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SNAP360//Call//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SNAP360//Call//NL", "CALSCALE:GREGORIAN", cancel ? "METHOD:CANCEL" : "METHOD:PUBLISH",
     "BEGIN:VEVENT",
     `UID:${b.id}@snapwithus360.com`,
+    `SEQUENCE:${(b.sequence || 0) + (cancel ? 1 : 0)}`,
+    cancel ? "STATUS:CANCELLED" : "STATUS:CONFIRMED",
     `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`,
-    `SUMMARY:${en ? "Call with SNAP360" : "Call met SNAP360"}`,
+    `SUMMARY:${title}`,
     "DESCRIPTION:snapwithus360.com · +32 476 61 10 99",
     "ORGANIZER;CN=SNAP360:mailto:info@snap360us.com",
-    "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", `DESCRIPTION:${en ? "Call with SNAP360" : "Call met SNAP360"}`, "END:VALARM",
+    ...(cancel ? [] : ["BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", `DESCRIPTION:${title}`, "END:VALARM"]),
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
 }

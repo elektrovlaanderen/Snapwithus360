@@ -1,0 +1,150 @@
+// SNAP360 admin-dashboard (aparte worker).
+// Het adres en de Access-instellingen staan NIET in de repo: die komen uit GitHub-secrets
+// (ADMIN_HOST, ADMIN_ACCESS = "<team>:<aud>") en worden bij de deploy in de config gezet.
+//
+// Beveiliging: Cloudflare Access staat voor dit adres. De worker controleert daarbovenop
+// zelf de Access-token (handtekening, team, aud en e-mailadres). Zonder geldige token: 403.
+
+import { decideBooking, rescheduleBooking, cancelBooking, handleSlots, whatsappLink, SLOT_PREFIX } from "../../telegram-notify/src/call.js";
+import { renderEvent, tg } from "../../telegram-notify/src/index.js";
+import { PAGE } from "./page.js";
+
+const FORM_PREFIXES = ["booking/", "appointment/", "call/", "contact/", "cancel/", "reschedule/"];
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const user = await verifyAccess(request, env);
+    if (!user) return new Response("Geen toegang", { status: 403, headers: { "content-type": "text/plain; charset=utf-8" } });
+
+    const sec = {
+      "x-frame-options": "DENY",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
+      "x-robots-tag": "noindex, nofollow",
+      "cache-control": "no-store",
+    };
+
+    if (url.pathname === "/" && request.method === "GET") {
+      return new Response(PAGE, { headers: { ...sec, "content-type": "text/html; charset=utf-8" } });
+    }
+    if (url.pathname === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: sec });
+
+    if (url.pathname === "/api/data" && request.method === "GET") {
+      const [calls, forms] = await Promise.all([loadCalls(env), loadForms(env)]);
+      return json({ user, calls, forms }, 200, sec);
+    }
+
+    if (url.pathname === "/api/slots" && request.method === "GET") {
+      return json(await handleSlots(env, url.searchParams.get("region")), 200, sec);
+    }
+
+    if (url.pathname.startsWith("/api/") && request.method === "POST") {
+      // Alleen vanaf het dashboard zelf (geen cross-site verzoeken)
+      if (request.headers.get("origin") !== url.origin) return json({ error: "origin" }, 403, sec);
+      const body = await request.json().catch(() => ({}));
+      const helpers = { renderEvent, tg };
+      let res;
+      if (url.pathname === "/api/decide" && ["accept", "decline"].includes(body.action) && body.start) {
+        res = await decideBooking(env, body.start, body.action === "accept", helpers);
+      } else if (url.pathname === "/api/reschedule" && body.start && body.newStart) {
+        res = await rescheduleBooking(env, body.start, body.newStart, helpers);
+      } else if (url.pathname === "/api/cancel" && body.start) {
+        res = await cancelBooking(env, body.start, helpers);
+      } else {
+        return json({ error: "invalid" }, 400, sec);
+      }
+      if (res.error) return json({ error: res.error }, res.error === "not_found" ? 404 : 409, sec);
+      const b = res.booking;
+      return json({ ok: true, booking: b, mailLine: res.mailLine || "", whatsapp: whatsappLink(b, b.status !== "declined" && b.status !== "cancelled") }, 200, sec);
+    }
+
+    return new Response("Niet gevonden", { status: 404, headers: sec });
+  },
+};
+
+// ---------- Data ----------
+
+async function listAll(env, prefix, limit = 2000) {
+  const keys = [];
+  let cursor;
+  do {
+    const res = await env.BOOKINGS.list({ prefix, cursor });
+    for (const o of res.objects) keys.push(o.key);
+    cursor = res.truncated && keys.length < limit ? res.cursor : undefined;
+  } while (cursor);
+  return keys;
+}
+
+async function getMany(env, keys) {
+  const out = [];
+  for (let i = 0; i < keys.length; i += 25) {
+    const chunk = await Promise.all(keys.slice(i, i + 25).map(async (k) => {
+      const o = await env.BOOKINGS.get(k);
+      if (!o) return null;
+      try { return { key: k, ...(await o.json()) }; } catch { return null; }
+    }));
+    out.push(...chunk.filter(Boolean));
+  }
+  return out;
+}
+
+async function loadCalls(env) {
+  const keys = [...(await listAll(env, SLOT_PREFIX)), ...(await listAll(env, "calls/declined/"))];
+  const calls = await getMany(env, keys);
+  return calls.map((b) => ({ ...b, status: b.status || "pending", whatsappAccept: whatsappLink(b, true) }))
+    .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+async function loadForms(env) {
+  let keys = [];
+  for (const p of FORM_PREFIXES) keys.push(...(await listAll(env, p, 1000)));
+  // nieuwste eerst (datum zit in de sleutel: type/JJJJ-MM-DD/id.json)
+  keys.sort((a, b) => b.split("/")[1].localeCompare(a.split("/")[1]));
+  const items = await getMany(env, keys.slice(0, 300));
+  return items.sort((a, b) => String(b.receivedAt).localeCompare(String(a.receivedAt)));
+}
+
+// ---------- Cloudflare Access ----------
+
+let certCache = { at: 0, keys: [] };
+
+async function verifyAccess(request, env) {
+  if (env.DEV_BYPASS_AUTH === "yes-local-only") return env.ADMIN_EMAIL || "dev@local";
+  const [team, aud] = String(env.ADMIN_ACCESS || "").split(":");
+  const token = request.headers.get("cf-access-jwt-assertion");
+  if (!team || !aud || !token) return null;
+  try {
+    const [h, p, s] = token.split(".");
+    const header = JSON.parse(b64dec(h));
+    const payload = JSON.parse(b64dec(p));
+    const now = Math.floor(Date.now() / 1000);
+    const issuer = `https://${team}.cloudflareaccess.com`;
+    const auds = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (payload.iss !== issuer || !auds.includes(aud) || !(payload.exp > now)) return null;
+    if (env.ADMIN_EMAIL && String(payload.email || "").toLowerCase() !== env.ADMIN_EMAIL.toLowerCase()) return null;
+
+    if (Date.now() - certCache.at > 3600_000) {
+      const r = await fetch(`${issuer}/cdn-cgi/access/certs`);
+      certCache = { at: Date.now(), keys: (await r.json()).keys || [] };
+    }
+    const jwk = certCache.keys.find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64bytes(s), new TextEncoder().encode(`${h}.${p}`));
+    return ok ? payload.email : null;
+  } catch {
+    return null;
+  }
+}
+
+function b64dec(s) { return new TextDecoder().decode(b64bytes(s)); }
+function b64bytes(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+}
+
+function json(obj, status, headers) {
+  return new Response(JSON.stringify(obj), { status, headers: { ...headers, "content-type": "application/json" } });
+}

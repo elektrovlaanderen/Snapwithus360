@@ -10,7 +10,7 @@
 //   POST /call/book         -> een call boeken (JSON)
 //   POST /telegram/webhook  -> knoppen Accepteren / Weigeren in Telegram
 
-import { handleSlots, handleBook, bookingEvent, decisionButtons, handleTelegramWebhook, handleIcs } from "./call.js";
+import { handleSlots, handleBook, bookingEvent, decisionButtons, handleTelegramWebhook, handleIcs, rememberTelegramMessage } from "./call.js";
 
 const LABELS = {
   booking: "📅 Nieuwe boeking",
@@ -47,7 +47,8 @@ export default {
         if (res.spam) return json({ ok: true }, 200, cors);
         if (res.error) return json({ error: res.error }, res.status, cors);
         const b = res.booking;
-        await sendTelegram(env, bookingEvent(b, res.cfg), decisionButtons(b));
+        const msg = await sendTelegram(env, bookingEvent(b, res.cfg), decisionButtons(b));
+        if (msg && msg.message_id) await rememberTelegramMessage(env, b.start, msg.chat.id, msg.message_id).catch(() => {});
         return json({ ok: true, id: b.id, start: b.start, minutes: b.minutes }, 200, cors);
       } catch (err) {
         console.error(err);
@@ -163,7 +164,7 @@ export function renderEvent(e) {
   return lines.join("\n");
 }
 
-async function sendTelegram(env, e, replyMarkup) {
+export async function sendTelegram(env, e, replyMarkup) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) throw new Error("Telegram secrets ontbreken");
   const body = {
     chat_id: env.TELEGRAM_CHAT_ID,
@@ -174,6 +175,8 @@ async function sendTelegram(env, e, replyMarkup) {
   if (replyMarkup) body.reply_markup = replyMarkup;
   const res = await tg(env, "sendMessage", body);
   if (!res.ok) throw new Error(`Telegram fout: ${res.status} ${await res.text()}`);
+  const j = await res.json().catch(() => ({}));
+  return j.result || null;
 }
 
 export function tg(env, method, body) {

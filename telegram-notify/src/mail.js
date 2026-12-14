@@ -81,22 +81,37 @@ export async function sendMail(env, { to, subject, html, text, ics }) {
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function decisionMail(b, accepted) {
+  return customerMail(b, accepted ? "accepted" : "declined");
+}
+
+// kind: accepted | declined | rescheduled | cancelled
+export function customerMail(b, kind) {
   const en = b.lang === "en";
-  const tz = b.visitorTz || "Europe/Brussels";
+  const tz = b.visitorTz || (b.region === "us" ? "America/Los_Angeles" : "Europe/Brussels");
   const when = formatIn(b.start, tz, en ? "en-US" : "nl-BE");
+  const was = b.previousStart ? formatIn(b.previousStart, tz, en ? "en-US" : "nl-BE") : "";
   const first = esc((b.name || "").split(" ")[0]);
   const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
   const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(en ? "Call with SNAP360" : "Call met SNAP360")}&dates=${z(s)}/${z(e)}&details=${encodeURIComponent("snapwithus360.com · +32 476 61 10 99")}`;
   const rebook = b.region === "us" ? "https://snapwithus360.com/us/call/" : `https://snapwithus360.com/call/${en ? "?lang=en" : ""}`;
+  const accepted = kind === "accepted" || kind === "rescheduled";
 
-  const L = en
-    ? accepted
-      ? { subject: `Confirmed: your call with SNAP360 on ${when}`, h: "Your call is confirmed", p: `Hi ${first}, thanks for booking. We'll reach out at the time below.`, btn: "Add to Google Calendar", url: gcal, foot: "Need to change something? Just reply to this e-mail." }
-      : { subject: "About your call with SNAP360", h: "Let's pick another time", p: `Hi ${first}, unfortunately the time below doesn't work for us after all. Sorry about that! Please choose another moment that suits you.`, btn: "Pick a new time", url: rebook, foot: "Questions? Just reply to this e-mail." }
-    : accepted
-      ? { subject: `Bevestigd: je call met SNAP360 op ${when}`, h: "Je call is bevestigd", p: `Hoi ${first}, bedankt voor je boeking. We nemen contact met je op op het moment hieronder.`, btn: "Zet in Google Agenda", url: gcal, foot: "Iets veranderd? Antwoord gewoon op deze mail." }
-      : { subject: "Over je call met SNAP360", h: "Laten we een ander moment kiezen", p: `Hoi ${first}, helaas past het moment hieronder toch niet voor ons. Sorry daarvoor! Kies gerust een ander moment dat jou past.`, btn: "Kies een nieuw moment", url: rebook, foot: "Vragen? Antwoord gewoon op deze mail." };
+  const T = {
+    en: {
+      accepted: { subject: `Confirmed: your call with SNAP360 on ${when}`, h: "Your call is confirmed", p: `Hi ${first}, thanks for booking. We'll reach out at the time below.`, btn: "Add to Google Calendar", url: gcal, foot: "Need to change something? Just reply to this e-mail." },
+      declined: { subject: "About your call with SNAP360", h: "Let's pick another time", p: `Hi ${first}, unfortunately the time below doesn't work for us after all. Sorry about that! Please choose another moment that suits you.`, btn: "Pick a new time", url: rebook, foot: "Questions? Just reply to this e-mail." },
+      rescheduled: { subject: `New time: your call with SNAP360 on ${when}`, h: "Your call has moved", p: `Hi ${first}, we've moved your call${was ? ` (was ${esc(was)})` : ""} to the new time below. Your calendar invite has been updated too.`, btn: "Add to Google Calendar", url: gcal, foot: "Doesn't work for you? Just reply to this e-mail." },
+      cancelled: { subject: "Your call with SNAP360 is cancelled", h: "Your call is cancelled", p: `Hi ${first}, unfortunately we had to cancel the call below. Sorry about that! Feel free to book a new time whenever it suits you.`, btn: "Book a new time", url: rebook, foot: "Questions? Just reply to this e-mail." },
+    },
+    nl: {
+      accepted: { subject: `Bevestigd: je call met SNAP360 op ${when}`, h: "Je call is bevestigd", p: `Hoi ${first}, bedankt voor je boeking. We nemen contact met je op op het moment hieronder.`, btn: "Zet in Google Agenda", url: gcal, foot: "Iets veranderd? Antwoord gewoon op deze mail." },
+      declined: { subject: "Over je call met SNAP360", h: "Laten we een ander moment kiezen", p: `Hoi ${first}, helaas past het moment hieronder toch niet voor ons. Sorry daarvoor! Kies gerust een ander moment dat jou past.`, btn: "Kies een nieuw moment", url: rebook, foot: "Vragen? Antwoord gewoon op deze mail." },
+      rescheduled: { subject: `Nieuw moment: je call met SNAP360 op ${when}`, h: "Je call is verplaatst", p: `Hoi ${first}, we hebben je call${was ? ` (was ${esc(was)})` : ""} verplaatst naar het nieuwe moment hieronder. Je agenda-uitnodiging is ook aangepast.`, btn: "Zet in Google Agenda", url: gcal, foot: "Past het niet? Antwoord gewoon op deze mail." },
+      cancelled: { subject: "Je call met SNAP360 is geannuleerd", h: "Je call is geannuleerd", p: `Hoi ${first}, helaas moeten we de call hieronder annuleren. Sorry daarvoor! Plan gerust een nieuw moment in wanneer het jou past.`, btn: "Plan een nieuw moment", url: rebook, foot: "Vragen? Antwoord gewoon op deze mail." },
+    },
+  };
+  const L = T[en ? "en" : "nl"][kind];
 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;background:#000;padding:32px 12px;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
@@ -113,5 +128,6 @@ export function decisionMail(b, accepted) {
 </table></td></tr></table></body></html>`;
 
   const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
-  return { to: b.email, subject: L.subject, html, text, ics: accepted ? buildIcs(b) : undefined };
+  const ics = accepted ? buildIcs(b) : kind === "cancelled" && b.mailSent ? buildIcs(b, true) : undefined;
+  return { to: b.email, subject: L.subject, html, text, ics };
 }
