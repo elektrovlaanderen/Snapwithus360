@@ -73,7 +73,12 @@ export async function sendMail(env, { to, subject, html, text, ics }) {
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
     body: JSON.stringify({ raw: utf8b64url(mime) }),
   });
-  if (!res.ok) throw new Error(`Gmail ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) {
+    const body = (await res.text()).slice(0, 300);
+    console.error(JSON.stringify({ mail: "failed", to, subject, status: res.status, body }));
+    throw new Error(`Gmail ${res.status}: ${body.slice(0, 200)}`);
+  }
+  console.log(JSON.stringify({ mail: "sent", to, subject, withIcs: !!ics }));
 }
 
 // ---------- Bevestigings- en weigeringsmail (SNAP360-huisstijl) ----------

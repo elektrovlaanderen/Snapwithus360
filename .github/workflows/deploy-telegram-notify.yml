@@ -67,6 +67,9 @@ jobs:
           [[r2_buckets]]
           binding = "BOOKINGS"
           bucket_name = "snap360-bookings"
+
+          [observability]
+          enabled = true
           TOML
           npx --yes wrangler@4 deploy --config wrangler.generated.toml
           node -e '

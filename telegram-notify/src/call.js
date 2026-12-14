@@ -284,6 +284,7 @@ export async function rescheduleBooking(env, oldStart, newStart, { renderEvent, 
       await sendMail(env, customerMail(b, "rescheduled"));
       mailLine = `\n📧 Mail met nieuw moment verstuurd naar ${b.email}`;
     } catch (err) {
+      console.error(JSON.stringify({ action: "reschedule", mailError: String(err.message || err) }));
       b.mailError = String(err.message || err).slice(0, 200);
       mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
     }
@@ -322,6 +323,7 @@ export async function cancelBooking(env, start, { renderEvent, tg }) {
       await sendMail(env, customerMail(b, "cancelled"));
       mailLine = `\n📧 Annuleringsmail verstuurd naar ${b.email}`;
     } catch (err) {
+      console.error(JSON.stringify({ action: "cancel", mailError: String(err.message || err) }));
       b.mailError = String(err.message || err).slice(0, 200);
       mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
     }

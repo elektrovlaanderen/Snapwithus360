@@ -16,3 +16,6 @@ ALLOWED_ORIGINS = "https://snapwithus360.com,https://www.snapwithus360.com,https
 [[r2_buckets]]
 binding = "BOOKINGS"
 bucket_name = "snap360-bookings"
+
+[observability]
+enabled = true
