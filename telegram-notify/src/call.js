@@ -14,22 +14,29 @@
 // zodat niemand twee keer hetzelfde uur kan boeken.
 
 import { sendMail, decisionMail, customerMail } from "./mail.js";
+import { packageFor, formatPrice } from "./packages.js";
 
 const SLOT_PREFIX = "calls/slot/";
 
-export function callConfig(env, region = "be") {
-  // Regio "us" heeft eigen uren in Amerikaanse tijd (CALL_US_*), de rest valt terug op de algemene instellingen.
+export function callConfig(env, region = "be", kind = "call", minutes) {
+  // Regio "us" heeft eigen uren in Amerikaanse tijd (CALL_US_* / SHOOT_US_*).
   const us = region === "us";
-  const v = (name, def) => (us && env[`CALL_US_${name}`]) || env[`CALL_${name}`] || def;
+  const shoot = kind === "shoot";
+  const P = shoot ? "SHOOT" : "CALL";
+  const v = (name, def) => (us && env[`${P}_US_${name}`]) || env[`${P}_${name}`] || def;
+  const callMin = parseInt(v("MINUTES", "30"), 10);
   return {
+    kind: shoot ? "shoot" : "call",
     region: us ? "us" : "be",
     tz: us ? env.CALL_US_TZ || "America/Los_Angeles" : env.CALL_TZ || "Europe/Brussels",
-    days: parseInt(v("DAYS", "14"), 10),
-    weekdays: v("WEEKDAYS", "1,2,3,4,5").split(",").map((n) => parseInt(n, 10)),
-    start: us ? env.CALL_US_START || "09:00" : env.CALL_START || "10:00",
-    end: us ? env.CALL_US_END || "17:00" : env.CALL_END || "17:00",
-    minutes: parseInt(v("MINUTES", "30"), 10),
-    noticeH: parseFloat(v("NOTICE_H", "12")),
+    days: parseInt(v("DAYS", shoot ? "21" : "14"), 10),
+    weekdays: v("WEEKDAYS", shoot ? "1,2,3,4,5,6" : "1,2,3,4,5").split(",").map((n) => parseInt(n, 10)),
+    start: (us && env[`${P}_US_START`]) || (!us && env[`${P}_START`]) || (shoot ? "09:00" : us ? "09:00" : "10:00"),
+    end: (us && env[`${P}_US_END`]) || (!us && env[`${P}_END`]) || (shoot ? "18:00" : "17:00"),
+    minutes: shoot ? minutes || 60 : minutes || callMin,
+    step: shoot ? 30 : callMin,
+    buffer: shoot ? parseInt(v("BUFFER_MIN", "30"), 10) : 0,
+    noticeH: parseFloat(v("NOTICE_H", shoot ? "24" : "12")),
     blocked: v("BLOCKED", "").split(",").map((s) => s.trim()).filter(Boolean),
   };
 }
@@ -76,7 +83,7 @@ export function allSlots(cfg, now = new Date()) {
   for (let i = 0; i <= cfg.days; i++) {
     const { ymd, wd } = localDateParts(new Date(now.getTime() + i * 86400000), cfg.tz);
     if (!cfg.weekdays.includes(wd) || cfg.blocked.includes(ymd)) continue;
-    for (let t = toMin(cfg.start); t + cfg.minutes <= toMin(cfg.end); t += cfg.minutes) {
+    for (let t = toMin(cfg.start); t + cfg.minutes <= toMin(cfg.end); t += cfg.step || cfg.minutes) {
       const start = zonedToUtc(ymd, fromMin(t), cfg.tz);
       if (start.getTime() >= earliest) out.push(start.toISOString());
     }
@@ -84,54 +91,99 @@ export function allSlots(cfg, now = new Date()) {
   return [...new Set(out)];
 }
 
-async function bookedSet(env) {
-  const set = new Set();
-  if (!env.BOOKINGS) return set;
+// Alle bezette blokken in de agenda: [start, einde incl. reistijd). Calls en shoots samen.
+async function busyBlocks(env, excludeKey) {
+  const out = [];
+  if (!env.BOOKINGS) return out;
   let cursor;
   do {
-    const res = await env.BOOKINGS.list({ prefix: SLOT_PREFIX, cursor });
-    for (const o of res.objects) set.add(o.key.slice(SLOT_PREFIX.length).replace(/\.json$/, ""));
+    const res = await env.BOOKINGS.list({ prefix: SLOT_PREFIX, cursor, include: ["customMetadata"] });
+    for (const o of res.objects) {
+      if (o.key === excludeKey) continue;
+      const start = Date.parse(o.key.slice(SLOT_PREFIX.length).replace(/\.json$/, ""));
+      if (isNaN(start)) continue;
+      const m = o.customMetadata || {};
+      const len = (parseInt(m.minutes || "30", 10) + parseInt(m.buffer || "0", 10)) * 60000;
+      out.push([start, start + len]);
+    }
     cursor = res.truncated ? res.cursor : undefined;
   } while (cursor);
-  return set;
+  return out;
 }
 
-export async function handleSlots(env, region) {
-  const cfg = callConfig(env, region);
-  const booked = await bookedSet(env);
-  const slots = allSlots(cfg).filter((s) => !booked.has(s));
-  return { region: cfg.region, tz: cfg.tz, minutes: cfg.minutes, slots };
+export async function freeSlots(env, cfg, excludeKey) {
+  const busy = await busyBlocks(env, excludeKey);
+  const len = (cfg.minutes + cfg.buffer) * 60000;
+  return allSlots(cfg).filter((iso) => {
+    const a = Date.parse(iso), b = a + len;
+    return !busy.some(([s, e]) => a < e && b > s);
+  });
+}
+
+// Boeking opslaan met duur/reistijd als metadata (nodig voor de overlap-controle).
+export async function putSlot(env, b) {
+  await env.BOOKINGS.put(`${SLOT_PREFIX}${b.start}.json`, JSON.stringify(b, null, 2), {
+    httpMetadata: { contentType: "application/json" },
+    customMetadata: { minutes: String(b.minutes || 30), buffer: String(b.buffer || 0), kind: b.kind || "call" },
+  });
+}
+
+export async function handleSlots(env, region, opts = {}) {
+  let minutes = opts.minutes;
+  if (opts.kind === "shoot" && opts.packageId) {
+    const pkg = packageFor(opts.packageId, region);
+    if (!pkg) return { error: "package" };
+    minutes = pkg.minutes;
+  }
+  const cfg = callConfig(env, region, opts.kind, minutes);
+  const slots = await freeSlots(env, cfg, opts.excludeKey);
+  return { region: cfg.region, kind: cfg.kind, tz: cfg.tz, minutes: cfg.minutes, slots };
 }
 
 // Valideert en reserveert. Geeft { error, status } of { booking } terug.
 export async function handleBook(env, body) {
-  const cfg = callConfig(env, body.region);
+  const kind = body.kind === "shoot" ? "shoot" : "call";
+  const region = body.region === "us" ? "us" : "be";
+  let pkg = null;
+  if (kind === "shoot") {
+    pkg = packageFor(String(body.package || ""), region);
+    if (!pkg) return { status: 400, error: "package" };
+  }
+  const cfg = callConfig(env, region, kind, pkg ? pkg.minutes : undefined);
   const start = String(body.start || "");
   const name = String(body.name || "").trim().slice(0, 120);
   const email = String(body.email || "").trim().slice(0, 160);
+  const address = String(body.address || "").trim().slice(0, 200);
   if (body._gotcha) return { spam: true };
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { status: 400, error: "invalid" };
-  if (!allSlots(cfg).includes(start)) return { status: 409, error: "unavailable" };
+  if (kind === "shoot" && address.length < 5) return { status: 400, error: "address" };
   if (!env.BOOKINGS) return { status: 500, error: "no_storage" };
-
-  const key = `${SLOT_PREFIX}${start}.json`;
-  if (await env.BOOKINGS.head(key)) return { status: 409, error: "taken" };
+  if (!(await freeSlots(env, cfg)).includes(start)) return { status: 409, error: "unavailable" };
+  if (await env.BOOKINGS.head(`${SLOT_PREFIX}${start}.json`)) return { status: 409, error: "taken" };
 
   const booking = {
     id: crypto.randomUUID(),
+    kind,
     start,
     minutes: cfg.minutes,
+    buffer: cfg.buffer,
     name,
     email,
     phone: String(body.phone || "").trim().slice(0, 40),
-    topic: String(body.topic || "").trim().slice(0, 80),
+    topic: kind === "shoot" ? pkg.label : String(body.topic || "").trim().slice(0, 80),
     note: String(body.note || "").trim().slice(0, 1500),
     visitorTz: String(body.tz || "").slice(0, 60),
     lang: body.lang === "en" ? "en" : "nl",
     region: cfg.region,
     bookedAt: new Date().toISOString(),
   };
-  await env.BOOKINGS.put(key, JSON.stringify(booking, null, 2), { httpMetadata: { contentType: "application/json" } });
+  if (kind === "shoot") {
+    booking.package = { id: pkg.id, label: pkg.label, price: pkg.price, currency: pkg.currency, priceNote: pkg.priceNote };
+    booking.address = address;
+    booking.propertyType = String(body.propertyType || "").trim().slice(0, 80);
+    booking.payment = { status: "open" }; // betaling volgt later
+  }
+  await putSlot(env, booking);
   return { booking, cfg };
 }
 
@@ -143,20 +195,29 @@ export function formatIn(iso, tz, locale = "nl-BE") {
 
 export function bookingEvent(b, cfg) {
   const extra = {};
+  const shoot = b.kind === "shoot";
+  if (shoot) {
+    extra["Adres"] = b.address;
+    if (b.propertyType) extra["Type pand"] = b.propertyType;
+    if (b.package) extra["Prijs"] = `${formatPrice(b.package)} ${b.package.priceNote || ""}`.trim();
+  }
   if (b.visitorTz && b.visitorTz !== cfg.tz) extra["Tijd bij klant"] = `${formatIn(b.start, b.visitorTz)} (${b.visitorTz})`;
   if (cfg.tz !== "Europe/Brussels") extra["Belgische tijd"] = formatIn(b.start, "Europe/Brussels");
+  const page = shoot ? (cfg.region === "us" ? "us/book" : "boeken") : (cfg.region === "us" ? "us/call" : "call");
   return {
-    type: "call",
-    source: cfg.region === "us" ? "snapwithus360.com/us/call (USA)" : "snapwithus360.com/call",
+    type: shoot ? "shoot" : "call",
+    source: `snapwithus360.com/${page}${cfg.region === "us" ? " (USA)" : ""}`,
     name: b.name,
     email: b.email,
     phone: b.phone,
     service: b.topic,
-    date: `${formatIn(b.start, cfg.tz)}${cfg.region === "us" ? " Pacific" : ""} (${b.minutes} min)`,
+    date: `${formatIn(b.start, cfg.tz)}${cfg.region === "us" ? " Pacific" : ""} (${b.minutes} min${shoot ? " ter plaatse" : ""})`,
     message: b.note,
     extra,
   };
 }
+
+const cfgFor = (env, b) => callConfig(env, b.region, b.kind, b.minutes);
 
 export function decisionButtons(b) {
   return {
@@ -177,18 +238,23 @@ function waNumber(phone) {
 }
 
 function clientMessage(b, accepted) {
-  const tz = b.visitorTz || "Europe/Brussels";
+  const tz = b.visitorTz || (b.region === "us" ? "America/Los_Angeles" : "Europe/Brussels");
   const en = b.lang === "en";
+  const shoot = b.kind === "shoot";
   const when = formatIn(b.start, tz, en ? "en-US" : "nl-BE");
   const first = (b.name || "").split(" ")[0];
+  const what = shoot ? (en ? "photo shoot" : "fotoshoot") : "call";
+  const rebook = shoot
+    ? (b.region === "us" ? "https://snapwithus360.com/us/book/" : "https://snapwithus360.com/boeken/")
+    : (b.region === "us" ? "https://snapwithus360.com/us/call/" : "https://snapwithus360.com/call/");
   if (accepted) {
     return en
-      ? `Hi ${first}, your call with SNAP360 on ${when} is confirmed. Talk soon! – Tom, SNAP360`
-      : `Hoi ${first}, je call met SNAP360 op ${when} is bevestigd. Tot dan! – Tom, SNAP360`;
+      ? `Hi ${first}, your ${what} with SNAP360 on ${when} is confirmed.${shoot && b.address ? ` See you at ${b.address}.` : ""} Talk soon! – Tom, SNAP360`
+      : `Hoi ${first}, je ${what} met SNAP360 op ${when} is bevestigd.${shoot && b.address ? ` Tot dan op ${b.address}.` : " Tot dan!"} – Tom, SNAP360`;
   }
   return en
-    ? `Hi ${first}, unfortunately ${when} doesn't work for us after all. Feel free to pick another time here: ${b.region === "us" ? "https://snapwithus360.com/us/call/" : "https://snapwithus360.com/call/?lang=en"} – Tom, SNAP360`
-    : `Hoi ${first}, helaas past ${when} toch niet voor ons. Kies gerust een ander moment via https://snapwithus360.com/call/ – Tom, SNAP360`;
+    ? `Hi ${first}, unfortunately ${when} doesn't work for us after all. Feel free to pick another time here: ${rebook} – Tom, SNAP360`
+    : `Hoi ${first}, helaas past ${when} toch niet voor ons. Kies gerust een ander moment via ${rebook} – Tom, SNAP360`;
 }
 
 // Geheime sleutel voor de webhook, afgeleid van de bot-token (geen extra secret nodig).
@@ -206,7 +272,7 @@ export async function decideBooking(env, start, accepted, { renderEvent, tg }, t
   const b = await obj.json();
   if (b.status) return { error: "already", booking: b };
 
-  const cfg = callConfig(env, b.region);
+  const cfg = cfgFor(env, b);
   b.status = accepted ? "accepted" : "declined";
   b.decidedAt = new Date().toISOString();
 
@@ -226,7 +292,7 @@ export async function decideBooking(env, start, accepted, { renderEvent, tg }, t
   const json = JSON.stringify(b, null, 2);
   const meta = { httpMetadata: { contentType: "application/json" } };
   if (accepted) {
-    await env.BOOKINGS.put(key, json, meta);
+    await putSlot(env, b);
   } else {
     // Weigeren: uur vrijgeven, boeking archiveren
     await env.BOOKINGS.put(`calls/declined/${start}-${b.id}.json`, json, meta);
@@ -267,8 +333,8 @@ export async function rescheduleBooking(env, oldStart, newStart, { renderEvent, 
   const b = await obj.json();
   if (b.status !== "accepted") return { error: "not_accepted" };
   if (newStart === oldStart) return { error: "same" };
-  const cfg = callConfig(env, b.region);
-  if (!allSlots(cfg).includes(newStart)) return { error: "unavailable" };
+  const cfg = cfgFor(env, b);
+  if (!(await freeSlots(env, cfg, oldKey)).includes(newStart)) return { error: "unavailable" };
   const newKey = `${SLOT_PREFIX}${newStart}.json`;
   if (await env.BOOKINGS.head(newKey)) return { error: "taken" };
 
@@ -289,8 +355,7 @@ export async function rescheduleBooking(env, oldStart, newStart, { renderEvent, 
       mailLine = `\n⚠️ Mail niet verstuurd (${b.mailError.slice(0, 120).replace(/</g, "")})`;
     }
   }
-  const meta = { httpMetadata: { contentType: "application/json" } };
-  await env.BOOKINGS.put(newKey, JSON.stringify(b, null, 2), meta);
+  await putSlot(env, b);
   await env.BOOKINGS.delete(oldKey);
 
   if (tg) {
@@ -313,7 +378,7 @@ export async function cancelBooking(env, start, { renderEvent, tg }) {
   const obj = await env.BOOKINGS.get(key);
   if (!obj) return { error: "not_found" };
   const b = await obj.json();
-  const cfg = callConfig(env, b.region);
+  const cfg = cfgFor(env, b);
   b.status = "cancelled";
   b.cancelledAt = new Date().toISOString();
 
@@ -372,7 +437,7 @@ export async function handleTelegramWebhook(request, env, helpers) {
   } else if (res.error === "already") {
     await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: "Al verwerkt." });
   } else {
-    await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: res.accepted ? "Afspraak geaccepteerd" : "Afspraak geweigerd, uur vrijgegeven" });
+    await tg(env, "answerCallbackQuery", { callback_query_id: cq.id, text: res.accepted ? "Geaccepteerd" : "Geweigerd, moment vrijgegeven" });
   }
   return ok();
 }
@@ -384,7 +449,7 @@ export async function rememberTelegramMessage(env, start, chat, id) {
   if (!obj) return;
   const b = await obj.json();
   b.tgChat = chat; b.tgMsg = id;
-  await env.BOOKINGS.put(key, JSON.stringify(b, null, 2), { httpMetadata: { contentType: "application/json" } });
+  await putSlot(env, b);
 }
 
 export { SLOT_PREFIX };
@@ -395,7 +460,10 @@ export function buildIcs(b, cancel = false) {
   const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
   const en = b.lang === "en";
-  const title = en ? "Call with SNAP360" : "Call met SNAP360";
+  const shoot = b.kind === "shoot";
+  const pk = b.package ? ` – ${b.package.label}` : "";
+  const title = shoot ? (en ? `Photo shoot SNAP360${pk}` : `Fotoshoot SNAP360${pk}`) : en ? "Call with SNAP360" : "Call met SNAP360";
+  const icsEsc = (t) => String(t).replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SNAP360//Call//NL", "CALSCALE:GREGORIAN", cancel ? "METHOD:CANCEL" : "METHOD:PUBLISH",
     "BEGIN:VEVENT",
@@ -403,10 +471,11 @@ export function buildIcs(b, cancel = false) {
     `SEQUENCE:${(b.sequence || 0) + (cancel ? 1 : 0)}`,
     cancel ? "STATUS:CANCELLED" : "STATUS:CONFIRMED",
     `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`,
-    `SUMMARY:${title}`,
+    `SUMMARY:${icsEsc(title)}`,
+    ...(shoot && b.address ? [`LOCATION:${icsEsc(b.address)}`] : []),
     "DESCRIPTION:snapwithus360.com · +32 476 61 10 99",
     "ORGANIZER;CN=SNAP360:mailto:info@snap360us.com",
-    ...(cancel ? [] : ["BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", `DESCRIPTION:${title}`, "END:VALARM"]),
+    ...(cancel ? [] : ["BEGIN:VALARM", shoot ? "TRIGGER:-PT2H" : "TRIGGER:-PT15M", "ACTION:DISPLAY", `DESCRIPTION:${icsEsc(title)}`, "END:VALARM"]),
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
 }

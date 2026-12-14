@@ -92,28 +92,33 @@ export function decisionMail(b, accepted) {
 // kind: accepted | declined | rescheduled | cancelled
 export function customerMail(b, kind) {
   const en = b.lang === "en";
+  const shoot = b.kind === "shoot";
   const tz = b.visitorTz || (b.region === "us" ? "America/Los_Angeles" : "Europe/Brussels");
   const when = formatIn(b.start, tz, en ? "en-US" : "nl-BE");
   const was = b.previousStart ? formatIn(b.previousStart, tz, en ? "en-US" : "nl-BE") : "";
   const first = esc((b.name || "").split(" ")[0]);
   const z = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const s = new Date(b.start), e = new Date(s.getTime() + (b.minutes || 30) * 60000);
-  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(en ? "Call with SNAP360" : "Call met SNAP360")}&dates=${z(s)}/${z(e)}&details=${encodeURIComponent("snapwithus360.com · +32 476 61 10 99")}`;
-  const rebook = b.region === "us" ? "https://snapwithus360.com/us/call/" : `https://snapwithus360.com/call/${en ? "?lang=en" : ""}`;
+  const gTitle = shoot ? (en ? "Photo shoot SNAP360" : "Fotoshoot SNAP360") + (b.package ? ` – ${b.package.label}` : "") : en ? "Call with SNAP360" : "Call met SNAP360";
+  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(gTitle)}&dates=${z(s)}/${z(e)}&details=${encodeURIComponent("snapwithus360.com · +32 476 61 10 99")}${shoot && b.address ? `&location=${encodeURIComponent(b.address)}` : ""}`;
+  const rebook = shoot
+    ? (b.region === "us" ? "https://snapwithus360.com/us/book/" : `https://snapwithus360.com/boeken/${en ? "?lang=en" : ""}`)
+    : (b.region === "us" ? "https://snapwithus360.com/us/call/" : `https://snapwithus360.com/call/${en ? "?lang=en" : ""}`);
   const accepted = kind === "accepted" || kind === "rescheduled";
+  const W = shoot ? { en: "photo shoot", nl: "fotoshoot", En: "Your shoot", Nl: "Je shoot" } : { en: "call", nl: "call", En: "Your call", Nl: "Je call" };
 
   const T = {
     en: {
-      accepted: { subject: `Confirmed: your call with SNAP360 on ${when}`, h: "Your call is confirmed", p: `Hi ${first}, thanks for booking. We'll reach out at the time below.`, btn: "Add to Google Calendar", url: gcal, foot: "Need to change something? Just reply to this e-mail." },
-      declined: { subject: "About your call with SNAP360", h: "Let's pick another time", p: `Hi ${first}, unfortunately the time below doesn't work for us after all. Sorry about that! Please choose another moment that suits you.`, btn: "Pick a new time", url: rebook, foot: "Questions? Just reply to this e-mail." },
-      rescheduled: { subject: `New time: your call with SNAP360 on ${when}`, h: "Your call has moved", p: `Hi ${first}, we've moved your call${was ? ` (was ${esc(was)})` : ""} to the new time below. Your calendar invite has been updated too.`, btn: "Add to Google Calendar", url: gcal, foot: "Doesn't work for you? Just reply to this e-mail." },
-      cancelled: { subject: "Your call with SNAP360 is cancelled", h: "Your call is cancelled", p: `Hi ${first}, unfortunately we had to cancel the call below. Sorry about that! Feel free to book a new time whenever it suits you.`, btn: "Book a new time", url: rebook, foot: "Questions? Just reply to this e-mail." },
+      accepted: { subject: `Confirmed: your ${W.en} with SNAP360 on ${when}`, h: `${W.En} is confirmed`, p: shoot ? `Hi ${first}, thanks for your booking. We'll see you at the address below.` : `Hi ${first}, thanks for booking. We'll reach out at the time below.`, btn: "Add to Google Calendar", url: gcal, foot: "Need to change something? Just reply to this e-mail." },
+      declined: { subject: `About your ${W.en} with SNAP360`, h: "Let's pick another time", p: `Hi ${first}, unfortunately the time below doesn't work for us after all. Sorry about that! Please choose another moment that suits you.`, btn: "Pick a new time", url: rebook, foot: "Questions? Just reply to this e-mail." },
+      rescheduled: { subject: `New time: your ${W.en} with SNAP360 on ${when}`, h: `${W.En} has moved`, p: `Hi ${first}, we've moved your ${W.en}${was ? ` (was ${esc(was)})` : ""} to the new time below. Your calendar invite has been updated too.`, btn: "Add to Google Calendar", url: gcal, foot: "Doesn't work for you? Just reply to this e-mail." },
+      cancelled: { subject: `Your ${W.en} with SNAP360 is cancelled`, h: `${W.En} is cancelled`, p: `Hi ${first}, unfortunately we had to cancel the ${W.en} below. Sorry about that! Feel free to book a new time whenever it suits you.`, btn: "Book a new time", url: rebook, foot: "Questions? Just reply to this e-mail." },
     },
     nl: {
-      accepted: { subject: `Bevestigd: je call met SNAP360 op ${when}`, h: "Je call is bevestigd", p: `Hoi ${first}, bedankt voor je boeking. We nemen contact met je op op het moment hieronder.`, btn: "Zet in Google Agenda", url: gcal, foot: "Iets veranderd? Antwoord gewoon op deze mail." },
-      declined: { subject: "Over je call met SNAP360", h: "Laten we een ander moment kiezen", p: `Hoi ${first}, helaas past het moment hieronder toch niet voor ons. Sorry daarvoor! Kies gerust een ander moment dat jou past.`, btn: "Kies een nieuw moment", url: rebook, foot: "Vragen? Antwoord gewoon op deze mail." },
-      rescheduled: { subject: `Nieuw moment: je call met SNAP360 op ${when}`, h: "Je call is verplaatst", p: `Hoi ${first}, we hebben je call${was ? ` (was ${esc(was)})` : ""} verplaatst naar het nieuwe moment hieronder. Je agenda-uitnodiging is ook aangepast.`, btn: "Zet in Google Agenda", url: gcal, foot: "Past het niet? Antwoord gewoon op deze mail." },
-      cancelled: { subject: "Je call met SNAP360 is geannuleerd", h: "Je call is geannuleerd", p: `Hoi ${first}, helaas moeten we de call hieronder annuleren. Sorry daarvoor! Plan gerust een nieuw moment in wanneer het jou past.`, btn: "Plan een nieuw moment", url: rebook, foot: "Vragen? Antwoord gewoon op deze mail." },
+      accepted: { subject: `Bevestigd: je ${W.nl} met SNAP360 op ${when}`, h: `${W.Nl} is bevestigd`, p: shoot ? `Hoi ${first}, bedankt voor je boeking. We zien je op het adres hieronder.` : `Hoi ${first}, bedankt voor je boeking. We nemen contact met je op op het moment hieronder.`, btn: "Zet in Google Agenda", url: gcal, foot: "Iets veranderd? Antwoord gewoon op deze mail." },
+      declined: { subject: `Over je ${W.nl} met SNAP360`, h: "Laten we een ander moment kiezen", p: `Hoi ${first}, helaas past het moment hieronder toch niet voor ons. Sorry daarvoor! Kies gerust een ander moment dat jou past.`, btn: "Kies een nieuw moment", url: rebook, foot: "Vragen? Antwoord gewoon op deze mail." },
+      rescheduled: { subject: `Nieuw moment: je ${W.nl} met SNAP360 op ${when}`, h: `${W.Nl} is verplaatst`, p: `Hoi ${first}, we hebben je ${W.nl}${was ? ` (was ${esc(was)})` : ""} verplaatst naar het nieuwe moment hieronder. Je agenda-uitnodiging is ook aangepast.`, btn: "Zet in Google Agenda", url: gcal, foot: "Past het niet? Antwoord gewoon op deze mail." },
+      cancelled: { subject: `Je ${W.nl} met SNAP360 is geannuleerd`, h: `${W.Nl} is geannuleerd`, p: `Hoi ${first}, helaas moeten we de ${W.nl} hieronder annuleren. Sorry daarvoor! Plan gerust een nieuw moment in wanneer het jou past.`, btn: "Plan een nieuw moment", url: rebook, foot: "Vragen? Antwoord gewoon op deze mail." },
     },
   };
   const L = T[en ? "en" : "nl"][kind];
@@ -127,12 +132,12 @@ export function customerMail(b, kind) {
 <div style="font-size:30px;line-height:1.1;font-weight:bold;color:#fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px">${L.h}</div>
 <div style="font-size:15px;line-height:1.6;color:rgba(255,255,255,.7)">${L.p}</div>
 </td></tr>
-<tr><td style="padding:20px 32px"><div style="border:1px solid rgba(221,154,62,.35);background:rgba(221,154,62,.07);border-radius:3px;padding:16px 18px;color:#DD9A3E;font-size:16px;font-weight:bold">${esc(when)}${accepted ? ` · ${b.minutes || 30} min` : ""}</div></td></tr>
+<tr><td style="padding:20px 32px"><div style="border:1px solid rgba(221,154,62,.35);background:rgba(221,154,62,.07);border-radius:3px;padding:16px 18px;color:#DD9A3E;font-size:16px;font-weight:bold">${esc(when)}${accepted ? ` · ${b.minutes || 30} min` : ""}${shoot && (b.package || b.address) ? `<div style="margin-top:8px;font-size:14px;font-weight:normal;color:rgba(255,255,255,.75)">${b.package ? esc(b.package.label) : ""}${b.address ? `<br>${esc(b.address)}` : ""}</div>` : ""}</div></td></tr>
 <tr><td style="padding:8px 32px 30px"><a href="${L.url}" style="display:inline-block;background:#DD9A3E;color:#000;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:14px 26px;border-radius:3px;margin:0 8px 8px 0">${L.btn} →</a>${accepted ? `<a href="${icsUrl(b)}" style="display:inline-block;border:1px solid #3a3a3a;color:#fff;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:13px 22px;border-radius:3px;margin:0 0 8px">Apple / Outlook →</a>` : ""}</td></tr>
 <tr><td style="padding:22px 32px;border-top:1px solid #1E1E1E;font-size:12px;line-height:1.6;color:rgba(255,255,255,.45)">${L.foot}<br>SNAPWITHUS360.com · +32 476 61 10 99</td></tr>
 </table></td></tr></table></body></html>`;
 
-  const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
+  const text = `${L.h}\n\n${L.p.replace(/&amp;/g, "&")}\n\n${when}${shoot && b.package ? `\n${b.package.label}` : ""}${shoot && b.address ? `\n${b.address}` : ""}\n\n${L.btn}: ${L.url}${accepted ? `\nApple / Outlook: ${icsUrl(b)}` : ""}\n\n${L.foot}\nSNAPWITHUS360.com · +32 476 61 10 99`;
   const ics = accepted ? buildIcs(b) : kind === "cancelled" && b.mailSent ? buildIcs(b, true) : undefined;
   return { to: b.email, subject: L.subject, html, text, ics };
 }

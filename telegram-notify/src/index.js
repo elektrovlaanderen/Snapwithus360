@@ -8,14 +8,19 @@
 //   GET  /health            -> check of de worker draait
 //   GET  /call/slots        -> vrije tijdsloten voor de /call pagina
 //   POST /call/book         -> een call boeken (JSON)
+//   GET  /book/packages     -> vaste pakketten (prijzen per regio)
+//   GET  /book/slots        -> vrije momenten voor een pakket (duur + reistijd)
+//   POST /book              -> een shoot boeken (JSON)
 //   POST /telegram/webhook  -> knoppen Accepteren / Weigeren in Telegram
 
+import { packageList } from "./packages.js";
 import { handleSlots, handleBook, bookingEvent, decisionButtons, handleTelegramWebhook, handleIcs, rememberTelegramMessage } from "./call.js";
 
 const LABELS = {
   booking: "📅 Nieuwe boeking",
   appointment: "🗓️ Nieuwe afspraak",
   call: "📞 Nieuwe call geboekt",
+  shoot: "📸 Nieuwe shoot-boeking",
   contact: "✉️ Nieuw contactbericht",
   cancel: "❌ Afspraak geannuleerd",
   reschedule: "🔁 Afspraak verzet",
@@ -40,10 +45,20 @@ export default {
 
     if (url.pathname === "/call/ics" && request.method === "GET") return handleIcs(env, url);
 
-    if (url.pathname === "/call/book" && request.method === "POST") {
+    if (url.pathname === "/book/packages" && request.method === "GET") {
+      return json({ region: url.searchParams.get("region") === "us" ? "us" : "be", packages: packageList(url.searchParams.get("region")) }, 200, { ...cors, "cache-control": "public, max-age=300" });
+    }
+    if (url.pathname === "/book/slots" && request.method === "GET") {
+      const r = await handleSlots(env, url.searchParams.get("region"), { kind: "shoot", packageId: url.searchParams.get("package") });
+      return json(r, r.error ? 400 : 200, { ...cors, "cache-control": "no-store" });
+    }
+
+    if ((url.pathname === "/call/book" || url.pathname === "/book") && request.method === "POST") {
       if (!originAllowed(request, env)) return json({ error: "Origin not allowed" }, 403, cors);
       try {
-        const res = await handleBook(env, await readBody(request));
+        const body = await readBody(request);
+        if (url.pathname === "/book") body.kind = "shoot"; else delete body.kind;
+        const res = await handleBook(env, body);
         if (res.spam) return json({ ok: true }, 200, cors);
         if (res.error) return json({ error: res.error }, res.status, cors);
         const b = res.booking;

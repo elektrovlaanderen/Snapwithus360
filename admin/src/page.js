@@ -65,6 +65,10 @@ h1 span{color:var(--gold)}
 .b-past{background:rgba(255,255,255,.06);color:var(--muted)}
 .b-region{background:rgba(111,168,220,.12);color:var(--blue)}
 .b-type{background:rgba(255,255,255,.07);color:rgba(255,255,255,.8)}
+.b-shoot{background:rgba(221,154,62,.9);color:#000}
+.b-call{background:rgba(111,168,220,.12);color:var(--blue)}
+.addr{margin-top:6px;font-size:13px}
+.addr a{color:var(--gold)}
 .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 @media(max-width:760px){.acts{justify-content:flex-start}}
 .empty{color:var(--muted);padding:40px 0;text-align:center}
@@ -97,14 +101,14 @@ h1 span{color:var(--gold)}
   <p class="sub" id="sub">Laden…</p>
 
   <div class="stats">
-    <div class="stat" data-go="calls:action"><div class="n gold" id="s-pending">–</div><div class="l">Calls wachten op jou</div></div>
-    <div class="stat" data-go="calls:upcoming"><div class="n" id="s-upcoming">–</div><div class="l">Komende calls</div></div>
+    <div class="stat" data-go="calls:action"><div class="n gold" id="s-pending">–</div><div class="l">Wachten op jou</div></div>
+    <div class="stat" data-go="calls:upcoming"><div class="n" id="s-upcoming">–</div><div class="l">Komende afspraken</div></div>
     <div class="stat" data-go="forms"><div class="n" id="s-week">–</div><div class="l">Aanvragen, 7 dagen</div></div>
     <div class="stat" data-go="forms"><div class="n" id="s-total">–</div><div class="l">Aanvragen totaal</div></div>
   </div>
 
   <div class="tabs">
-    <button class="tab on" data-tab="calls">Calls<span class="c" id="c-pending" style="display:none"></span></button>
+    <button class="tab on" data-tab="calls">Afspraken<span class="c" id="c-pending" style="display:none"></span></button>
     <button class="tab" data-tab="forms">Aanvragen</button>
   </div>
 
@@ -120,7 +124,7 @@ h1 span{color:var(--gold)}
 </main>
 
 <div class="modal" id="modal"><div class="sheet">
-  <h2>Call verplaatsen</h2>
+  <h2 id="m-title">Verplaatsen</h2>
   <p class="sub" id="m-sub" style="margin-bottom:0"></p>
   <div class="days" id="m-days"></div>
   <div class="times" id="m-times"></div>
@@ -132,7 +136,7 @@ h1 span{color:var(--gold)}
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var S = { data: null, tab: "calls", filter: "upcoming", region: "all", q: "", move: null };
-  var CALL_FILTERS = [["upcoming", "Komend"], ["action", "Actie nodig"], ["past", "Voorbij"], ["closed", "Geweigerd / geannuleerd"], ["all", "Alles"]];
+  var CALL_FILTERS = [["upcoming", "Komend"], ["shoots", "📸 Shoots"], ["action", "Actie nodig"], ["past", "Voorbij"], ["closed", "Geweigerd / geannuleerd"], ["all", "Alles"]];
   var TYPE = { booking: "Boeking", appointment: "Afspraak", call: "Call", contact: "Contact", cancel: "Annulering", reschedule: "Verzet" };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -168,7 +172,7 @@ h1 span{color:var(--gold)}
 
   function matches(obj) {
     if (!S.q) return true;
-    var hay = [obj.name, obj.email, obj.phone, obj.note, obj.message, obj.topic, obj.service, obj.source, JSON.stringify(obj.extra || {})].join(" ").toLowerCase();
+    var hay = [obj.name, obj.email, obj.phone, obj.note, obj.message, obj.topic, obj.service, obj.source, obj.address, JSON.stringify(obj.extra || {})].join(" ").toLowerCase();
     return hay.indexOf(S.q) !== -1;
   }
 
@@ -197,6 +201,7 @@ h1 span{color:var(--gold)}
       if (!matches(b)) return false;
       if (S.filter === "action") return st === "pending";
       if (S.filter === "upcoming") return st === "accepted" || st === "pending";
+      if (S.filter === "shoots") return b.kind === "shoot" && (st === "accepted" || st === "pending");
       if (S.filter === "past") return st === "past";
       if (S.filter === "closed") return st === "declined" || st === "cancelled";
       return true;
@@ -217,7 +222,8 @@ h1 span{color:var(--gold)}
       if (b.previousStart) extra.push("Verplaatst van " + fmt(b.previousStart, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       if (b.tgMsg == null && st === "pending") extra.push("Geboekt " + fmt(b.bookedAt, tz, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
       return '<div class="item"><div class="when"><div class="d">' + esc(fmt(b.start, tz, { weekday: "short", day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(b.start, tz, { hour: "2-digit", minute: "2-digit" })) + (b.region === "us" ? " PT" : "") + '</div><div class="x">' + (b.minutes || 30) + " min</div></div>" +
-        '<div class="who"><div><span class="badge b-' + st + '">' + labels[st] + "</span>" + (b.region === "us" ? '<span class="badge b-region">US</span>' : "") + (b.topic ? '<span class="badge b-type">' + esc(b.topic) + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(b.name) + '</div><div class="meta">' + contact(b) + "</div>" +
+        '<div class="who"><div><span class="badge b-' + st + '">' + labels[st] + "</span>" + (b.kind === "shoot" ? '<span class="badge b-shoot">📸 Shoot</span>' : '<span class="badge b-call">Call</span>') + (b.region === "us" ? '<span class="badge b-region">US</span>' : "") + (b.topic ? '<span class="badge b-type">' + esc(b.topic) + (b.package ? " · " + (b.package.currency === "USD" ? "$" : "€") + b.package.price : "") + "</span>" : "") + '</div><div class="n" style="margin-top:6px">' + esc(b.name) + '</div><div class="meta">' + contact(b) + "</div>" +
+        (b.address ? '<div class="addr">📍 <a target="_blank" rel="noopener" href="https://maps.google.com/?q=' + encodeURIComponent(b.address) + '">' + esc(b.address) + "</a>" + (b.propertyType ? " · " + esc(b.propertyType) : "") + "</div>" : "") +
         (b.note ? '<div class="note">' + esc(b.note) + "</div>" : "") + (extra.length ? '<div class="extra">' + esc(extra.join(" · ")) + "</div>" : "") + (b.mailError ? '<div class="warn">⚠ Mail niet verstuurd: ' + esc(b.mailError) + "</div>" : "") + "</div>" +
         '<div class="acts">' + acts + "</div></div>";
     }).join("");
@@ -307,8 +313,8 @@ h1 span{color:var(--gold)}
     var start = b.getAttribute("data-s"), act = b.getAttribute("data-act");
     var call = S.data.calls.filter(function (c) { return c.start === start; })[0] || {};
     if (act === "accept") post("/api/decide", { start: start, action: "accept" }, b);
-    if (act === "decline" && confirm("Call van " + call.name + " weigeren? De klant krijgt een mail en het uur komt vrij.")) post("/api/decide", { start: start, action: "decline" }, b);
-    if (act === "cancel" && confirm("Call van " + call.name + " annuleren? De klant krijgt een annuleringsmail en het uur komt vrij.")) post("/api/cancel", { start: start }, b);
+    if (act === "decline" && confirm((call.kind === "shoot" ? "Shoot" : "Call") + " van " + call.name + " weigeren? De klant krijgt een mail en het moment komt vrij.")) post("/api/decide", { start: start, action: "decline" }, b);
+    if (act === "cancel" && confirm((call.kind === "shoot" ? "Shoot" : "Call") + " van " + call.name + " annuleren? De klant krijgt een annuleringsmail en het moment komt vrij.")) post("/api/cancel", { start: start }, b);
     if (act === "move") openMove(call);
   });
 
@@ -319,7 +325,8 @@ h1 span{color:var(--gold)}
     $("m-sub").textContent = call.name + " · nu " + fmt(call.start, tz, { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + (call.region === "us" ? " (Pacific)" : "");
     $("m-days").innerHTML = '<span class="sub">Vrije momenten laden…</span>'; $("m-times").innerHTML = ""; $("m-ok").disabled = true;
     $("modal").classList.add("on");
-    fetch("/api/slots?region=" + (call.region || "be"), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    $("m-title").textContent = call.kind === "shoot" ? "Shoot verplaatsen" : "Call verplaatsen";
+    fetch("/api/slots?region=" + (call.region || "be") + "&kind=" + (call.kind || "call") + "&minutes=" + (call.minutes || 30) + "&exclude=" + encodeURIComponent(call.start), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
       S.move.slots = d.slots || [];
       S.move.slots.forEach(function (s) { var k = new Date(s).toLocaleDateString("en-CA", { timeZone: tz }); (S.move.byDay[k] = S.move.byDay[k] || []).push(s); });
       S.move.day = Object.keys(S.move.byDay)[0] || null;

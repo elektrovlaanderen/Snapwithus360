@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Boek je shoot | SNAP360</title>
+<meta name="description" content="Boek je vastgoedshoot bij SNAP360: kies je pakket en een vrij moment. Foto's, drone, Matterport 3D en FPV.">
+<link rel="canonical" href="https://snapwithus360.com/boeken/">
+<meta property="og:title" content="Boek je shoot | SNAP360">
+<meta property="og:description" content="Kies je pakket en een vrij moment voor je vastgoedshoot.">
+<link rel="icon" href="/Assets/snap360-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#DD9A3E;--gold-dark:#B87D2E;--gold-light:#E8AA55;
+  --black:#000;--white:#fff;--dark:#0D0D0D;--dark2:#131313;
+  --border-d:#1E1E1E;--muted-d:rgba(255,255,255,.45);--r:3px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'Outfit',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+button{font-family:'Outfit',sans-serif}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;height:68px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--border-d)}
+.nav-logo img{height:30px;display:block}
+.nav-right{display:flex;align-items:center;gap:6px}
+.nav-link{color:rgba(255,255,255,.5);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:var(--r);transition:color .2s;background:none;border:none;cursor:pointer}
+.nav-link:hover,.nav-link.on{color:#fff}
+.nav-link.on{color:var(--gold)}
+
+/* LAYOUT */
+main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:72px 5% 90px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--gold)}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(54px,8vw,96px);line-height:.92;letter-spacing:.015em;margin-bottom:22px}
+h1 span{color:var(--gold)}
+.lead{color:var(--muted-d);font-size:17px;max-width:560px;margin-bottom:54px}
+
+.grid{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start}
+.grid>*{min-width:0}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}.info{order:2}}
+@media(max-width:560px){main{padding-top:44px}.card,.info{padding:22px}}
+
+.info{border:1px solid var(--border-d);background:var(--dark);border-radius:var(--r);padding:30px}
+.info h3{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.04em;margin-bottom:18px}
+.info-row{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--border-d);font-size:14px;color:rgba(255,255,255,.75)}
+.info-row svg{width:18px;height:18px;flex-shrink:0;stroke:var(--gold);fill:none;stroke-width:1.8;margin-top:2px}
+.info-row b{display:block;color:#fff;font-weight:600}
+.info .wa{display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:var(--muted-d);font-size:13px;text-decoration:none}
+.info .wa:hover{color:#25D366}
+
+.card{border:1px solid var(--border-d);background:var(--dark2);border-radius:var(--r);padding:30px;min-height:420px}
+.step-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+.step-h h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.04em}
+.tz{font-size:12px;color:var(--muted-d)}
+.muted{color:var(--muted-d);font-size:14px}
+
+/* DAGEN */
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:26px;scrollbar-width:thin}
+.day{flex:0 0 auto;width:74px;padding:12px 0;text-align:center;border:1px solid var(--border-d);border-radius:var(--r);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;transition:border-color .2s,background .2s}
+.day:hover{border-color:rgba(221,154,62,.5)}
+.day .wd{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-d)}
+.day .dn{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1.1}
+.day .mo{font-size:11px;color:var(--muted-d)}
+.day.on{background:var(--gold);border-color:var(--gold);color:#000}
+.day.on .wd,.day.on .mo{color:rgba(0,0,0,.65)}
+
+/* TIJDEN */
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.time{padding:12px 0;border:1px solid var(--border-d);border-radius:var(--r);background:rgba(255,255,255,.03);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s}
+.time:hover{border-color:var(--gold);color:var(--gold)}
+
+/* FORM */
+.picked{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid rgba(221,154,62,.35);background:rgba(221,154,62,.06);border-radius:var(--r);margin-bottom:22px;font-size:14px}
+.picked b{color:var(--gold);font-weight:600}
+.link-btn{background:none;border:none;color:var(--muted-d);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.link-btn:hover{color:#fff}
+.form{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:7px}
+.fg label{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.fg input,.fg textarea,.fg select{background:rgba(255,255,255,.04);border:1px solid var(--border-d);border-radius:var(--r);padding:12px 14px;color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;width:100%;transition:border-color .2s}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(221,154,62,.55)}
+.fg textarea{resize:vertical;min-height:96px}
+.fg select option{background:#111}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fsub{background:var(--gold);color:#000;border:none;padding:15px;border-radius:var(--r);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s;width:100%}
+.fsub:hover{background:var(--gold-light)}
+.fsub:disabled{opacity:.6;cursor:wait}
+.err{color:#E06C5A;font-size:14px;margin-top:4px;display:none}
+
+/* KLAAR */
+.done{text-align:center;padding:30px 0}
+.check{width:64px;height:64px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;margin:0 auto 22px}
+.check svg{width:28px;height:28px;stroke:var(--gold);fill:none;stroke-width:2.2}
+.done h2{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:.03em;margin-bottom:8px}
+.done .when{font-size:18px;color:var(--gold);margin-bottom:8px}
+.done .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn-o{display:inline-block;padding:13px 22px;border:1px solid var(--border-d);border-radius:var(--r);color:#fff;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;transition:border-color .2s}
+.btn-o:hover{border-color:var(--gold)}
+
+.skeleton{height:46px;border-radius:var(--r);background:linear-gradient(90deg,#111 0%,#1a1a1a 50%,#111 100%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+footer{border-top:1px solid var(--border-d);padding:28px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted-d)}
+footer img{height:22px;opacity:.85}
+footer a{text-decoration:none}
+footer a:hover{color:#fff}
+/* Mobiel: niet zoomen, alleen verticaal scrollen */
+html,body{max-width:100%;overflow-x:hidden;touch-action:pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,input,select,textarea{touch-action:manipulation}
+@media(max-width:700px){
+  .fg input,.fg textarea,.fg select{font-size:16px}
+  .days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;padding-bottom:0}
+  .day{width:auto}
+  .times{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* PAKKETTEN */
+.pkgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.pkgs{grid-template-columns:minmax(0,1fr)}}
+.pkg{position:relative;text-align:left;border:1px solid var(--border-d);background:rgba(255,255,255,.03);color:#fff;border-radius:var(--r);padding:20px;cursor:pointer;transition:border-color .2s,background .2s;font-family:'Outfit',sans-serif}
+.pkg:hover{border-color:rgba(221,154,62,.55)}
+.pkg.on{border-color:var(--gold);background:rgba(221,154,62,.07)}
+.pkg .tier{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.pkg .nm{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.03em;line-height:1.05;margin:2px 0 6px}
+.pkg .pr{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1}
+.pkg .pn{font-size:11px;color:var(--muted-d);margin-bottom:10px}
+.pkg ul{list-style:none;font-size:13px;color:rgba(255,255,255,.72);display:grid;gap:4px}
+.pkg li::before{content:"✓ ";color:var(--gold)}
+.pkg .ideal{margin-top:10px;font-size:12px;color:var(--muted-d)}
+.pkg .pop{position:absolute;top:14px;right:14px;background:var(--gold);color:#000;font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:3px 7px;border-radius:2px}
+.pkg .dur{font-size:11px;color:var(--muted-d);margin-top:8px}
+.steps{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap}
+.steps span{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-d);border:1px solid var(--border-d);border-radius:20px;padding:5px 11px}
+.steps span.on{color:#000;background:var(--gold);border-color:var(--gold)}
+.custom{margin-top:16px;font-size:13px;color:var(--muted-d)}
+.custom a{color:var(--gold);text-decoration:none}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="/" aria-label="SNAP360"><img src="/Assets/snap360-logo.png" alt="SNAP360"></a>
+  <div class="nav-right">
+    <button class="nav-link" data-lang="nl">NL</button>
+    <button class="nav-link" data-lang="en">EN</button>
+    <a class="nav-link" id="back" href="/be/">← Website</a>
+  </div>
+</nav>
+
+<main>
+  <div class="eyebrow" data-t="eyebrow">Vastgoedfotografie</div>
+  <h1 data-t="title" data-html>Boek je <span>shoot</span></h1>
+  <p class="lead" data-t="lead">Kies je pakket en een moment dat jou past. Wij bevestigen je boeking zo snel mogelijk per e-mail.</p>
+
+  <div class="grid">
+    <aside class="info">
+      <h3 data-t="howH">Hoe werkt het</h3>
+      <div class="info-row">
+        <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+        <div><b data-t="h1b">1. Kies je pakket</b><span data-t="h1s">Van Essentials tot All-In.</span></div>
+      </div>
+      <div class="info-row">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+        <div><b data-t="h2b">2. Kies een moment</b><span data-t="h2s">We tonen enkel momenten waarop we echt vrij zijn.</span></div>
+      </div>
+      <div class="info-row">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <div><b data-t="h3b">3. Bevestiging per mail</b><span data-t="h3s">Met alle details en een uitnodiging voor je agenda.</span></div>
+      </div>
+      <a class="wa" id="wa" href="https://wa.me/32476611099" target="_blank" rel="noopener" data-t="wa">Vragen? Stuur ons een WhatsApp →</a>
+    </aside>
+
+    <section class="card" id="card" aria-live="polite">
+      <div class="steps"><span id="st1" class="on" data-t="s1">Pakket</span><span id="st2" data-t="s2">Moment</span><span id="st3" data-t="s3">Gegevens</span></div>
+
+      <!-- stap 1: pakket -->
+      <div id="pickPkg">
+        <div class="pkgs" id="pkgs"><div class="skeleton"></div><div class="skeleton"></div></div>
+        <p class="custom"><span data-t="custom">Iets anders of op maat nodig?</span> <a id="customLink" href="/call/" data-t="customL">Plan een gratis call →</a></p>
+      </div>
+
+      <!-- stap 2: moment -->
+      <div id="pick" style="display:none">
+        <div class="picked"><span><span data-t="pkgL">Pakket:</span> <b id="pkgTxt"></b></span><button type="button" class="link-btn" id="chPkg" data-t="change">Wijzig</button></div>
+        <div class="step-h"><h2 data-t="pickH">Kies een dag</h2><span class="tz" id="tz"></span></div>
+        <div class="days" id="days"></div>
+        <div class="step-h"><h2 data-t="timeH">Kies een startuur</h2></div>
+        <div class="times" id="times"></div>
+        <p class="muted" id="pickMsg" style="display:none"></p>
+      </div>
+
+      <!-- stap 3: gegevens -->
+      <form id="form" class="form" style="display:none" novalidate>
+        <div class="picked"><span><b id="pickedTxt"></b><br><span class="muted" id="pickedPkg"></span></span><button type="button" class="link-btn" id="change" data-t="change">Wijzig</button></div>
+        <div class="row2">
+          <div class="fg"><label for="f-name" data-t="lName">Naam</label><input id="f-name" name="name" autocomplete="name" required></div>
+          <div class="fg"><label for="f-email" data-t="lEmail">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <div class="row2">
+          <div class="fg"><label for="f-phone" data-t="lPhone">Telefoon</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder="+32 …"></div>
+          <div class="fg"><label for="f-type" data-t="lType">Type pand</label>
+            <select id="f-type" name="propertyType">
+              <option data-t="t1">Appartement</option><option data-t="t2">Woning</option><option data-t="t3">Villa</option>
+              <option data-t="t4">Nieuwbouwproject</option><option data-t="t5">Commercieel pand</option><option data-t="t6">Andere</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label for="f-address" data-t="lAddress">Adres van het pand</label><input id="f-address" name="address" autocomplete="street-address" required></div>
+        <div class="fg"><label for="f-note" data-t="lNote">Opmerkingen (toegang, sleutel, parkeren… optioneel)</label><textarea id="f-note" name="note"></textarea></div>
+        <input class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="fsub" id="submit" type="submit" data-t="confirm">Vraag boeking aan →</button>
+        <p class="err" id="err"></p>
+      </form>
+
+      <!-- stap 4: ontvangen -->
+      <div id="done" class="done" style="display:none">
+        <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 data-t="doneH">Aanvraag ontvangen</h2>
+        <p class="when" id="doneWhen"></p>
+        <p class="muted" id="donePkg" style="margin-bottom:10px"></p>
+        <p class="muted" data-t="doneS">We bevestigen je boeking zo snel mogelijk per e-mail. Iets veranderd? Stuur ons gerust een WhatsApp.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <img src="/Assets/snap360-logo.png" alt="SNAP360">
+  <span>© SNAPWITHUS360.com · <a href="mailto:tom@snapwithus360.com">tom@snapwithus360.com</a> · <a href="tel:+32476611099">+32 476 61 10 99</a></span>
+</footer>
+
+<script>
+(function () {
+  var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : "https://notify.snap360us.com";
+  var T = {
+    nl: {
+      eyebrow: "Vastgoedfotografie", title: "Boek je <span>shoot</span>",
+      lead: "Kies je pakket en een moment dat jou past. Wij bevestigen je boeking zo snel mogelijk per e-mail.",
+      howH: "Hoe werkt het", h1b: "1. Kies je pakket", h1s: "Van Essentials tot All-In.", h2b: "2. Kies een moment", h2s: "We tonen enkel momenten waarop we echt vrij zijn.",
+      h3b: "3. Bevestiging per mail", h3s: "Met alle details en een uitnodiging voor je agenda.", wa: "Vragen? Stuur ons een WhatsApp →",
+      s1: "Pakket", s2: "Moment", s3: "Gegevens", custom: "Iets anders of op maat nodig?", customL: "Plan een gratis call →",
+      pkgL: "Pakket:", change: "Wijzig", pickH: "Kies een dag", timeH: "Kies een startuur", tzL: "Tijden in", onsite: "ter plaatse",
+      lName: "Naam", lEmail: "E-mail", lPhone: "Telefoon", lType: "Type pand", lAddress: "Adres van het pand",
+      lNote: "Opmerkingen (toegang, sleutel, parkeren… optioneel)", t1: "Appartement", t2: "Woning", t3: "Villa", t4: "Nieuwbouwproject", t5: "Commercieel pand", t6: "Andere",
+      confirm: "Vraag boeking aan →", sending: "Bezig…", doneH: "Aanvraag ontvangen",
+      doneS: "We bevestigen je boeking zo snel mogelijk per e-mail. Iets veranderd? Stuur ons gerust een WhatsApp.",
+      popular: "Meest gekozen", hours: "u", min: "min", loading: "Laden…",
+      none: "Er zijn momenteel geen vrije momenten voor dit pakket. Stuur ons een WhatsApp, dan zoeken we samen iets.",
+      loadErr: "Kon niet laden. Probeer het opnieuw of stuur ons een WhatsApp.",
+      eInvalid: "Vul je naam en een geldig e-mailadres in.", eAddress: "Vul het adres van het pand in.",
+      eTaken: "Dit moment is net geboekt. Kies een ander moment.", eGen: "Er ging iets mis. Probeer het opnieuw of stuur ons een WhatsApp.",
+      back: "← Website", locale: "nl-BE", call: "/call/"
+    },
+    en: {
+      eyebrow: "Real estate photography", title: "Book your <span>shoot</span>",
+      lead: "Pick your package and a time that works for you. We'll confirm your booking by e-mail as soon as possible.",
+      howH: "How it works", h1b: "1. Pick a package", h1s: "From Essentials to All-In.", h2b: "2. Pick a time", h2s: "We only show times we're really available.",
+      h3b: "3. Confirmation by e-mail", h3s: "With all details and a calendar invite.", wa: "Questions? Send us a WhatsApp →",
+      s1: "Package", s2: "Time", s3: "Details", custom: "Need something else or custom?", customL: "Book a free call →",
+      pkgL: "Package:", change: "Change", pickH: "Pick a day", timeH: "Pick a start time", tzL: "Times in", onsite: "on site",
+      lName: "Name", lEmail: "E-mail", lPhone: "Phone", lType: "Property type", lAddress: "Property address",
+      lNote: "Notes (access, keys, parking… optional)", t1: "Apartment", t2: "House", t3: "Villa", t4: "New development", t5: "Commercial", t6: "Other",
+      confirm: "Request booking →", sending: "Sending…", doneH: "Request received",
+      doneS: "We'll confirm your booking by e-mail as soon as possible. Something changed? Just send us a WhatsApp.",
+      popular: "Most popular", hours: "h", min: "min", loading: "Loading…",
+      none: "There are no open times for this package right now. Send us a WhatsApp and we'll find a moment together.",
+      loadErr: "Couldn't load. Please try again or send us a WhatsApp.",
+      eInvalid: "Please enter your name and a valid e-mail.", eAddress: "Please enter the property address.",
+      eTaken: "That time was just taken. Please pick another one.", eGen: "Something went wrong. Please try again or send us a WhatsApp.",
+      back: "← Website", locale: "en-US", call: "/call/?lang=en"
+    }
+  };
+
+  var qs = new URLSearchParams(location.search);
+  var region = qs.get("region") === "us" || /^\/us\//.test(location.pathname) ? "us" : "be";
+  var lang = qs.get("lang") || (region === "us" ? "en" : (/^nl/i.test(navigator.language || "") ? "nl" : "en"));
+  if (!T[lang]) lang = "nl";
+  var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Brussels";
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { pkgs: [], pkg: null, slots: [], byDay: {}, day: null, start: null };
+  function t(k) { return T[lang][k]; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function price(p) { return (p.currency === "USD" ? "$" : "€") + p.price; }
+  function dur(m) { return m >= 60 ? (Math.round(m / 6) / 10).toString().replace(".", lang === "nl" ? "," : ".") + " " + t("hours") : m + " " + t("min"); }
+  function step(n) { [1, 2, 3].forEach(function (i) { $("st" + i).classList.toggle("on", i === n); }); }
+
+  function applyLang() {
+    document.documentElement.lang = lang === "nl" ? "nl-BE" : "en-US";
+    document.title = (lang === "nl" ? "Boek je shoot" : "Book your shoot") + " | SNAP360";
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var v = t(el.getAttribute("data-t")); if (v == null) return;
+      if (el.hasAttribute("data-html")) el.innerHTML = v; else el.textContent = v;
+    });
+    document.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
+    $("back").textContent = t("back"); $("back").href = region === "us" ? "/us/" : "/be/";
+    $("customLink").href = region === "us" ? "/us/call/" : t("call");
+    $("tz").textContent = t("tzL") + " " + tz.split("/").pop().replace(/_/g, " ");
+    if (S.pkgs.length) renderPkgs();
+    if (S.pkg) $("pkgTxt").textContent = S.pkg.label + " · " + price(S.pkg);
+    if (S.slots.length) renderDays();
+    if (S.start) setPicked();
+  }
+
+  function renderPkgs() {
+    $("pkgs").innerHTML = S.pkgs.map(function (p) {
+      return '<button type="button" class="pkg' + (S.pkg && S.pkg.id === p.id ? " on" : "") + '" data-pkg="' + p.id + '">' +
+        (p.popular ? '<span class="pop">' + t("popular") + "</span>" : "") +
+        '<div class="tier">' + esc(p.tier) + '</div><div class="nm">' + esc(p.name) + '</div><div class="pr">' + price(p) + '</div><div class="pn">' + esc(p.priceNote) + "</div>" +
+        "<ul>" + p.features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
+        '<div class="ideal">' + esc(p.ideal) + '</div><div class="dur">± ' + dur(p.minutes) + " " + t("onsite") + "</div></button>";
+    }).join("");
+  }
+
+  function loadPkgs() {
+    fetch(API + "/book/packages?region=" + region).then(function (r) { return r.json(); }).then(function (d) {
+      S.pkgs = d.packages || []; renderPkgs();
+      var pre = qs.get("pakket") || qs.get("package");
+      if (pre) { var p = S.pkgs.filter(function (x) { return x.id === pre; })[0]; if (p) choosePkg(p); }
+    }).catch(function () { $("pkgs").innerHTML = '<p class="muted">' + t("loadErr") + "</p>"; });
+  }
+
+  function choosePkg(p) {
+    S.pkg = p; S.start = null; S.day = null;
+    $("pkgTxt").textContent = p.label + " · " + price(p);
+    $("pickPkg").style.display = "none"; $("pick").style.display = "block"; $("form").style.display = "none"; step(2);
+    $("days").innerHTML = '<div class="skeleton" style="width:100%"></div>'; $("times").innerHTML = ""; $("pickMsg").style.display = "none";
+    fetch(API + "/book/slots?region=" + region + "&package=" + p.id, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) {
+        S.slots = d.slots || []; S.byDay = {};
+        S.slots.forEach(function (s) { var k = new Date(s).toLocaleDateString("en-CA", { timeZone: tz }); (S.byDay[k] = S.byDay[k] || []).push(s); });
+        S.day = Object.keys(S.byDay)[0] || null;
+        if (!S.slots.length) { $("days").innerHTML = ""; msg(t("none")); } else renderDays();
+      })
+      .catch(function () { $("days").innerHTML = ""; msg(t("loadErr")); });
+  }
+  function msg(x) { $("pickMsg").textContent = x; $("pickMsg").style.display = "block"; $("times").innerHTML = ""; }
+
+  function renderDays() {
+    var box = $("days"); box.innerHTML = "";
+    Object.keys(S.byDay).forEach(function (k) {
+      var d = new Date(S.byDay[k][0]), b = document.createElement("button");
+      b.type = "button"; b.className = "day" + (k === S.day ? " on" : "");
+      b.innerHTML = '<div class="wd">' + d.toLocaleDateString(t("locale"), { timeZone: tz, weekday: "short" }).replace(".", "") +
+        '</div><div class="dn">' + d.toLocaleDateString(t("locale"), { timeZone: tz, day: "numeric" }) +
+        '</div><div class="mo">' + d.toLocaleDateString(t("locale"), { timeZone: tz, month: "short" }).replace(".", "") + "</div>";
+      b.onclick = function () { S.day = k; renderDays(); };
+      box.appendChild(b);
+    });
+    var tb = $("times"); tb.innerHTML = "";
+    (S.byDay[S.day] || []).forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "time"; b.textContent = new Date(s).toLocaleTimeString(t("locale"), { timeZone: tz, hour: "2-digit", minute: "2-digit" });
+      b.onclick = function () { S.start = s; setPicked(); $("pick").style.display = "none"; $("form").style.display = "grid"; $("err").style.display = "none"; step(3); $("f-name").focus(); };
+      tb.appendChild(b);
+    });
+  }
+  function setPicked() {
+    $("pickedTxt").textContent = new Date(S.start).toLocaleString(t("locale"), { timeZone: tz, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    $("pickedPkg").textContent = S.pkg.label + " · " + price(S.pkg) + " · ± " + dur(S.pkg.minutes) + " " + t("onsite");
+  }
+
+  $("pkgs").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pkg]"); if (!b) return;
+    var p = S.pkgs.filter(function (x) { return x.id === b.getAttribute("data-pkg"); })[0]; if (p) choosePkg(p);
+  });
+  $("chPkg").onclick = function () { $("pick").style.display = "none"; $("pickPkg").style.display = "block"; step(1); renderPkgs(); };
+  $("change").onclick = function () { $("form").style.display = "none"; $("pick").style.display = "block"; step(2); };
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var el = e.target.elements, err = $("err"), btn = $("submit");
+    var data = { start: S.start, package: S.pkg.id, region: region, lang: lang, tz: tz,
+      name: el.name.value.trim(), email: el.email.value.trim(), phone: el.phone.value.trim(),
+      propertyType: el.propertyType.value, address: el.address.value.trim(), note: el.note.value.trim(), _gotcha: el._gotcha.value };
+    if (!data.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) { err.textContent = t("eInvalid"); err.style.display = "block"; return; }
+    if (data.address.length < 5) { err.textContent = t("eAddress"); err.style.display = "block"; return; }
+    btn.disabled = true; btn.textContent = t("sending"); err.style.display = "none";
+    fetch(API + "/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok) {
+          $("doneWhen").textContent = $("pickedTxt").textContent; $("donePkg").textContent = S.pkg.label + " · " + data.address;
+          $("form").style.display = "none"; $("done").style.display = "block"; document.querySelector(".steps").style.display = "none"; return;
+        }
+        var code = res.j && res.j.error;
+        if (code === "taken" || code === "unavailable") { err.textContent = t("eTaken"); err.style.display = "block"; setTimeout(function () { choosePkg(S.pkg); }, 1600); }
+        else { err.textContent = t(code === "address" ? "eAddress" : code === "invalid" ? "eInvalid" : "eGen"); err.style.display = "block"; }
+      })
+      .catch(function () { err.textContent = t("eGen"); err.style.display = "block"; })
+      .then(function () { btn.disabled = false; btn.textContent = t("confirm"); });
+  });
+
+  document.querySelectorAll("[data-lang]").forEach(function (b) { b.onclick = function () { lang = b.getAttribute("data-lang"); applyLang(); }; });
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false }); });
+  if (region === "us") { $("wa").href = "https://wa.me/17028810971"; $("f-phone").placeholder = "+1 …"; }
+  applyLang();
+  loadPkgs();
+})();
+</script>
+</body>
+</html>

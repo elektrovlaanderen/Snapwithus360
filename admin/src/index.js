@@ -36,7 +36,12 @@ export default {
     }
 
     if (url.pathname === "/api/slots" && request.method === "GET") {
-      return json(await handleSlots(env, url.searchParams.get("region")), 200, sec);
+      const q = url.searchParams;
+      return json(await handleSlots(env, q.get("region"), {
+        kind: q.get("kind") === "shoot" ? "shoot" : "call",
+        minutes: parseInt(q.get("minutes") || "0", 10) || undefined,
+        excludeKey: q.get("exclude") ? `${SLOT_PREFIX}${q.get("exclude")}.json` : undefined,
+      }), 200, sec);
     }
 
     if (url.pathname.startsWith("/api/") && request.method === "POST") {
