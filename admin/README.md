@@ -17,3 +17,4 @@ Zonder `ADMIN_HOST` wordt de admin niet gedeployd. Zonder geldige `ADMIN_ACCESS`
 - De worker controleert de Access-token zelf nog eens (handtekening, team, aud, e-mail, vervaldatum).
 - Geen workers.dev- of preview-adres (anders zou Access omzeild kunnen worden).
 - POST-acties enkel vanaf het dashboard zelf (Origin-controle), `noindex`, geen caching.
+- Dashboard: Access-applicatie aangemaakt op 2026-12-14.
