@@ -99,3 +99,4 @@ Elke melding komt in de bucket als `<type>/<datum>/<id>.json`, bv. `booking/2026
 - Nodig: GitHub-secret `GOOGLE_SA` = JSON-sleutel van serviceaccount `snap360-mailer@snap360-mailer.iam.gserviceaccount.com`
   met domain-wide delegation voor scope `https://www.googleapis.com/auth/gmail.send`.
 - De deploy zet `GOOGLE_SA` als worker-secret en registreert de Telegram-webhook automatisch.
+- GOOGLE_SA ingesteld op 2026-12-14.
