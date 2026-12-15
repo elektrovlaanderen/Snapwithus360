@@ -690,7 +690,9 @@
       }
      ]
     }
-   ]
+   ],
+   "notes": true,
+   "intro": "Tick an item when it’s sorted. A note field opens under it for the answer or details."
   },
   {
    "id": "concept",

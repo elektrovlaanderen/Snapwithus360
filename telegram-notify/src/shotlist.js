@@ -2,9 +2,10 @@
 // De lijsten zelf staan als JSON op de website (/shotlist/projects/<id>.json);
 // hier bewaren we enkel wat aangevinkt is, in R2 onder shotlists/<id>.json.
 //
-//   GET  /shotlist/state?project=<id>                -> { project, done: { itemId: isoTijd } }
+//   GET  /shotlist/state?project=<id>                -> { project, done: { itemId: isoTijd }, notes: { itemId: tekst } }
 //   GET  /shotlist/state?projects=<id>,<id>          -> { states: { <id>: { done } } }
-//   POST /shotlist/state { project, item, done }     -> vinkje zetten of weghalen
+//   POST /shotlist/state { project, changes: [...] } -> vinkje zetten/weghalen ({item, done, at})
+//                                                       of notitie bewaren ({item, note})
 
 const ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
 
@@ -17,12 +18,13 @@ export async function handleShotlist(request, env, url, { json, cors, originAllo
     if (many) {
       const ids = many.split(",").map((s) => s.trim()).filter((s) => ID.test(s)).slice(0, 50);
       const states = {};
-      await Promise.all(ids.map(async (id) => { states[id] = { done: await readDone(env, id) }; }));
+      await Promise.all(ids.map(async (id) => { states[id] = { done: (await read(env, id)).done }; }));
       return json({ states }, 200, headers);
     }
     const project = url.searchParams.get("project") || "";
     if (!ID.test(project)) return json({ error: "bad_project" }, 400, headers);
-    return json({ project, done: await readDone(env, project) }, 200, headers);
+    const st = await read(env, project);
+    return json({ project, done: st.done, notes: st.notes }, 200, headers);
   }
 
   if (request.method === "POST") {
@@ -34,17 +36,22 @@ export async function handleShotlist(request, env, url, { json, cors, originAllo
     if (!ID.test(project)) return json({ error: "bad_project" }, 400, headers);
     if (!changes.length || changes.length > 500) return json({ error: "bad_changes" }, 400, headers);
 
-    const done = await readDone(env, project);
+    const { done, notes } = await read(env, project);
     for (const c of changes) {
       const item = String(c.item || "");
       if (!ID.test(item)) continue;
+      if (typeof c.note === "string") {
+        const note = c.note.trim().slice(0, 2000);
+        if (note) notes[item] = note; else delete notes[item];
+        continue;
+      }
       if (c.done) done[item] = validIso(c.at) || new Date().toISOString();
       else delete done[item];
     }
-    await env.BOOKINGS.put(key(project), JSON.stringify({ project, done, updated: new Date().toISOString() }), {
+    await env.BOOKINGS.put(key(project), JSON.stringify({ project, done, notes, updated: new Date().toISOString() }), {
       httpMetadata: { contentType: "application/json" },
     });
-    return json({ ok: true, project, done }, 200, headers);
+    return json({ ok: true, project, done, notes }, 200, headers);
   }
 
   return json({ error: "Method not allowed" }, 405, headers);
@@ -54,10 +61,10 @@ function key(project) {
   return `shotlists/${project}.json`;
 }
 
-async function readDone(env, project) {
+async function read(env, project) {
   const obj = await env.BOOKINGS.get(key(project));
-  if (!obj) return {};
-  try { return (await obj.json()).done || {}; } catch { return {}; }
+  if (!obj) return { done: {}, notes: {} };
+  try { const j = await obj.json(); return { done: j.done || {}, notes: j.notes || {} }; } catch { return { done: {}, notes: {} }; }
 }
 
 function validIso(s) {

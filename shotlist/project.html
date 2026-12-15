@@ -87,6 +87,10 @@ ul.checks input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .t{flex:1;color:var(--white)}
 .when{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-top:3px}
 li.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.nt{display:none;margin:0 16px 14px 54px;width:calc(100% - 70px);background:var(--black);border:1px solid var(--border);border-left:2px solid var(--gold);border-radius:var(--r);color:var(--white);font:400 15px/1.45 Outfit,sans-serif;padding:9px 12px;resize:none;overflow:hidden;min-height:40px}
+.nt::placeholder{color:var(--muted)}
+.nt:focus{outline:none;border-color:var(--gold)}
+li.done .nt,li.has-note .nt{display:block}
 .hide-done li.done{display:none}
 .hide-done .sec.empty{display:none}
 
@@ -146,16 +150,16 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
   var API = "https://notify.snap360us.com/shotlist/state";
   var pid = (new URLSearchParams(location.search).get("p") || "").toLowerCase();
   var main = document.getElementById("main"), tabsEl = document.getElementById("tabs");
-  var project = null, current = null, done = {}, pending = [], flushing = false;
+  var project = null, current = null, done = {}, notes = {}, pending = [], flushing = false, noteTimers = {};
   var syncState = ["", "Loading"];
 
   function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  function store(){ ls("shotlist:" + pid, JSON.stringify({ done: done, pending: pending })); }
+  function store(){ ls("shotlist:" + pid, JSON.stringify({ done: done, notes: notes, pending: pending })); }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function fmt(iso){ try { return new Date(iso).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
 
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(pid)) { fail('No shoot selected. <a href="./">Pick a shoot</a>.'); return; }
-  try { var saved = JSON.parse(ls("shotlist:" + pid) || "null"); if (saved) { done = saved.done || {}; pending = saved.pending || []; } } catch (e) {}
+  try { var saved = JSON.parse(ls("shotlist:" + pid) || "null"); if (saved) { done = saved.done || {}; notes = saved.notes || {}; pending = saved.pending || []; } } catch (e) {}
 
   fetch("projects/" + pid + ".json", { cache: "no-store" })
     .then(function(r){ if (!r.ok) throw 0; return r.json(); })
@@ -191,7 +195,7 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
     tabsEl.querySelectorAll(".tab").forEach(function(b){
       var on = b.getAttribute("data-tab") === id;
       b.setAttribute("aria-selected", on ? "true" : "false");
-      if (on && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (on) tabsEl.scrollLeft = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2;
     });
     var html = "";
     if (hasChecks(current)) html += '<div class="tools"><button class="btn" id="hide" aria-pressed="false">Hide done</button><div class="sync" id="sync"><i></i><span></span></div></div>';
@@ -222,7 +226,8 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
     h += '<div class="body">';
     if (s.checks) {
       h += '<ul class="checks card">' + s.checks.map(function(c){
-        return '<li data-id="' + esc(c.id) + '"><label><input type="checkbox" data-id="' + esc(c.id) + '"><span class="t"><span class="txt">' + esc(c.text) + '</span><span class="when"></span></span></label></li>';
+        return '<li data-id="' + esc(c.id) + '"><label><input type="checkbox" data-id="' + esc(c.id) + '"><span class="t"><span class="txt">' + esc(c.text) + '</span><span class="when"></span></span></label>' +
+          (current.notes ? '<textarea class="nt" rows="1" data-note="' + esc(c.id) + '" placeholder="Note or answer…"></textarea>' : "") + "</li>";
       }).join("") + "</ul>";
     }
     if (s.text || s.numbered || s.bullets || s.note) {
@@ -250,7 +255,28 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
     return h + "</div></div>";
   }
 
-  main.addEventListener("change", function(e){ var id = e.target.getAttribute && e.target.getAttribute("data-id"); if (id) toggle(id, e.target.checked); });
+  main.addEventListener("change", function(e){
+    var id = e.target.getAttribute && e.target.getAttribute("data-id");
+    if (id) { toggle(id, e.target.checked); if (e.target.checked) { var ta = main.querySelector('textarea[data-note="' + id + '"]'); if (ta && !ta.value) setTimeout(function(){ ta.focus(); }, 50); } }
+  });
+  main.addEventListener("input", function(e){
+    var id = e.target.getAttribute && e.target.getAttribute("data-note"); if (!id) return;
+    grow(e.target); clearTimeout(noteTimers[id]);
+    noteTimers[id] = setTimeout(function(){ saveNote(id, e.target.value); }, 700);
+  });
+  main.addEventListener("focusout", function(e){
+    var id = e.target.getAttribute && e.target.getAttribute("data-note"); if (!id) return;
+    clearTimeout(noteTimers[id]); saveNote(id, e.target.value);
+  });
+  function grow(ta){ ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
+  function saveNote(id, val){
+    val = val.trim();
+    if ((notes[id] || "") === val) return;
+    if (val) notes[id] = val; else delete notes[id];
+    pending = pending.filter(function(c){ return !(c.item === id && "note" in c); });
+    pending.push({ item: id, note: val });
+    store(); paint(); flush();
+  }
   main.addEventListener("click", function(e){
     var tp = e.target.closest("[data-tp]"); if (tp) { teleprompter(tp.getAttribute("data-tp")); return; }
     var b = e.target.closest(".sec.fold > .sh"); if (!b) return;
@@ -290,6 +316,8 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
         var id = li.getAttribute("data-id"), on = !!done[id];
         li.classList.toggle("done", on); li.querySelector("input").checked = on;
         li.querySelector(".when").textContent = on ? "✓ " + fmt(done[id]) : ""; if (on) c++;
+        var ta = li.querySelector(".nt");
+        if (ta) { li.classList.toggle("has-note", !!notes[id]); if (document.activeElement !== ta) { ta.value = notes[id] || ""; } if (ta.offsetParent) grow(ta); }
       });
       var span = sec.querySelector(".sh .c");
       if (span) { span.textContent = c + "/" + items.length; span.className = "c" + (c === items.length ? " all" : ""); }
@@ -331,15 +359,22 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
   function toggle(id, on){
     var at = new Date().toISOString();
     if (on) done[id] = at; else delete done[id];
-    pending = pending.filter(function(c){ return c.item !== id; });
+    pending = pending.filter(function(c){ return !(c.item === id && !("note" in c)); });
     pending.push({ item: id, done: on, at: at });
     store(); paint(); flush();
   }
-  function applyPending(server){ var d = Object.assign({}, server); pending.forEach(function(c){ if (c.done) d[c.item] = c.at; else delete d[c.item]; }); return d; }
+  function applyPending(server, serverNotes){
+    var d = Object.assign({}, server), n = Object.assign({}, serverNotes || {});
+    pending.forEach(function(c){
+      if ("note" in c) { if (c.note) n[c.item] = c.note; else delete n[c.item]; }
+      else if (c.done) d[c.item] = c.at; else delete d[c.item];
+    });
+    notes = n; return d;
+  }
   function pull(){
     fetch(API + "?project=" + encodeURIComponent(pid), { cache: "no-store" })
       .then(function(r){ if (!r.ok) throw 0; return r.json(); })
-      .then(function(j){ done = applyPending(j.done || {}); store(); paint(); if (pending.length) flush(); else setSync("", "Saved"); })
+      .then(function(j){ done = applyPending(j.done || {}, j.notes); store(); paint(); if (pending.length) flush(); else setSync("", "Saved"); })
       .catch(function(){ setSync("off", pending.length ? "Offline · " + pending.length + " pending" : "Offline"); });
   }
   function flush(){
@@ -349,7 +384,7 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
       .then(function(r){ if (!r.ok) throw 0; return r.json(); })
       .then(function(j){
         pending = pending.filter(function(c){ return batch.indexOf(c) === -1; });
-        done = applyPending(j.done || {}); store(); paint(); flushing = false;
+        done = applyPending(j.done || {}, j.notes); store(); paint(); flushing = false;
         if (pending.length) flush(); else setSync("", "Saved");
       })
       .catch(function(){ flushing = false; setSync("off", "Offline · " + pending.length + " pending"); });
