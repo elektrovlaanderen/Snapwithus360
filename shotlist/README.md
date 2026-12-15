@@ -32,3 +32,7 @@ Access). De worker kan releases enkel opslaan, niet teruggeven.
 
 De teksten (talent/location) staan in `release.html` (functie `paragraphs`). Laat ze nakijken
 door een advocaat voor je ze breed gebruikt.
+
+Templates: op de releasepagina maken "Blank template" en "All templates (one PDF)" niet-ondertekende
+pdf's (met de projectgegevens al ingevuld) om vooraf naar de klant te sturen. Het tabblad Releases op
+de projectpagina linkt ernaar.
