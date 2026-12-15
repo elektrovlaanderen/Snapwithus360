@@ -1,248 +1,801 @@
 {
-  "id": "evans-brewing",
-  "title": "Evans Brewing Co",
-  "subtitle": "Spec shoot · New on Tap, Our #1, Since 1994, Come Hang",
-  "client": "Evans Brewing Co",
-  "location": "2440 Railroad St, Corona, CA",
-  "date": "2026-12-15",
-  "note": "Let shots run a few seconds long, and frame key shots vertically too.",
-  "sections": [
+ "id": "evans-brewing",
+ "title": "Evans Brewing Co",
+ "client": "Evans Brewing Co",
+ "location": "2440 Railroad St, Corona, CA",
+ "date": "2026-12-15",
+ "subtitle": "Spec shoot",
+ "tz": "America/Los_Angeles",
+ "tabs": [
+  {
+   "id": "shots",
+   "title": "Shots",
+   "progress": true,
+   "intro": "Let shots run a few seconds long, and frame key shots vertically too.",
+   "sections": [
     {
-      "title": "Brewhouse",
-      "items": [
-        {
-          "id": "bh-01",
-          "text": "Wide establishing shot, lights off → lights on (tripod)"
-        },
-        {
-          "id": "bh-02",
-          "text": "Macro of grain in the mill or running through a hand"
-        },
-        {
-          "id": "bh-03",
-          "text": "Steam from the kettle, hard backlight"
-        },
-        {
-          "id": "bh-04",
-          "text": "Adding hops, close + 120 fps"
-        },
-        {
-          "id": "bh-05",
-          "text": "Stirring the mash, top-down if possible"
-        },
-        {
-          "id": "bh-06",
-          "text": "Sample from the tank, color against the light"
-        },
-        {
-          "id": "bh-07",
-          "text": "Condensation on steel, hand on the tank"
-        },
-        {
-          "id": "bh-08",
-          "text": "Brewmaster walking through the hall, gimbal follow from behind"
-        },
-        {
-          "id": "bh-09",
-          "text": "Slow push-in along the fermentation tanks"
-        },
-        {
-          "id": "bh-10",
-          "text": "Low-angle hero shot of the brewmaster at the kettles"
-        },
-        {
-          "id": "bh-11",
-          "text": "Details: gauges, valves, hoses, keg labels"
-        },
-        {
-          "id": "bh-12",
-          "text": "Brewmaster interview"
-        }
-      ]
+     "title": "Brewhouse",
+     "checks": [
+      {
+       "id": "bh-01",
+       "text": "Wide establishing shot, lights off → lights on (tripod)"
+      },
+      {
+       "id": "bh-02",
+       "text": "Macro of grain in the mill or running through a hand"
+      },
+      {
+       "id": "bh-03",
+       "text": "Steam from the kettle, hard backlight"
+      },
+      {
+       "id": "bh-04",
+       "text": "Adding hops, close + 120 fps"
+      },
+      {
+       "id": "bh-05",
+       "text": "Stirring the mash, top-down if possible"
+      },
+      {
+       "id": "bh-06",
+       "text": "Sample from the tank, color against the light"
+      },
+      {
+       "id": "bh-07",
+       "text": "Condensation on steel, hand on the tank"
+      },
+      {
+       "id": "bh-08",
+       "text": "Brewmaster walking through the hall, gimbal follow from behind"
+      },
+      {
+       "id": "bh-09",
+       "text": "Slow push-in along the fermentation tanks"
+      },
+      {
+       "id": "bh-10",
+       "text": "Low-angle hero shot of the brewmaster at the kettles"
+      },
+      {
+       "id": "bh-11",
+       "text": "Details: gauges, valves, hoses, keg labels"
+      },
+      {
+       "id": "bh-12",
+       "text": "Brewmaster interview"
+      }
+     ]
     },
     {
-      "title": "Taproom & bar",
-      "items": [
-        {
-          "id": "tr-01",
-          "text": "Tap handles in a row, slider or gimbal slide"
-        },
-        {
-          "id": "tr-02",
-          "text": "Newest beer: pour 120 fps backlit + macro of label, can, tap handle"
-        },
-        {
-          "id": "tr-03",
-          "text": "Best-seller: pour 120 fps backlit + macro of label, can, tap handle"
-        },
-        {
-          "id": "tr-04",
-          "text": "2–3 other beers as stock pours"
-        },
-        {
-          "id": "tr-05",
-          "text": "Foam head macro, condensation drop on the glass"
-        },
-        {
-          "id": "tr-06",
-          "text": "Glass sliding across the bar"
-        },
-        {
-          "id": "tr-07",
-          "text": "Glasses clinking (close, good sound)"
-        },
-        {
-          "id": "tr-08",
-          "text": "Couches + fireplace"
-        },
-        {
-          "id": "tr-09",
-          "text": "Dog or cat in the taproom"
-        },
-        {
-          "id": "tr-10",
-          "text": "Food truck outside, food and beer together"
-        },
-        {
-          "id": "tr-11",
-          "text": "Merch, cans and bottles (product shots)"
-        }
-      ]
+     "title": "Taproom & bar",
+     "checks": [
+      {
+       "id": "tr-01",
+       "text": "Tap handles in a row, slider or gimbal slide"
+      },
+      {
+       "id": "tr-02",
+       "text": "Newest beer: pour 120 fps backlit + macro of label, can, tap handle"
+      },
+      {
+       "id": "tr-03",
+       "text": "Best-seller: pour 120 fps backlit + macro of label, can, tap handle"
+      },
+      {
+       "id": "tr-04",
+       "text": "2–3 other beers as stock pours"
+      },
+      {
+       "id": "tr-05",
+       "text": "Foam head macro, condensation drop on the glass"
+      },
+      {
+       "id": "tr-06",
+       "text": "Glass sliding across the bar"
+      },
+      {
+       "id": "tr-07",
+       "text": "Glasses clinking (close, good sound)"
+      },
+      {
+       "id": "tr-08",
+       "text": "Couches + fireplace"
+      },
+      {
+       "id": "tr-09",
+       "text": "Dog or cat in the taproom"
+      },
+      {
+       "id": "tr-10",
+       "text": "Food truck outside, food and beer together"
+      },
+      {
+       "id": "tr-11",
+       "text": "Merch, cans and bottles (product shots)"
+      }
+     ]
     },
     {
-      "title": "Hooks straight into the lens",
-      "items": [
-        {
-          "id": "hk-01",
-          "text": "Spot 1: brewmaster on the newest beer + first sip"
-        },
-        {
-          "id": "hk-02",
-          "text": "Spot 2: Scott “This is the beer people keep coming back for”"
-        },
-        {
-          "id": "hk-03",
-          "text": "Spot 3: Scott “We’ve been brewing since 1994…”"
-        }
-      ]
+     "title": "Hooks straight into the lens",
+     "checks": [
+      {
+       "id": "hk-01",
+       "text": "Spot 1: brewmaster on the newest beer + first sip"
+      },
+      {
+       "id": "hk-02",
+       "text": "Spot 2: Scott “This is the beer people keep coming back for”"
+      },
+      {
+       "id": "hk-03",
+       "text": "Spot 3: Scott “We’ve been brewing since 1994…”"
+      }
+     ]
     },
     {
-      "title": "Balcony",
-      "items": [
-        {
-          "id": "bc-01",
-          "text": "Scott interview, brewhouse in the background"
-        },
-        {
-          "id": "bc-02",
-          "text": "Scott and brewmaster together, toast (3 takes)"
-        },
-        {
-          "id": "bc-03",
-          "text": "Over-the-shoulder from the balcony down onto the tanks"
-        }
-      ]
+     "title": "Balcony",
+     "checks": [
+      {
+       "id": "bc-01",
+       "text": "Scott interview, brewhouse in the background"
+      },
+      {
+       "id": "bc-02",
+       "text": "Scott and brewmaster together, toast (3 takes)"
+      },
+      {
+       "id": "bc-03",
+       "text": "Over-the-shoulder from the balcony down onto the tanks"
+      }
+     ]
     },
     {
-      "title": "Close-up sound pass",
-      "items": [
-        {
-          "id": "sd-01",
-          "text": "Grain"
-        },
-        {
-          "id": "sd-02",
-          "text": "Tap opening"
-        },
-        {
-          "id": "sd-03",
-          "text": "Pour + foam"
-        },
-        {
-          "id": "sd-04",
-          "text": "Glass on the bar"
-        },
-        {
-          "id": "sd-05",
-          "text": "Glasses clinking"
-        },
-        {
-          "id": "sd-06",
-          "text": "Door, steam"
-        },
-        {
-          "id": "sd-07",
-          "text": "30 s room tone per location"
-        }
-      ]
+     "title": "Close-up sound pass",
+     "checks": [
+      {
+       "id": "sd-01",
+       "text": "Grain"
+      },
+      {
+       "id": "sd-02",
+       "text": "Tap opening"
+      },
+      {
+       "id": "sd-03",
+       "text": "Pour + foam"
+      },
+      {
+       "id": "sd-04",
+       "text": "Glass on the bar"
+      },
+      {
+       "id": "sd-05",
+       "text": "Glasses clinking"
+      },
+      {
+       "id": "sd-06",
+       "text": "Door, steam"
+      },
+      {
+       "id": "sd-07",
+       "text": "30 s room tone per location"
+      }
+     ]
     },
     {
-      "title": "Exterior",
-      "items": [
-        {
-          "id": "ex-01",
-          "text": "Facade with logo, golden hour (around 4:00–4:40 PM)"
-        },
-        {
-          "id": "ex-02",
-          "text": "Door opens, someone walks in"
-        },
-        {
-          "id": "ex-03",
-          "text": "Blue hour: facade with lights on"
-        }
-      ]
+     "title": "Exterior",
+     "checks": [
+      {
+       "id": "ex-01",
+       "text": "Facade with logo, golden hour (around 4:00–4:40 PM)"
+      },
+      {
+       "id": "ex-02",
+       "text": "Door opens, someone walks in"
+      },
+      {
+       "id": "ex-03",
+       "text": "Blue hour: facade with lights on"
+      }
+     ]
     },
     {
-      "title": "FPV one-take",
-      "items": [
-        {
-          "id": "fpv-01",
-          "text": "Rehearsal run without people"
-        },
-        {
-          "id": "fpv-02",
-          "text": "3–5 takes with people in position"
-        }
-      ]
+     "title": "FPV one-take",
+     "checks": [
+      {
+       "id": "fpv-01",
+       "text": "Rehearsal run without people"
+      },
+      {
+       "id": "fpv-02",
+       "text": "3–5 takes with people in position"
+      }
+     ]
     },
     {
-      "title": "Stills",
-      "items": [
-        {
-          "id": "st-01",
-          "text": "Portrait of Scott (balcony + brewhouse)"
-        },
-        {
-          "id": "st-02",
-          "text": "Portrait of the brewmaster (kettle, with a glass)"
-        },
-        {
-          "id": "st-03",
-          "text": "Duo portrait"
-        },
-        {
-          "id": "st-04",
-          "text": "Product shots of 4–5 beers"
-        }
-      ]
+     "title": "Stills",
+     "checks": [
+      {
+       "id": "st-01",
+       "text": "Portrait of Scott (balcony + brewhouse)"
+      },
+      {
+       "id": "st-02",
+       "text": "Portrait of the brewmaster (kettle, with a glass)"
+      },
+      {
+       "id": "st-03",
+       "text": "Duo portrait"
+      },
+      {
+       "id": "st-04",
+       "text": "Product shots of 4–5 beers"
+      }
+     ]
     },
     {
-      "title": "Taproom atmosphere (Spot 4)",
-      "items": [
-        {
-          "id": "at-01",
-          "text": "Door opens, guests arrive"
-        },
-        {
-          "id": "at-02",
-          "text": "Full taproom from the balcony"
-        },
-        {
-          "id": "at-03",
-          "text": "Guests ordering, cheers at the bar"
-        }
-      ]
+     "title": "Taproom atmosphere (Spot 4)",
+     "checks": [
+      {
+       "id": "at-01",
+       "text": "Door opens, guests arrive"
+      },
+      {
+       "id": "at-02",
+       "text": "Full taproom from the balcony"
+      },
+      {
+       "id": "at-03",
+       "text": "Guests ordering, cheers at the bar"
+      }
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "id": "schedule",
+   "title": "Schedule",
+   "intro": "Tuesday December 15. Draft, assuming access from 8:00 AM and a taproom that opens later in the day. Adjust once Scott confirms the hours and any brew day. Sunset in Corona is around 4:45 PM.",
+   "sections": [
+    {
+     "schedule": [
+      [
+       "08:00",
+       "08:45",
+       "8:00–8:45 AM",
+       "Arrival, walkthrough, walk the FPV route, set up lights in the brewhouse",
+       "Crew + brewmaster"
+      ],
+      [
+       "08:45",
+       "10:30",
+       "8:45–10:30 AM",
+       "Brewhouse: process B-roll (grain, steam, hops, tanks), slow-mo",
+       "Brewmaster"
+      ],
+      [
+       "10:30",
+       "11:15",
+       "10:30–11:15 AM",
+       "Brewmaster interview in the brewhouse (pumps off briefly)",
+       "Brewmaster"
+      ],
+      [
+       "11:15",
+       "12:00",
+       "11:15 AM–12:00 PM",
+       "Scott interview on the balcony",
+       "Scott"
+      ],
+      [
+       "12:00",
+       "12:45",
+       "12:00–12:45 PM",
+       "Lunch + card backup",
+       "Everyone"
+      ],
+      [
+       "12:45",
+       "14:00",
+       "12:45–2:00 PM",
+       "Pours and product shots at the bar, close-up sound pass",
+       "Bartender or brewmaster"
+      ],
+      [
+       "14:00",
+       "14:30",
+       "2:00–2:30 PM",
+       "Spots 1–3: hooks straight into the lens, multiple takes",
+       "Scott, brewmaster"
+      ],
+      [
+       "14:30",
+       "15:00",
+       "2:30–3:00 PM",
+       "Stills: portraits and duo portrait",
+       "Scott, brewmaster"
+      ],
+      [
+       "15:00",
+       "15:45",
+       "3:00–3:45 PM",
+       "FPV one-take: rehearsal + 3–5 takes",
+       "Crew + extras"
+      ],
+      [
+       "15:45",
+       "16:45",
+       "3:45–4:45 PM",
+       "Exterior golden hour + extra pours and details as stock for the reels",
+       "Crew + brewmaster"
+      ],
+      [
+       "16:45",
+       "18:00",
+       "4:45–6:00 PM",
+       "Taproom atmosphere with guests (Spot 4), toast on the balcony, blue hour outside",
+       "Scott, brewmaster, guests"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "interview",
+   "title": "Interview",
+   "intro": "Ask them to answer in full sentences and repeat the question (“We started in 1994 because…”), so every answer stands on its own. After each answer: “Say that again, but in one sentence.” That gives you the hooks for the spots. Tick a question once it’s asked.",
+   "sections": [
+    {
+     "title": "Scott (co-owner)",
+     "meta": "15–20 min",
+     "checks": [
+      {
+       "id": "q-s01",
+       "text": "Tell me who you are and what you do here, in one sentence."
+      },
+      {
+       "id": "q-s02",
+       "text": "How did Evans Brewing start? What do you remember from the early days?"
+      },
+      {
+       "id": "q-s03",
+       "text": "What does it mean to run a brewery as a family?"
+      },
+      {
+       "id": "q-s04",
+       "text": "Why Corona? What changed when you moved here in 2020?"
+      },
+      {
+       "id": "q-s05",
+       "text": "What do you want people to feel when they walk into this taproom?"
+      },
+      {
+       "id": "q-s06",
+       "text": "What’s the one thing most people don’t know about Evans?"
+      },
+      {
+       "id": "q-s07",
+       "text": "Which beer sells the most here, and why do you think people love it?"
+      },
+      {
+       "id": "q-s08",
+       "text": "Finish this sentence: “Every pint we pour…”"
+      }
+     ]
+    },
+    {
+     "title": "Brewmaster",
+     "meta": "15–20 min",
+     "checks": [
+      {
+       "id": "q-b01",
+       "text": "Tell me who you are and how long you’ve been brewing."
+      },
+      {
+       "id": "q-b02",
+       "text": "How did you fall in love with brewing?"
+      },
+      {
+       "id": "q-b03",
+       "text": "Walk me through a brew day, from grain to glass, in your own words."
+      },
+      {
+       "id": "q-b04",
+       "text": "What makes a great beer, for you?"
+      },
+      {
+       "id": "q-b05",
+       "text": "Tell me about your newest beer: what is it, and why did you brew it?"
+      },
+      {
+       "id": "q-b06",
+       "text": "What’s the hardest part of the job that nobody sees?"
+      },
+      {
+       "id": "q-b07",
+       "text": "Why is your best-selling beer the one people order most? What’s the secret?"
+      }
+     ]
+    },
+    {
+     "title": "Together, on the balcony",
+     "meta": "5 min",
+     "checks": [
+      {
+       "id": "q-t01",
+       "text": "What do you appreciate most about each other?"
+      },
+      {
+       "id": "q-t02",
+       "text": "Toast: “To the next 30 years” or their own version. Shoot it 3 times."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spots",
+   "title": "Spots",
+   "intro": "Every spot opens with an image that stops the scroll in the first second: movement, macro, or a face looking straight into the lens. Each spot is also a format Evans can get again every month or two.",
+   "sections": [
+    {
+     "title": "Spot 1 — New on Tap",
+     "meta": "20–30 s · 9:16 · every new release",
+     "text": [
+      "Fixed structure, so followers recognize the format and Evans wants one for every new beer."
+     ],
+     "numbered": [
+      "Hook (0–2 s): black screen, tap opens, text “NEW ON TAP”",
+      "Macro reveal of the label, can or tap handle",
+      "Brewmaster in 1–2 sentences straight into the lens: what it is and why he brewed it",
+      "Pour at 120 fps with backlight, foam head, condensation",
+      "First sip, tasting notes as on-screen text (3 words) + ABV",
+      "End card, always the same: beer name, “Now pouring — Corona taproom”, logo"
+     ],
+     "note": "Today you shoot episode 1 with their newest beer. Deliver it fully finished: their next release naturally becomes episode 2."
+    },
+    {
+     "title": "Spot 2 — Our #1",
+     "meta": "30 s · 9:16 · their best-selling beer",
+     "text": [
+      "The premium product film of the best-seller: this is the reel they can boost as an ad."
+     ],
+     "numbered": [
+      "Hook: Scott straight into the lens: “This is the beer people keep coming back for.”",
+      "Macro of that beer’s exact ingredients: malt, hops, any additions (honey, chocolate, fruit)",
+      "Brewmaster explains the secret in 1–2 sentences",
+      "Pour, glass slides across the bar, a guest orders another",
+      "End card: beer name, “Our #1”, logo"
+     ],
+     "note": "Recurring: every few months a new version built around the best-seller (seasonal, paired with food-truck food, cans to take home)."
+    },
+    {
+     "title": "Spot 3 — Since 1994",
+     "meta": "30 s · 9:16 + 16:9",
+     "numbered": [
+      "Hook: Scott on the balcony: “We’ve been brewing since 1994. Here’s what that means.”",
+      "Cut between Scott’s interview and brewhouse B-roll",
+      "Core message: family, craft, the move to Corona",
+      "Close: Scott raises his glass, brewhouse behind him, logo"
+     ]
+    },
+    {
+     "title": "Spot 4 — Come Hang",
+     "meta": "15–20 s · 9:16",
+     "numbered": [
+      "Fast cuts on the beat: door opens, couches, fireplace, dog under the table, food truck, glasses clinking",
+      "On-screen text: “20 taps. One family. Corona, CA.”",
+      "Close: balcony shot over a full taproom"
+     ]
+    },
+    {
+     "title": "Extras on camera",
+     "text": [
+      "Anyone drinking on camera must be 21+, and the US Beer Institute code recommends 25+ for people drinking beer in advertising. Ask Scott for a few regulars or staff who’d like to be on camera."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hero",
+   "title": "Hero film",
+   "intro": "“Brewed in the Family”, 75–90 s. The film moves from silence to life: an empty, dark brewery that wakes up and ends in a full taproom. The interviews are the voice-over; Scott and the brewmaster only appear on screen after 15 seconds.",
+   "sections": [
+    {
+     "beats": [
+      [
+       "0:00–0:08",
+       "Cold open",
+       "Black. Lights flick on in the brewhouse. Macro: grain falling into the mill, backlit steam rising from the kettle",
+       "Close-up sound only: switch click, grain, hissing steam"
+      ],
+      [
+       "0:08–0:18",
+       "The question",
+       "Hand on a stainless kettle, condensation drops, brewmaster walks through the hall in silhouette (gimbal, back to camera)",
+       "Brewmaster VO: “People think beer is simple…”"
+      ],
+      [
+       "0:18–0:35",
+       "The craft",
+       "Adding hops, stirring the mash, pulling a sample, holding the color to the light, smelling it. Brewmaster interview shot",
+       "Brewmaster on his process and what makes a beer good"
+      ],
+      [
+       "0:35–0:55",
+       "The family",
+       "Scott in the brewhouse or on the balcony, old photos or labels, since 1994, the move to Corona",
+       "Scott: how it started, what family means, why Corona"
+      ],
+      [
+       "0:55–1:10",
+       "The wow",
+       "FPV one-take: front door, through the taproom, over the balcony, down past the tanks, ending at the tap",
+       "Music builds, brewery sound underneath"
+      ],
+      [
+       "1:10–1:20",
+       "The pour",
+       "120 fps pour, foam, condensation, glass slides across the bar to a guest",
+       "Closing line (e.g. “Every pint has a story”)"
+      ],
+      [
+       "1:20–1:30",
+       "Closer",
+       "Scott and brewmaster on the balcony, glasses up, brewhouse below. Evans logo + address",
+       "Last close-up clink of glasses, silence, logo"
+      ]
+     ]
+    },
+    {
+     "title": "No brew day?",
+     "text": [
+      "Have the brewmaster do a short demo (grain into the mill, hops in a bucket, sample from a tank). Steam can come from a small steam generator or by opening the hot liquor tank."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tech",
+   "title": "Tech",
+   "sections": [
+    {
+     "title": "Cameras",
+     "bullets": [
+      "A-cam FX6, B-cam FX3, A7 IV as a third body for static detail shots or timelapse",
+      "4K 23.976p at normal speed; 4K 119.88p (FX6/FX3) for pours, hops and steam",
+      "S-Log3, base ISO 800 (or 12,800 in a dark brewhouse). Expose +1 to +1.7 stops over the meter: underexposure is the biggest risk in a dark brewhouse",
+      "180° shutter, ND for exteriors and backlit steam",
+      "Polarizer against reflections on stainless steel; check you and the crew aren’t reflected in the kettle",
+      "Manual white balance per location. Fluorescent or LED ceiling light often has a green cast: switch it off or add a magenta gel on your own light"
+     ]
+    },
+    {
+     "title": "Lighting",
+     "bullets": [
+      "Video needs continuous light: the Godox AD600s are strobes, for the stills only",
+      "Interview: soft key (softbox or diffusion) at 45°, no fill, dark background with practicals and the kettles as warm highlights",
+      "Steam and foam: hard spot from behind at an angle, low power. Backlight makes steam visible",
+      "Pours: light behind the glass, dark background, glycerin spray for condensation that stays put"
+     ]
+    },
+    {
+     "title": "Audio",
+     "bullets": [
+      "Wireless lav on Scott and the brewmaster + shotgun on a boom as backup",
+      "Pumps or chillers off for 10–15 min during interviews; otherwise interview in the taproom before opening",
+      "Separate close-up sound pass with the shotgun 10–20 cm from the source. Each action 3–4 times",
+      "30 s of room tone per location"
+     ]
+    },
+    {
+     "title": "FPV",
+     "bullets": [
+      "Indoor flight isn’t covered by FAA airspace rules, so the indoor one-take doesn’t need Part 107. Cinewhoop with prop guards",
+      "Outdoor flight (facade, parking lot) is commercial and requires Part 107. Without it, skip the exterior drone or use a certified pilot. Check B4UFLY/LAANC",
+      "Safety briefing for everyone in frame, no flying over visitors who aren’t in the loop, walk and mark the route first"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "title": "Prep",
+   "sections": [
+    {
+     "title": "Ask Scott",
+     "checks": [
+      {
+       "id": "p-a01",
+       "text": "Are they brewing today? If so, at what time (mash-in, hop additions, steam)"
+      },
+      {
+       "id": "p-a02",
+       "text": "Name and background of the brewmaster"
+      },
+      {
+       "id": "p-a03",
+       "text": "Taproom opening hours and when it’s quiet"
+      },
+      {
+       "id": "p-a04",
+       "text": "Can pumps and chillers be switched off briefly for interviews?"
+      },
+      {
+       "id": "p-a05",
+       "text": "Which beer sells best, what is their newest beer, and how often do they release a new beer?"
+      },
+      {
+       "id": "p-a06",
+       "text": "Old photos, first labels or awards to film"
+      },
+      {
+       "id": "p-a07",
+       "text": "Food truck and regulars today? Staff who want to be on camera (21+)"
+      },
+      {
+       "id": "p-a08",
+       "text": "Permission for an indoor FPV flight"
+      },
+      {
+       "id": "p-a09",
+       "text": "Logo in vector (SVG/AI) and brand colors"
+      }
+     ]
+    },
+    {
+     "title": "Paperwork",
+     "checks": [
+      {
+       "id": "p-p01",
+       "text": "Location release for the brewery"
+      },
+      {
+       "id": "p-p02",
+       "text": "Talent release for Scott, the brewmaster and recognizable guests"
+      },
+      {
+       "id": "p-p03",
+       "text": "Short written spec agreement: SNAP360 may use the footage in its own portfolio; Evans gets usage rights to what you agree on"
+      }
+     ]
+    },
+    {
+     "title": "Gear",
+     "checks": [
+      {
+       "id": "p-g01",
+       "text": "All batteries charged (cameras, V-mounts, LED, FPV, lavs)"
+      },
+      {
+       "id": "p-g02",
+       "text": "Cards emptied and formatted, backup SSD packed"
+      },
+      {
+       "id": "p-g03",
+       "text": "Continuous light: LED key, LED spot for backlight, diffusion, gels"
+      },
+      {
+       "id": "p-g04",
+       "text": "Glycerin spray, microfiber cloths, gaffer tape, black fabric"
+      },
+      {
+       "id": "p-g05",
+       "text": "Polarizer + ND"
+      },
+      {
+       "id": "p-g06",
+       "text": "Releases printed or on a tablet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "concept",
+   "title": "Concept",
+   "sections": [
+    {
+     "title": "Brewed in the Family",
+     "text": [
+      "A family brewery making beer since 1994, told by the two people who do it every day: Scott (co-owner) and the brewmaster.",
+      "Goal: show Evans what their own brewery can look like on social media every month, so they call us for monthly or bi-monthly reels."
+     ]
+    },
+    {
+     "title": "Why this story works",
+     "bullets": [
+      "Founded in 1994 as Bayhawk Ales; by its own account the oldest craft brewery in Orange County",
+      "Moved in 2020 to a much larger site in Corona, 2440 Railroad St, 25,000+ barrels a year",
+      "Family business, now run by the third generation; Scott Rapport is listed as owner",
+      "Taproom: 20 taps, couches, fireplace, food trucks, dogs welcome, and a balcony overlooking the brewhouse — the money shot",
+      "Own beers with strong names and labels: Chocolatté, Pollen Nation Honey Blonde, KrHOPen IPA, Joaquin Dead Red, La Chancla, Stout at the Devil, Foggy Pines Hazy"
+     ],
+     "note": "Facts to check with Scott."
+    },
+    {
+     "title": "Tone and look",
+     "text": [
+      "Warm, handcrafted, premium but not stiff. A dark brewhouse with warm highlights on the stainless steel, backlit steam, macro shots of grain, hops and foam. No stock-music commercial feel: real people, real sounds."
+     ]
+    },
+    {
+     "title": "Deliverables",
+     "table": {
+      "head": [
+       "Piece",
+       "Length",
+       "Format",
+       "Recurring format"
+      ],
+      "rows": [
+       [
+        "Spot 1 “New on Tap”",
+        "20–30 s",
+        "9:16",
+        "With every new beer"
+       ],
+       [
+        "Spot 2 “Our #1”",
+        "30 s",
+        "9:16",
+        "A new version every few months"
+       ],
+       [
+        "Spot 3 “Since 1994”",
+        "30 s",
+        "9:16 + 16:9",
+        "Scott on news, milestones, plans"
+       ],
+       [
+        "Spot 4 “Come Hang”",
+        "15–20 s",
+        "9:16",
+        "Events, food trucks, holidays"
+       ],
+       [
+        "Hero film “Brewed in the Family”",
+        "75–90 s",
+        "16:9 + 9:16",
+        "One-off: website and pinned post"
+       ],
+       [
+        "Stills",
+        "20–30 photos",
+        "—",
+        "—"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "delivery",
+   "title": "Delivery",
+   "intro": "Deliver the hero film within 5 days of the shoot, while the enthusiasm is still warm.",
+   "sections": [
+    {
+     "title": "DaVinci Resolve project",
+     "bullets": [
+      "One project “Evans Brewing” with separate timelines: Hero 16:9, Hero 9:16 and one per spot",
+      "Logo as a still, titles and text as Text+, so they can be swapped quickly",
+      "Music, interview audio, close-up sound effects and room tone on separate tracks",
+      "Grade: S-Log3 → Rec.709 via color space transform, warm look with deep blacks, amber in the beer and highlights",
+      "Licensed music (Artlist, Musicbed or similar), so Evans can post it too"
+     ]
+    },
+    {
+     "title": "Spec strategy",
+     "bullets": [
+      "Show Scott the hero film and Spot 1 “New on Tap” fully finished, without watermark: that’s episode 1, their next beer becomes episode 2",
+      "The other 3 spots as watermarked previews: “this is what you can get every month”",
+      "At delivery, propose a monthly or bi-monthly reels package, each time with 1 short shoot day at their brewery",
+      "Build the proposal around their own calendar: new beers, seasonal releases, events and food-truck nights",
+      "No hard pitch: let the footage do the work and give a clear next step"
+     ]
+    }
+   ]
+  }
+ ]
 }

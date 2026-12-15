@@ -1,59 +1,51 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shotlists · SNAP360</title>
-<meta name="theme-color" content="#151C22">
+<title>Shoots · SNAP360</title>
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Shotlists">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="SNAP360 Shoots">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#D7DAD4; --panel:#EEF0EB; --panel2:#E2E5DF;
-  --ink:#1B2530; --muted:#55606A; --line:rgba(27,37,48,.14);
-  --gold:#D5943B; --ok:#3C7A4A;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#151C22; --panel:#1E272F; --panel2:#27323B;
-    --ink:#E4E8E2; --muted:#98A3AC; --line:rgba(228,232,226,.13);
-    --ok:#79B98A;
-    color-scheme:dark;
-  }
-}
+:root{--gold:#DD9A3E;--black:#000;--dark:#0D0D0D;--dark2:#131313;--white:#fff;--border:#1E1E1E;--muted:rgba(255,255,255,.45);--soft:rgba(255,255,255,.72);--r:3px;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-body{padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px)}
-.wrap{max-width:720px;margin:0 auto}
-.brand{font:700 15px Barlow Condensed,sans-serif;letter-spacing:.08em}
-.brand b{color:#D5943B}
-h1{font:700 34px/1 Barlow Condensed,sans-serif;margin:8px 0 4px}
-.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
-h2{font:700 16px Barlow Condensed,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}
-.list{display:grid;gap:10px}
-a.card{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;-webkit-tap-highlight-color:transparent;transition:transform .1s}
-a.card:active{transform:scale(.99)}
-.ct{display:flex;align-items:baseline;gap:10px}
-.ct strong{font:700 22px/1.1 Barlow Condensed,sans-serif}
-.ct span{margin-left:auto;font:600 16px Barlow Condensed,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
-.ct span.all{color:var(--ok)}
-.meta{color:var(--muted);font-size:14px;margin-top:2px}
-.bar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;background:var(--gold)}
-.msg{padding:30px 4px;color:var(--muted)}
+html,body{margin:0;background:var(--black);color:var(--white);font:400 16px/1.55 Outfit,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 32px)}
+.wrap{max-width:820px;margin:0 auto}
+.logo{height:46px;display:block}
+.label{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px;margin-top:34px}
+.label::before{content:"";width:22px;height:1px;background:var(--gold)}
+h1{font:400 clamp(52px,11vw,84px)/.92 'Bebas Neue',sans-serif;letter-spacing:.015em;margin:10px 0 10px}
+.sub{color:var(--soft);font-size:15px;margin:0 0 8px;max-width:520px}
+h2{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:34px 0 12px}
+.list{display:grid;gap:12px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--dark);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:0 var(--r) var(--r) 0;padding:18px 20px;transition:background .2s;-webkit-tap-highlight-color:transparent}
+a.card:hover{background:var(--dark2)}
+a.card.past{border-left-color:var(--border)}
+.tag{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.ct{display:flex;align-items:baseline;gap:12px}
+.ct strong{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;font-weight:400}
+.ct span{margin-left:auto;font:400 22px/1 'Bebas Neue',sans-serif;letter-spacing:.05em;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct span.all{color:var(--gold)}
+.meta{color:var(--muted);font-size:13px;margin-top:6px}
+.track{height:3px;background:var(--border);margin-top:14px}
+.track i{display:block;height:100%;background:var(--gold)}
+.msg{padding:30px 0;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">SNAP<b>360</b></div>
-  <h1>Shotlists</h1>
-  <p class="sub">Kies een project om de shotlist te openen. Wat je aanvinkt, blijft bewaard op al je toestellen.</p>
-  <div id="out"><div class="msg">Laden…</div></div>
+  <img class="logo" src="/Assets/logo/logo-full.png" alt="SNAP360 Visual Media Company">
+  <div class="label">Production</div>
+  <h1>Shoots</h1>
+  <p class="sub">Pick a shoot to open its plan: shot list, schedule, interview questions and more. Everything you tick stays saved on all your devices.</p>
+  <div id="out"><div class="msg">Loading…</div></div>
 </div>
 <script>
 (function(){
@@ -61,47 +53,53 @@ a.card:active{transform:scale(.99)}
   var out = document.getElementById("out");
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function day(d){ return new Date(d + "T12:00:00"); }
+  var shots = {}, states = {};
 
   fetch("projects.json", { cache: "no-store" })
     .then(function(r){ return r.json(); })
     .then(function(j){
       var list = (j.projects || []).slice().sort(function(a, b){ return (b.date || "").localeCompare(a.date || ""); });
-      if (!list.length) { out.innerHTML = '<div class="msg">Nog geen projecten.</div>'; return; }
-      draw(list, {});
-      var ids = list.map(function(p){ return p.id; }).join(",");
-      fetch(API + "?projects=" + encodeURIComponent(ids), { cache: "no-store" })
+      if (!list.length) { out.innerHTML = '<div class="msg">No shoots yet.</div>'; return; }
+      draw(list);
+      list.forEach(function(p){
+        fetch("projects/" + encodeURIComponent(p.id) + ".json", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(d){
+          var t = (d.tabs || []).filter(function(x){ return x.progress; })[0] || (d.tabs || [])[0], ids = [];
+          if (t) t.sections.forEach(function(s){ (s.checks || []).forEach(function(c){ ids.push(c.id); }); });
+          shots[p.id] = ids; draw(list);
+        }).catch(function(){});
+      });
+      fetch(API + "?projects=" + encodeURIComponent(list.map(function(p){ return p.id; }).join(",")), { cache: "no-store" })
         .then(function(r){ return r.json(); })
-        .then(function(s){ draw(list, s.states || {}); })
-        .catch(function(){ draw(list, localStates(list)); });
+        .then(function(s){ states = s.states || {}; draw(list); })
+        .catch(function(){
+          list.forEach(function(p){ try { var v = JSON.parse(localStorage.getItem("shotlist:" + p.id) || "null"); if (v) states[p.id] = { done: v.done || {} }; } catch (e) {} });
+          draw(list);
+        });
     })
-    .catch(function(){ out.innerHTML = '<div class="msg">Kon de projecten niet laden.</div>'; });
+    .catch(function(){ out.innerHTML = '<div class="msg">Couldn’t load the shoots.</div>'; });
 
-  function localStates(list){
-    var s = {};
-    list.forEach(function(p){ try { var v = JSON.parse(localStorage.getItem("shotlist:" + p.id) || "null"); if (v) s[p.id] = { done: v.done || {} }; } catch (e) {} });
-    return s;
-  }
-
-  function draw(list, states){
+  function draw(list){
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var up = [], past = [];
     list.forEach(function(p){ (p.date && day(p.date) < today ? past : up).push(p); });
     up.reverse();
-    var html = "";
-    if (up.length) html += "<h2>Komend</h2><div class=\"list\">" + up.map(function(p){ return card(p, states); }).join("") + "</div>";
-    if (past.length) html += "<h2>Afgelopen</h2><div class=\"list\">" + past.map(function(p){ return card(p, states); }).join("") + "</div>";
-    out.innerHTML = html;
+    var h = "";
+    if (up.length) h += "<h2>Upcoming</h2><div class=\"list\">" + up.map(function(p){ return card(p, false); }).join("") + "</div>";
+    if (past.length) h += "<h2>Past</h2><div class=\"list\">" + past.map(function(p){ return card(p, true); }).join("") + "</div>";
+    out.innerHTML = h;
   }
 
-  function card(p, states){
-    var st = states[p.id], n = st ? Object.keys(st.done || {}).length : null, total = p.count || 0;
-    if (n !== null && total) n = Math.min(n, total);
+  function card(p, isPast){
+    var ids = shots[p.id], st = states[p.id], total = ids ? ids.length : null, n = null;
+    if (ids && st) n = ids.filter(function(id){ return st.done && st.done[id]; }).length;
     var pct = n !== null && total ? Math.round(n / total * 100) : 0;
+    var right = total === null ? "" : (n === null ? total + " shots" : n + "/" + total);
     var meta = [];
-    if (p.date) meta.push(day(p.date).toLocaleDateString("nl-BE", { weekday: "short", day: "numeric", month: "long", year: "numeric" }));
+    if (p.date) meta.push(day(p.date).toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric" }));
     if (p.location) meta.push(p.location);
-    if (p.subtitle) meta.push(p.subtitle);
-    return '<a class="card" href="project.html?p=' + encodeURIComponent(p.id) + '"><div class="ct"><strong>' + esc(p.title) + '</strong><span' + (n === total && total ? ' class="all"' : "") + ">" + (n === null ? total + " shots" : n + " / " + total) + '</span></div><div class="meta">' + esc(meta.join(" · ")) + '</div><div class="bar"><i style="width:' + pct + '%"></i></div></a>';
+    return '<a class="card' + (isPast ? " past" : "") + '" href="project.html?p=' + encodeURIComponent(p.id) + '">' + (p.subtitle ? '<div class="tag">' + esc(p.subtitle) + "</div>" : "") +
+      '<div class="ct"><strong>' + esc(p.title) + "</strong><span" + (n !== null && n === total && total ? ' class="all"' : "") + ">" + right + "</span></div>" +
+      '<div class="meta">' + esc(meta.join(" · ")) + '</div><div class="track"><i style="width:' + pct + '%"></i></div></a>';
   }
 })();
 </script>
