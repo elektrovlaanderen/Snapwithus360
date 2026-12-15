@@ -1,0 +1,248 @@
+{
+  "id": "evans-brewing",
+  "title": "Evans Brewing Co",
+  "subtitle": "Spec shoot · New on Tap, Our #1, Since 1994, Come Hang",
+  "client": "Evans Brewing Co",
+  "location": "2440 Railroad St, Corona, CA",
+  "date": "2026-12-15",
+  "note": "Let shots run a few seconds long, and frame key shots vertically too.",
+  "sections": [
+    {
+      "title": "Brewhouse",
+      "items": [
+        {
+          "id": "bh-01",
+          "text": "Wide establishing shot, lights off → lights on (tripod)"
+        },
+        {
+          "id": "bh-02",
+          "text": "Macro of grain in the mill or running through a hand"
+        },
+        {
+          "id": "bh-03",
+          "text": "Steam from the kettle, hard backlight"
+        },
+        {
+          "id": "bh-04",
+          "text": "Adding hops, close + 120 fps"
+        },
+        {
+          "id": "bh-05",
+          "text": "Stirring the mash, top-down if possible"
+        },
+        {
+          "id": "bh-06",
+          "text": "Sample from the tank, color against the light"
+        },
+        {
+          "id": "bh-07",
+          "text": "Condensation on steel, hand on the tank"
+        },
+        {
+          "id": "bh-08",
+          "text": "Brewmaster walking through the hall, gimbal follow from behind"
+        },
+        {
+          "id": "bh-09",
+          "text": "Slow push-in along the fermentation tanks"
+        },
+        {
+          "id": "bh-10",
+          "text": "Low-angle hero shot of the brewmaster at the kettles"
+        },
+        {
+          "id": "bh-11",
+          "text": "Details: gauges, valves, hoses, keg labels"
+        },
+        {
+          "id": "bh-12",
+          "text": "Brewmaster interview"
+        }
+      ]
+    },
+    {
+      "title": "Taproom & bar",
+      "items": [
+        {
+          "id": "tr-01",
+          "text": "Tap handles in a row, slider or gimbal slide"
+        },
+        {
+          "id": "tr-02",
+          "text": "Newest beer: pour 120 fps backlit + macro of label, can, tap handle"
+        },
+        {
+          "id": "tr-03",
+          "text": "Best-seller: pour 120 fps backlit + macro of label, can, tap handle"
+        },
+        {
+          "id": "tr-04",
+          "text": "2–3 other beers as stock pours"
+        },
+        {
+          "id": "tr-05",
+          "text": "Foam head macro, condensation drop on the glass"
+        },
+        {
+          "id": "tr-06",
+          "text": "Glass sliding across the bar"
+        },
+        {
+          "id": "tr-07",
+          "text": "Glasses clinking (close, good sound)"
+        },
+        {
+          "id": "tr-08",
+          "text": "Couches + fireplace"
+        },
+        {
+          "id": "tr-09",
+          "text": "Dog or cat in the taproom"
+        },
+        {
+          "id": "tr-10",
+          "text": "Food truck outside, food and beer together"
+        },
+        {
+          "id": "tr-11",
+          "text": "Merch, cans and bottles (product shots)"
+        }
+      ]
+    },
+    {
+      "title": "Hooks straight into the lens",
+      "items": [
+        {
+          "id": "hk-01",
+          "text": "Spot 1: brewmaster on the newest beer + first sip"
+        },
+        {
+          "id": "hk-02",
+          "text": "Spot 2: Scott “This is the beer people keep coming back for”"
+        },
+        {
+          "id": "hk-03",
+          "text": "Spot 3: Scott “We’ve been brewing since 1994…”"
+        }
+      ]
+    },
+    {
+      "title": "Balcony",
+      "items": [
+        {
+          "id": "bc-01",
+          "text": "Scott interview, brewhouse in the background"
+        },
+        {
+          "id": "bc-02",
+          "text": "Scott and brewmaster together, toast (3 takes)"
+        },
+        {
+          "id": "bc-03",
+          "text": "Over-the-shoulder from the balcony down onto the tanks"
+        }
+      ]
+    },
+    {
+      "title": "Close-up sound pass",
+      "items": [
+        {
+          "id": "sd-01",
+          "text": "Grain"
+        },
+        {
+          "id": "sd-02",
+          "text": "Tap opening"
+        },
+        {
+          "id": "sd-03",
+          "text": "Pour + foam"
+        },
+        {
+          "id": "sd-04",
+          "text": "Glass on the bar"
+        },
+        {
+          "id": "sd-05",
+          "text": "Glasses clinking"
+        },
+        {
+          "id": "sd-06",
+          "text": "Door, steam"
+        },
+        {
+          "id": "sd-07",
+          "text": "30 s room tone per location"
+        }
+      ]
+    },
+    {
+      "title": "Exterior",
+      "items": [
+        {
+          "id": "ex-01",
+          "text": "Facade with logo, golden hour (around 4:00–4:40 PM)"
+        },
+        {
+          "id": "ex-02",
+          "text": "Door opens, someone walks in"
+        },
+        {
+          "id": "ex-03",
+          "text": "Blue hour: facade with lights on"
+        }
+      ]
+    },
+    {
+      "title": "FPV one-take",
+      "items": [
+        {
+          "id": "fpv-01",
+          "text": "Rehearsal run without people"
+        },
+        {
+          "id": "fpv-02",
+          "text": "3–5 takes with people in position"
+        }
+      ]
+    },
+    {
+      "title": "Stills",
+      "items": [
+        {
+          "id": "st-01",
+          "text": "Portrait of Scott (balcony + brewhouse)"
+        },
+        {
+          "id": "st-02",
+          "text": "Portrait of the brewmaster (kettle, with a glass)"
+        },
+        {
+          "id": "st-03",
+          "text": "Duo portrait"
+        },
+        {
+          "id": "st-04",
+          "text": "Product shots of 4–5 beers"
+        }
+      ]
+    },
+    {
+      "title": "Taproom atmosphere (Spot 4)",
+      "items": [
+        {
+          "id": "at-01",
+          "text": "Door opens, guests arrive"
+        },
+        {
+          "id": "at-02",
+          "text": "Full taproom from the balcony"
+        },
+        {
+          "id": "at-03",
+          "text": "Guests ordering, cheers at the bar"
+        }
+      ]
+    }
+  ]
+}

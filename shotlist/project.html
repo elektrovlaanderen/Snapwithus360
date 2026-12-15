@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shotlist · SNAP360</title>
+<meta name="theme-color" content="#151C22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shotlist">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#D7DAD4; --panel:#EEF0EB; --panel2:#E2E5DF;
+  --ink:#1B2530; --muted:#55606A; --line:rgba(27,37,48,.14);
+  --gold:#D5943B; --gold-ink:#8A5A17; --ok:#3C7A4A; --warn:#B4541E;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#151C22; --panel:#1E272F; --panel2:#27323B;
+    --ink:#E4E8E2; --muted:#98A3AC; --line:rgba(228,232,226,.13);
+    --gold-ink:#E7B270; --ok:#79B98A; --warn:#E58A5A;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 24px)}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:10px}
+.back{font:600 15px Barlow Condensed,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:6px 0}
+.brand{margin-left:auto;font:700 15px Barlow Condensed,sans-serif;letter-spacing:.08em}
+.brand b{color:var(--gold)}
+h1{font:700 30px/1.05 Barlow Condensed,sans-serif;letter-spacing:.01em;margin:6px 0 2px}
+.sub{color:var(--muted);font-size:14px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:10px}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.count{font:600 17px Barlow Condensed,sans-serif;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:8px;margin-top:10px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:7px 12px;font:500 14px Barlow,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sync{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.sync.wait i{background:var(--gold)}
+.sync.off i{background:var(--warn)}
+main{padding:8px 12px;max-width:720px;margin:0 auto}
+.note{color:var(--muted);font-size:14px;margin:6px 4px 4px}
+section{margin-top:14px}
+.sh{display:flex;align-items:baseline;gap:8px;width:100%;background:none;border:0;color:var(--ink);padding:8px 4px;cursor:pointer;text-align:left}
+.sh h2{font:700 19px Barlow Condensed,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0}
+.sh span{margin-left:auto;color:var(--muted);font:600 15px Barlow Condensed,sans-serif;font-variant-numeric:tabular-nums}
+.sh .all{color:var(--ok)}
+.sh::before{content:"▾";color:var(--muted);font-size:13px;transition:transform .15s}
+section.closed .sh::before{transform:rotate(-90deg)}
+section.closed ul{display:none}
+ul{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+label{display:flex;gap:14px;align-items:flex-start;padding:14px 14px;cursor:pointer;min-height:56px;-webkit-tap-highlight-color:transparent}
+input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--muted);border-radius:8px;display:grid;place-items:center;cursor:pointer;transition:background .12s,border-color .12s}
+input:checked{background:var(--gold);border-color:var(--gold)}
+input:checked::after{content:"";width:7px;height:13px;border:solid #151C22;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.t{flex:1;padding-top:2px}
+.when{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+li.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.hide-done li.done{display:none}
+.hide-done section.empty{display:none}
+.msg{padding:40px 16px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row"><a class="back" href="./">← Projecten</a><div class="brand">SNAP<b>360</b></div></div>
+  <h1 id="title">Shotlist</h1>
+  <div class="sub" id="sub"></div>
+  <div class="prog"><div class="bar"><i id="barfill"></i></div><div class="count" id="count">0 / 0</div></div>
+  <div class="tools">
+    <button class="chip" id="hide" aria-pressed="false">Verberg gedaan</button>
+    <div class="sync" id="sync"><i></i><span>Laden…</span></div>
+  </div>
+</header>
+<main id="main"><div class="msg">Laden…</div></main>
+<script>
+(function(){
+  var API = "https://notify.snap360us.com/shotlist/state";
+  var params = new URLSearchParams(location.search);
+  var pid = (params.get("p") || "").toLowerCase();
+  var main = document.getElementById("main");
+  var syncEl = document.getElementById("sync");
+  var project = null;
+  var done = {};
+  var pending = [];
+  var flushing = false;
+
+  function store(){ try { localStorage.setItem("shotlist:" + pid, JSON.stringify({ done: done, pending: pending })); } catch (e) {} }
+  function load(){ try { var s = JSON.parse(localStorage.getItem("shotlist:" + pid) || "null"); if (s) { done = s.done || {}; pending = s.pending || []; } } catch (e) {} }
+  function prefHide(v){ try { if (v === undefined) return localStorage.getItem("shotlist:hide") === "1"; localStorage.setItem("shotlist:hide", v ? "1" : "0"); } catch (e) { return false; } }
+
+  function setSync(kind, text){ syncEl.className = "sync" + (kind ? " " + kind : ""); syncEl.querySelector("span").textContent = text; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fmt(iso){
+    try { return new Date(iso).toLocaleString("nl-BE", { weekday: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+
+  if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(pid)) { main.innerHTML = '<div class="msg">Geen project gekozen. <a href="./">Kies een project</a>.</div>'; setSync("off", ""); return; }
+
+  load();
+
+  fetch("projects/" + pid + ".json", { cache: "no-store" })
+    .then(function(r){ if (!r.ok) throw new Error("not found"); return r.json(); })
+    .then(function(p){ project = p; render(); pull(); })
+    .catch(function(){ main.innerHTML = '<div class="msg">Project niet gevonden. <a href="./">Terug naar projecten</a>.</div>'; setSync("off", ""); });
+
+  function render(){
+    document.title = project.title + " · Shotlist";
+    document.getElementById("title").textContent = project.title;
+    var bits = [];
+    if (project.subtitle) bits.push(project.subtitle);
+    if (project.date) bits.push(new Date(project.date + "T12:00:00").toLocaleDateString("nl-BE", { day: "numeric", month: "long", year: "numeric" }));
+    if (project.location) bits.push(project.location);
+    document.getElementById("sub").textContent = bits.join(" · ");
+    var closed = {};
+    try { closed = JSON.parse(localStorage.getItem("shotlist:closed:" + pid) || "{}"); } catch (e) {}
+    var html = project.note ? '<p class="note">' + esc(project.note) + '</p>' : "";
+    project.sections.forEach(function(s, si){
+      html += '<section data-s="' + si + '"' + (closed[si] ? ' class="closed"' : "") + '><button class="sh" type="button"><h2>' + esc(s.title) + '</h2><span></span></button><ul>';
+      s.items.forEach(function(it){
+        html += '<li data-id="' + esc(it.id) + '"><label><input type="checkbox" data-id="' + esc(it.id) + '"><span class="t"><span class="txt">' + esc(it.text) + '</span><span class="when"></span></span></label></li>';
+      });
+      html += "</ul></section>";
+    });
+    main.innerHTML = html;
+    main.addEventListener("change", function(e){
+      var id = e.target.getAttribute("data-id");
+      if (!id) return;
+      toggle(id, e.target.checked);
+    });
+    main.addEventListener("click", function(e){
+      var b = e.target.closest(".sh");
+      if (!b) return;
+      var sec = b.parentNode;
+      sec.classList.toggle("closed");
+      var c = {};
+      main.querySelectorAll("section").forEach(function(x){ if (x.classList.contains("closed")) c[x.getAttribute("data-s")] = 1; });
+      try { localStorage.setItem("shotlist:closed:" + pid, JSON.stringify(c)); } catch (err) {}
+    });
+    var hideBtn = document.getElementById("hide");
+    function applyHide(v){ hideBtn.setAttribute("aria-pressed", v ? "true" : "false"); document.body.classList.toggle("hide-done", v); }
+    applyHide(!!prefHide());
+    hideBtn.onclick = function(){ var v = hideBtn.getAttribute("aria-pressed") !== "true"; prefHide(v); applyHide(v); };
+    paint();
+  }
+
+  function paint(){
+    if (!project) return;
+    var total = 0, n = 0;
+    main.querySelectorAll("section").forEach(function(sec){
+      var items = sec.querySelectorAll("li"), c = 0;
+      items.forEach(function(li){
+        var id = li.getAttribute("data-id"), on = !!done[id];
+        li.classList.toggle("done", on);
+        li.querySelector("input").checked = on;
+        li.querySelector(".when").textContent = on ? "✓ " + fmt(done[id]) : "";
+        if (on) c++;
+      });
+      total += items.length; n += c;
+      var span = sec.querySelector(".sh span");
+      span.textContent = c + " / " + items.length;
+      span.className = c === items.length ? "all" : "";
+      sec.classList.toggle("empty", c === items.length);
+    });
+    document.getElementById("count").textContent = n + " / " + total;
+    document.getElementById("barfill").style.width = (total ? Math.round(n / total * 100) : 0) + "%";
+  }
+
+  function toggle(id, on){
+    var at = new Date().toISOString();
+    if (on) done[id] = at; else delete done[id];
+    pending = pending.filter(function(c){ return c.item !== id; });
+    pending.push({ item: id, done: on, at: at });
+    store(); paint(); flush();
+  }
+
+  function applyPending(serverDone){
+    var d = Object.assign({}, serverDone);
+    pending.forEach(function(c){ if (c.done) d[c.item] = c.at; else delete d[c.item]; });
+    return d;
+  }
+
+  function pull(){
+    fetch(API + "?project=" + encodeURIComponent(pid), { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){ done = applyPending(j.done || {}); store(); paint(); if (pending.length) flush(); else setSync("", "Opgeslagen"); })
+      .catch(function(){ setSync("off", pending.length ? "Offline · " + pending.length + " wacht" : "Offline"); });
+  }
+
+  function flush(){
+    if (flushing || !pending.length) return;
+    flushing = true;
+    var batch = pending.slice();
+    setSync("wait", "Opslaan…");
+    fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ project: pid, changes: batch }) })
+      .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){
+        pending = pending.filter(function(c){ return batch.indexOf(c) === -1; });
+        done = applyPending(j.done || {});
+        store(); paint();
+        flushing = false;
+        if (pending.length) flush(); else setSync("", "Opgeslagen");
+      })
+      .catch(function(){ flushing = false; setSync("off", "Offline · " + pending.length + " wacht"); });
+  }
+
+  window.addEventListener("online", function(){ flush(); pull(); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && project) { if (pending.length) flush(); else pull(); } });
+  setInterval(function(){ if (pending.length) flush(); }, 15000);
+})();
+</script>
+</body>
+</html>

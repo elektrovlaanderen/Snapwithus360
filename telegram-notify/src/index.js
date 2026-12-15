@@ -12,8 +12,10 @@
 //   GET  /book/slots        -> vrije momenten voor een pakket (duur + reistijd)
 //   POST /book              -> een shoot boeken (JSON)
 //   POST /telegram/webhook  -> knoppen Accepteren / Weigeren in Telegram
+//   GET/POST /shotlist/state -> aangevinkte shots per project (shotlist.js)
 
 import { packageList } from "./packages.js";
+import { handleShotlist } from "./shotlist.js";
 import { handleSlots, handleBook, bookingEvent, decisionButtons, handleTelegramWebhook, handleIcs, rememberTelegramMessage } from "./call.js";
 
 const LABELS = {
@@ -75,6 +77,15 @@ export default {
 
     if (url.pathname === "/telegram/webhook" && request.method === "POST") {
       return handleTelegramWebhook(request, env, { renderEvent, tg });
+    }
+
+    if (url.pathname === "/shotlist/state") {
+      try {
+        return await handleShotlist(request, env, url, { json, cors, originAllowed });
+      } catch (err) {
+        console.error(err);
+        return json({ error: "shotlist_failed" }, 500, cors);
+      }
     }
 
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, cors);
