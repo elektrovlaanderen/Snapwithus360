@@ -44,7 +44,13 @@ h1{font:400 44px/.95 'Bebas Neue',sans-serif;letter-spacing:.02em;margin:8px 0 4
 .track i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
 .count{font:400 22px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
 .count small{font:600 10px Outfit,sans-serif;letter-spacing:.16em;color:var(--muted);margin-left:4px}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:4px 18px 0;max-width:820px;margin:0 auto;-webkit-overflow-scrolling:touch}
+.tabwrap{position:relative;max-width:820px;margin:0 auto}
+.tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 18px 0;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:smooth;touch-action:pan-x}
+.tabs::after{content:"";flex:0 0 18px}
+.tabwrap .arr{position:absolute;top:0;bottom:0;width:54px;border:0;padding:0;color:var(--gold);font:400 26px/1 Outfit,sans-serif;cursor:pointer;display:flex;align-items:center;opacity:0;pointer-events:none;transition:opacity .15s;z-index:2}
+.tabwrap .arr.l{left:0;justify-content:flex-start;padding-left:8px;background:linear-gradient(90deg,#000 45%,rgba(0,0,0,0))}
+.tabwrap .arr.r{right:0;justify-content:flex-end;padding-right:8px;background:linear-gradient(270deg,#000 45%,rgba(0,0,0,0))}
+.tabwrap.more-l .arr.l,.tabwrap.more-r .arr.r{opacity:1;pointer-events:auto}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 12px Outfit,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:10px 12px 11px;cursor:pointer;white-space:nowrap}
 .tab[aria-selected="true"]{color:var(--white);border-bottom-color:var(--gold)}
@@ -151,7 +157,7 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
     <div class="prog"><div class="track"><i id="fill"></i></div><div class="count" id="count">0/0<small>SHOTS</small></div></div>
   </div>
 </header>
-<div class="stick"><nav class="tabs" id="tabs" role="tablist"></nav><div class="mini"><i id="fill2"></i></div></div>
+<div class="stick"><div class="tabwrap" id="tabwrap"><button class="arr l" id="arrL" aria-label="Previous tabs">‹</button><nav class="tabs" id="tabs" role="tablist"></nav><button class="arr r" id="arrR" aria-label="More tabs">›</button></div><div class="mini"><i id="fill2"></i></div></div>
 <main id="main"><div class="msg">Loading…</div></main>
 <script>
 (function(){
@@ -193,6 +199,18 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
     tabsEl.innerHTML = project.tabs.map(function(t){
       return '<button class="tab" role="tab" data-tab="' + esc(t.id) + '" aria-selected="false">' + esc(t.title) + (hasChecks(t) ? '<span class="n"></span>' : "") + "</button>";
     }).join("");
+    var wrap = document.getElementById("tabwrap");
+    function edges(){
+      var max = tabsEl.scrollWidth - tabsEl.clientWidth;
+      wrap.classList.toggle("more-l", tabsEl.scrollLeft > 4);
+      wrap.classList.toggle("more-r", tabsEl.scrollLeft < max - 4);
+    }
+    tabsEl.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges);
+    document.getElementById("arrL").onclick = function(){ tabsEl.scrollLeft -= tabsEl.clientWidth * .7; };
+    document.getElementById("arrR").onclick = function(){ tabsEl.scrollLeft += tabsEl.clientWidth * .7; };
+    tabsEl.addEventListener("wheel", function(e){ if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && tabsEl.scrollWidth > tabsEl.clientWidth) { tabsEl.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    setTimeout(edges, 50); setTimeout(edges, 600);
     tabsEl.addEventListener("click", function(e){ var b = e.target.closest(".tab"); if (b) { show(b.getAttribute("data-tab")); var st = document.querySelector(".stick"); if (window.scrollY > st.offsetTop) window.scrollTo(0, st.offsetTop); } });
   }
 
@@ -203,7 +221,7 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
     tabsEl.querySelectorAll(".tab").forEach(function(b){
       var on = b.getAttribute("data-tab") === id;
       b.setAttribute("aria-selected", on ? "true" : "false");
-      if (on) tabsEl.scrollLeft = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2;
+      if (on) { tabsEl.scrollLeft = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2; setTimeout(function(){ tabsEl.dispatchEvent(new Event("scroll")); }, 400); }
     });
     var html = "";
     if (hasChecks(current)) html += '<div class="tools"><button class="btn" id="hide" aria-pressed="false">Hide done</button><div class="sync" id="sync"><i></i><span></span></div></div>';
