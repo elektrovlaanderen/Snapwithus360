@@ -143,7 +143,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
   var TITLE = { talent: "Talent release", location: "Location release", agreement: "Spec agreement" };
   var FIELDS = {
     talent: [["name", "Full name", true, "text", "name"], ["role", "Role on camera", false, "text", "", "e.g. Co-owner, Brewmaster, Guest"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"], ["guardian", "Parent / guardian full name", true, "text", "", "", "minor"]],
-    agreement: [["name", "Your full name", true, "text", "name"], ["title", "Your title", false, "text", "", "e.g. Owner, Co-owner"], ["business", "Business", true, "text", "organization"], ["email", "Email", false, "email", "email"], ["deliverables", "Delivered at no cost", true, "area"], ["usage", "Client may use them for", true, "area"]],
+    agreement: [["name", "Your full name", true, "text", "name"], ["title", "Your title", false, "text", "", "e.g. Owner, Co-owner"], ["business", "Business", true, "text", "organization"], ["email", "Email", false, "email", "email"], ["deliverables", "Delivered at no cost", true, "area"], ["usage", "Client may use them for", true, "area"], ["adfee", "License fee for paid ads", true, "text", "", "e.g. $1,500"]],
     location: [["name", "Your full name", true, "text", "name"], ["title", "Your title", false, "text", "", "e.g. Owner, General manager"], ["business", "Business / property name", true, "text", "organization"], ["address", "Property address", true, "text", "street-address"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"]]
   };
 
@@ -181,7 +181,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     $("minorRow").hidden = t !== "talent";
     $("fields").innerHTML = FIELDS[t].map(function(f){
       var sp = project.spec || {};
-      var pre = t === "talent" ? "" : ({ business: project.client || "", address: project.address || project.location || "", deliverables: sp.deliverables || "", usage: sp.usage || "" })[f[0]] || "";
+      var pre = t === "talent" ? "" : ({ business: project.client || "", address: project.address || project.location || "", deliverables: sp.deliverables || "", usage: sp.usage || "", adfee: sp.adFee || "" })[f[0]] || "";
       var full = f[0] === "address" || f[3] === "area";
       var input = f[3] === "area"
         ? '<textarea name="' + f[0] + '" rows="2">' + esc(pre) + "</textarea>"
@@ -215,6 +215,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
         ["", "This agreement is between " + co + " and " + cb + " (the \u201cClient\u201d), signed by " + cw + (ct ? ", " + ct : "") + "."],
         ["The shoot. ", "SNAP360 films a spec shoot at the Client\u2019s location on " + dateTxt() + ", at no cost to the Client. The Client has no obligation to buy anything."],
         ["Delivered at no cost. ", "SNAP360 delivers: " + (val("deliverables") || "[deliverables]") + ". The Client may use these finished pieces for " + (val("usage") || "[usage]") + ", worldwide and without time limit. This license is non-exclusive and may not be sold or sublicensed."],
+        ["Paid advertising. ", "The free license above does not cover paid advertising. Using the delivered pieces, or any part of them, in paid media \u2014 including boosted or promoted posts, paid social media ads, online video ads, TV, streaming and out-of-home advertising \u2014 requires a one-time license fee of " + (val("adfee") || "[fee]") + ", payable to SNAP360 before the ads run. Once paid, the Client may also use the delivered pieces in paid advertising, worldwide and without time limit."],
         ["Everything else. ", "All other footage, photos, raw files and edits, including any additional spots shown as previews, remain the property of SNAP360. They are available to the Client as a paid package under a separate agreement. Previews may not be published."],
         ["Ownership. ", "SNAP360 owns the copyright in all footage and edits made during this shoot."],
         ["Portfolio. ", "SNAP360 may use the footage, the finished pieces and the Client\u2019s name and logo in its portfolio, website, social media and sales materials, also after this agreement ends."],
@@ -396,10 +397,11 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(90, 90, 90);
     doc.text([project.title, dateTxt(), project.location].filter(Boolean).join("  ·  "), M, y); y += 26;
 
-    doc.setFontSize(10); doc.setTextColor(25, 25, 25);
+    var LH = type === "agreement" ? 12.6 : 14, GAP = type === "agreement" ? 6 : 8;
+    doc.setFontSize(type === "agreement" ? 9.6 : 10); doc.setTextColor(25, 25, 25);
     paragraphs().forEach(function(p){
       var text = p[0] + p[1], lines = doc.splitTextToSize(text, W - 2 * M);
-      need(lines.length * 14 + 8);
+      need(lines.length * LH + GAP);
       if (p[0]) {
         // eerste regel: vetgedrukte kop + rest
         doc.setFont("helvetica", "bold"); doc.text(p[0], M, y);
@@ -409,16 +411,16 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
         doc.text(first, M + bw, y);
         var restTxt = p[1].slice(first.length).trim();
         var rest = restTxt ? doc.splitTextToSize(restTxt, W - 2 * M) : [];
-        rest.forEach(function(l, i){ doc.text(l, M, y + 14 * (i + 1)); });
-        y += 14 * (rest.length + 1) + 8;
+        rest.forEach(function(l, i){ doc.text(l, M, y + LH * (i + 1)); });
+        y += LH * (rest.length + 1) + GAP;
       } else {
-        doc.setFont("helvetica", "normal"); lines.forEach(function(l, i){ doc.text(l, M, y + 14 * i); }); y += 14 * lines.length + 8;
+        doc.setFont("helvetica", "normal"); lines.forEach(function(l, i){ doc.text(l, M, y + LH * i); }); y += LH * lines.length + GAP;
       }
     });
 
     // Gegevens
     var rows = type === "agreement"
-      ? [["Client", val("business")], ["Signed by", val("name")], ["Title", val("title")], ["Email", val("email")]]
+      ? [["Client", val("business")], ["Signed by", val("name")], ["Title", val("title")], ["Email", val("email")], ["Ads license fee", val("adfee")]]
       : type === "location"
       ? [["Name", val("name")], ["Title", val("title")], ["Business / property", val("business")], ["Property address", val("address")], ["Email", val("email")], ["Phone", val("phone")]]
       : [["Name", val("name")], ["Role on camera", val("role")], ["Email", val("email")], ["Phone", val("phone")]].concat(isMinor() ? [["Under 18", "Yes"], ["Parent / guardian", val("guardian")]] : []);
@@ -426,9 +428,12 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     need(30 + rows.length * 18);
     y += 6; doc.setDrawColor(gold[0], gold[1], gold[2]); doc.setLineWidth(1.2); doc.line(M, y, M + 40, y); y += 18;
     doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(gold[0] - 40, gold[1] - 40, gold[2] - 30); doc.text("DETAILS", M, y); y += 16;
-    rows.forEach(function(r){
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120, 120, 120); doc.text(r[0].toUpperCase(), M, y);
-      doc.setFontSize(10.5); doc.setTextColor(20, 20, 20); doc.text(doc.splitTextToSize(r[1], W - 2 * M - 140)[0], M + 140, y); y += 18;
+    var two = type === "agreement", colW = (W - 2 * M) / 2;
+    rows.forEach(function(r, i){
+      var x = two && i % 2 ? M + colW : M, lw = two ? 105 : 140;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120, 120, 120); doc.text(r[0].toUpperCase(), x, y);
+      doc.setFontSize(10.5); doc.setTextColor(20, 20, 20); doc.text(doc.splitTextToSize(r[1], (two ? colW : W - 2 * M) - lw - 6)[0], x + lw, y);
+      if (!two || i % 2 || i === rows.length - 1) y += 18;
     });
 
     // Handtekening(en)
@@ -445,7 +450,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
       doc.splitTextToSize(line2, 240).forEach(function(l){ doc.text(l, x, yy); yy += 11; });
       return yy;
     }
-    need(150); y += 14;
+    need(128); y += 12;
     if (type === "agreement") {
       var cl = sigBlock(sig, "FOR THE CLIENT", val("name"), [val("title"), val("business")].filter(Boolean).join(", "), M, y);
       var sn = sigBlock(sig2, "FOR SNAP360", $("snapName").value.trim(), [$("snapTitle").value.trim(), "DE BACKER LLC dba SNAP360"].filter(Boolean).join(", "), M + 262, y);

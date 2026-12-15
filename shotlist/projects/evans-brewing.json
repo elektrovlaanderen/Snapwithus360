@@ -799,6 +799,7 @@
      "title": "Spec strategy",
      "bullets": [
       "Show Scott the hero film and Spot 1 “New on Tap” fully finished, without watermark: that’s episode 1, their next beer becomes episode 2",
+      "The free pieces are for organic posts only. Boosting them or running them as paid ads requires the one-time $1,500 paid-media license fee in the spec agreement",
       "The other 3 spots as watermarked previews: “this is what you can get every month”",
       "At delivery, propose a monthly or bi-monthly reels package, each time with 1 short shoot day at their brewery",
       "Build the proposal around their own calendar: new beers, seasonal releases, events and food-truck nights",
@@ -810,6 +811,7 @@
  ],
  "spec": {
   "deliverables": "the hero film “Brewed in the Family” (75–90 s, 16:9 and 9:16) and Spot 1 “New on Tap” (20–30 s, 9:16)",
-  "usage": "the Client’s own website and social media channels, including paid promotion of those posts"
+  "usage": "the Client’s own website and social media channels, as organic (unpaid) posts",
+  "adFee": "$1,500"
  }
 }
