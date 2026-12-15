@@ -649,15 +649,15 @@
      "checks": [
       {
        "id": "p-p01",
-       "text": "Location release for the brewery"
+       "text": "Location release signed (Releases tab)"
       },
       {
        "id": "p-p02",
-       "text": "Talent release for Scott, the brewmaster and recognizable guests"
+       "text": "Talent releases signed by Scott, the brewmaster and every recognizable guest (Releases tab)"
       },
       {
        "id": "p-p03",
-       "text": "Short written spec agreement: SNAP360 may use the footage in its own portfolio; Evans gets usage rights to what you agree on"
+       "text": "Spec agreement signed with Scott (Releases tab → Spec agreement): what Evans gets for free, what stays SNAP360’s, portfolio use"
       }
      ]
     },
@@ -698,7 +698,7 @@
    "id": "releases",
    "title": "Releases",
    "releases": true,
-   "intro": "Hand the iPad to the person on camera: they fill in their details, read the release and sign with a finger or Apple Pencil. The signed PDF is saved to your dashboard and emailed to you (and to them, if they want a copy).",
+   "intro": "Hand the iPad over: people fill in their details, read the document and sign with a finger or Apple Pencil. The signed PDF is saved to your dashboard and emailed to you (and to them, if they want a copy).",
    "sections": []
   },
   {
@@ -807,5 +807,9 @@
     }
    ]
   }
- ]
+ ],
+ "spec": {
+  "deliverables": "the hero film “Brewed in the Family” (75–90 s, 16:9 and 9:16) and Spot 1 “New on Tap” (20–30 s, 9:16)",
+  "usage": "the Client’s own website and social media channels, including paid promotion of those posts"
+ }
 }

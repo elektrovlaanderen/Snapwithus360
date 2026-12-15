@@ -1,4 +1,4 @@
-// Releases (talent / location) die op de iPad ondertekend worden via /shotlist/release.html.
+// Releases (talent / location) en spec agreements die op de iPad ondertekend worden via /shotlist/release.html.
 // De pagina maakt de pdf; hier bewaren we hem in R2 en mailen we een kopie.
 //
 //   POST /release        { project, type, name, email, signedAt, sendCopy, pdf (base64) } -> { ok, id, mailed }
@@ -10,7 +10,7 @@
 import { sendMail } from "./mail.js";
 
 const ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
-const TYPES = { talent: "Talent release", location: "Location release" };
+const TYPES = { talent: "Talent release", location: "Location release", agreement: "Spec agreement" };
 const MAX_B64 = 6 * 1024 * 1024; // ~4,5 MB pdf
 
 export async function handleRelease(request, env, url, { json, cors, originAllowed }) {
@@ -92,7 +92,8 @@ export async function handleRelease(request, env, url, { json, cors, originAllow
 
 export function fileName(type, name, signedAt) {
   const slug = String(name).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "release";
-  return `${type === "location" ? "Location" : "Talent"}-release-${slug}-${String(signedAt).slice(0, 10)}.pdf`;
+  const pre = { location: "Location-release", agreement: "Spec-agreement" }[type] || "Talent-release";
+  return `${pre}-${slug}-${String(signedAt).slice(0, 10)}.pdf`;
 }
 
 function clean(s, n) { return String(s || "").replace(/[\r\n\t]+/g, " ").trim().slice(0, n); }

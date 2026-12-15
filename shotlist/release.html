@@ -37,8 +37,9 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
 .f.full{grid-column:1/-1}
 .f span{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
 .f span i{color:var(--gold);font-style:normal}
-.f input{background:var(--black);border:1px solid var(--border);border-radius:var(--r);color:var(--white);font:400 17px Outfit,sans-serif;padding:13px 14px;width:100%}
-.f input:focus{outline:none;border-color:var(--gold)}
+.f input,.f textarea{background:var(--black);border:1px solid var(--border);border-radius:var(--r);color:var(--white);font:400 17px Outfit,sans-serif;padding:13px 14px;width:100%}
+.f input:focus,.f textarea:focus{outline:none;border-color:var(--gold)}
+.f textarea{resize:vertical;min-height:70px;font:400 16px/1.45 Outfit,sans-serif}
 .f input.bad{border-color:var(--warn)}
 .tick{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;cursor:pointer}
 .tick+.tick{border-top:1px solid var(--border)}
@@ -80,7 +81,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     <div class="label" id="eyebrow">Release</div>
     <h1 id="h1">Release</h1>
     <div class="meta" id="meta"></div>
-    <div class="seg" role="group"><button data-type="talent" aria-pressed="true">Talent release</button><button data-type="location" aria-pressed="false">Location release</button></div>
+    <div class="seg" role="group"><button data-type="talent" aria-pressed="true">Talent release</button><button data-type="location" aria-pressed="false">Location release</button><button data-type="agreement" aria-pressed="false">Spec agreement</button></div>
     <div class="pending" id="pending"></div>
 
     <h2 id="detailsTitle">Your details</h2>
@@ -88,17 +89,25 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
       <label class="tick" id="minorRow"><input type="checkbox" id="minor"><span>The person on camera is <b>under 18</b> — a parent or legal guardian signs.</span></label>
     </div>
 
-    <h2>Release <small>Please read</small></h2>
+    <h2 id="docTitle">Release <small>Please read</small></h2>
     <div class="card"><div class="legal" id="legal"></div></div>
 
     <h2 id="sigTitle">Signature</h2>
-    <div class="card">
-      <div class="sigwrap"><canvas id="sig"></canvas><div class="sigline"></div><div class="sigx">×</div><div class="sighint" id="sighint">Sign here with your finger or Apple Pencil</div></div>
-      <div class="sigfoot"><span class="who" id="sigWho"></span><button class="btn ml" id="clear" type="button">Clear</button></div>
+    <div class="card" id="pad1">
+      <div class="sigwrap"><canvas></canvas><div class="sigline"></div><div class="sigx">×</div><div class="sighint">Sign here with your finger or Apple Pencil</div></div>
+      <div class="sigfoot"><span class="who" id="sigWho"></span><button class="btn ml clr" type="button">Clear</button></div>
+    </div>
+    <div id="snapSig" hidden>
+      <h2>For SNAP360</h2>
+      <div class="card"><div class="grid"><label class="f"><span>Name <i>*</i></span><input id="snapName" value="Tom De Backer" autocomplete="off"></label><label class="f"><span>Title</span><input id="snapTitle" value="Chief Operating Officer" autocomplete="off"></label></div></div>
+      <div class="card" id="pad2" style="margin-top:12px">
+        <div class="sigwrap"><canvas></canvas><div class="sigline"></div><div class="sigx">×</div><div class="sighint">SNAP360 signs here</div></div>
+        <div class="sigfoot"><span class="who">DE BACKER LLC dba SNAP360</span><button class="btn ml clr" type="button">Clear</button></div>
+      </div>
     </div>
 
     <div class="card" style="margin-top:14px">
-      <label class="tick" id="agreeRow"><input type="checkbox" id="agree"><span>I have read this release, I agree to it, and I agree to sign it electronically.</span></label>
+      <label class="tick" id="agreeRow"><input type="checkbox" id="agree"><span id="agreeTxt">I have read this release, I agree to it, and I agree to sign it electronically.</span></label>
       <label class="tick"><input type="checkbox" id="copy" checked><span>Email me a copy (to the email address above).</span></label>
     </div>
 
@@ -125,14 +134,16 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
   var API = "https://notify.snap360us.com/release";
   var q = new URLSearchParams(location.search);
   var pid = (q.get("p") || "").toLowerCase();
-  var type = q.get("type") === "location" ? "location" : "talent";
+  var type = ["location", "agreement"].indexOf(q.get("type")) !== -1 ? q.get("type") : "talent";
   var project = null, lastPdf = null, lastName = "";
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
+  var TITLE = { talent: "Talent release", location: "Location release", agreement: "Spec agreement" };
   var FIELDS = {
     talent: [["name", "Full name", true, "text", "name"], ["role", "Role on camera", false, "text", "", "e.g. Co-owner, Brewmaster, Guest"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"], ["guardian", "Parent / guardian full name", true, "text", "", "", "minor"]],
+    agreement: [["name", "Your full name", true, "text", "name"], ["title", "Your title", false, "text", "", "e.g. Owner, Co-owner"], ["business", "Business", true, "text", "organization"], ["email", "Email", false, "email", "email"], ["deliverables", "Delivered at no cost", true, "area"], ["usage", "Client may use them for", true, "area"]],
     location: [["name", "Your full name", true, "text", "name"], ["title", "Your title", false, "text", "", "e.g. Owner, General manager"], ["business", "Business / property name", true, "text", "organization"], ["address", "Property address", true, "text", "street-address"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"]]
   };
 
@@ -160,27 +171,37 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     type = t;
     history.replaceState(null, "", "?p=" + encodeURIComponent(pid) + "&type=" + t);
     document.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-type") === t ? "true" : "false"); });
-    $("h1").textContent = t === "location" ? "Location release" : "Talent release";
-    document.title = $("h1").textContent + " · SNAP360";
-    $("detailsTitle").textContent = t === "location" ? "Property & signer" : "Your details";
+    $("h1").textContent = TITLE[t];
+    document.title = TITLE[t] + " · SNAP360";
+    $("detailsTitle").textContent = t === "location" ? "Property & signer" : t === "agreement" ? "Client & signer" : "Your details";
+    $("docTitle").innerHTML = (t === "agreement" ? "Agreement" : "Release") + " <small>Please read</small>";
+    $("agreeTxt").textContent = "I have read this " + (t === "agreement" ? "agreement" : "release") + ", I agree to it, and I agree to sign it electronically.";
+    $("snapSig").hidden = t !== "agreement";
+    $("submit").textContent = t === "agreement" ? "Sign & save agreement" : "Sign & save release";
     $("minorRow").hidden = t !== "talent";
     $("fields").innerHTML = FIELDS[t].map(function(f){
-      var pre = t === "location" ? ({ business: project.client || "", address: project.address || project.location || "" })[f[0]] || "" : "";
-      return '<label class="f' + (f[0] === "address" ? " full" : "") + '"' + (f[6] ? ' data-show="' + f[6] + '"' : "") + "><span>" + esc(f[1]) + (f[2] ? " <i>*</i>" : "") + '</span><input name="' + f[0] + '" type="' + f[3] + '"' + (f[4] ? ' autocomplete="' + f[4] + '"' : ' autocomplete="off"') + (f[5] ? ' placeholder="' + esc(f[5]) + '"' : "") + ' value="' + esc(pre) + '" autocapitalize="' + (f[3] === "text" ? "words" : "off") + '"></label>';
+      var sp = project.spec || {};
+      var pre = t === "talent" ? "" : ({ business: project.client || "", address: project.address || project.location || "", deliverables: sp.deliverables || "", usage: sp.usage || "" })[f[0]] || "";
+      var full = f[0] === "address" || f[3] === "area";
+      var input = f[3] === "area"
+        ? '<textarea name="' + f[0] + '" rows="2">' + esc(pre) + "</textarea>"
+        : '<input name="' + f[0] + '" type="' + f[3] + '"' + (f[4] ? ' autocomplete="' + f[4] + '"' : ' autocomplete="off"') + (f[5] ? ' placeholder="' + esc(f[5]) + '"' : "") + ' value="' + esc(pre) + '" autocapitalize="' + (f[3] === "text" ? "words" : "off") + '">';
+      return '<label class="f' + (full ? " full" : "") + '"' + (f[6] ? ' data-show="' + f[6] + '"' : "") + "><span>" + esc(f[1]) + (f[2] ? " <i>*</i>" : "") + "</span>" + input + "</label>";
     }).join("");
-    minorUi(); legal(); clearSig();
+    minorUi(); legal(); pads.forEach(function(p){ p.clear(); });
   }
 
-  function val(n){ var el = document.querySelector('#fields [name="' + n + '"]'); return el ? el.value.trim() : ""; }
+  function val(n){ var el = document.querySelector('#fields [name="' + n + '"]'); return el ? el.value.trim().replace(/\s*\n\s*/g, " ") : ""; }
   function isMinor(){ return type === "talent" && $("minor").checked; }
   function minorUi(){
     document.querySelectorAll('[data-show="minor"]').forEach(function(el){ el.hidden = !isMinor(); });
     var signer = signerName();
-    $("sigTitle").textContent = isMinor() ? "Parent / guardian signature" : "Signature";
+    $("sigTitle").textContent = isMinor() ? "Parent / guardian signature" : type === "agreement" ? "For " + (val("business") || "the client") : "Signature";
     $("sigWho").textContent = signer ? "Signed by " + signer : "";
   }
   function signerName(){ return isMinor() ? val("guardian") : val("name"); }
   $("minor").onchange = function(){ minorUi(); legal(); };
+  $("snapName").oninput = function(){ this.classList.remove("bad"); };
   $("fields").addEventListener("input", function(e){ e.target.classList.remove("bad"); minorUi(); legal(); });
 
   // ---------- Release text ----------
@@ -188,6 +209,19 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     var co = "DE BACKER LLC, doing business as SNAP360 (“SNAP360”)";
     var client = project.client || project.title;
     var where = project.location || "the shoot location";
+    if (type === "agreement") {
+      var cb = val("business") || "[business]", cw = val("name") || "[name]", ct = val("title");
+      return [
+        ["", "This agreement is between " + co + " and " + cb + " (the \u201cClient\u201d), signed by " + cw + (ct ? ", " + ct : "") + "."],
+        ["The shoot. ", "SNAP360 films a spec shoot at the Client\u2019s location on " + dateTxt() + ", at no cost to the Client. The Client has no obligation to buy anything."],
+        ["Delivered at no cost. ", "SNAP360 delivers: " + (val("deliverables") || "[deliverables]") + ". The Client may use these finished pieces for " + (val("usage") || "[usage]") + ", worldwide and without time limit. This license is non-exclusive and may not be sold or sublicensed."],
+        ["Everything else. ", "All other footage, photos, raw files and edits, including any additional spots shown as previews, remain the property of SNAP360. They are available to the Client as a paid package under a separate agreement. Previews may not be published."],
+        ["Ownership. ", "SNAP360 owns the copyright in all footage and edits made during this shoot."],
+        ["Portfolio. ", "SNAP360 may use the footage, the finished pieces and the Client\u2019s name and logo in its portfolio, website, social media and sales materials, also after this agreement ends."],
+        ["People and location. ", "SNAP360 collects signed releases from the people it films. The Client confirms it may give SNAP360 access to the location for the shoot."],
+        ["", "This agreement is governed by the laws of the State of California. Both parties agree that electronic signatures have the same effect as handwritten signatures."]
+      ];
+    }
     if (type === "location") {
       var biz = val("business") || "[business]", addr = val("address") || "[address]", who = val("name") || "[name]", title = val("title");
       return [
@@ -212,50 +246,55 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     return p;
   }
   function legal(){
-    $("legal").innerHTML = "<h3>" + (type === "location" ? "Location release" : "Talent release") + "</h3>" + paragraphs().map(function(p){ return "<p>" + (p[0] ? "<b>" + esc(p[0]) + "</b>" : "") + esc(p[1]) + "</p>"; }).join("");
+    $("legal").innerHTML = "<h3>" + TITLE[type] + "</h3>" + paragraphs().map(function(p){ return "<p>" + (p[0] ? "<b>" + esc(p[0]) + "</b>" : "") + esc(p[1]) + "</p>"; }).join("");
   }
 
-  // ---------- Signature pad ----------
-  var cv = $("sig"), ctx = cv.getContext("2d"), drawing = false, strokes = 0, pts = [];
-  function sizeCanvas(){
-    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
-    var keep = strokes ? cv.toDataURL() : null;
-    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2.6;
-    if (keep) { var im = new Image(); im.onload = function(){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(im, 0, 0, cv.width, cv.height); ctx.restore(); }; im.src = keep; }
-  }
-  function pos(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || .5 }; }
-  cv.addEventListener("pointerdown", function(e){ e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; pts = [pos(e)]; $("sighint").hidden = true; ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, 1.2, 0, Math.PI * 2); ctx.fillStyle = "#111"; ctx.fill(); });
-  cv.addEventListener("pointermove", function(e){
-    if (!drawing) return; e.preventDefault();
-    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    evs.forEach(function(ev){
-      pts.push(pos(ev));
-      if (pts.length < 3) return;
-      var a = pts[pts.length - 3], b = pts[pts.length - 2], c = pts[pts.length - 1];
-      ctx.lineWidth = e.pointerType === "pen" ? 1.4 + b.p * 2.4 : 2.6;
-      ctx.beginPath(); ctx.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); ctx.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2); ctx.stroke();
+  // ---------- Signature pads ----------
+  function makePad(card){
+    var cv = card.querySelector("canvas"), ctx = cv.getContext("2d"), hint = card.querySelector(".sighint");
+    var drawing = false, pts = [], pad = { strokes: 0, card: card };
+    function size(){
+      var r = cv.getBoundingClientRect(); if (!r.width) return;
+      var d = window.devicePixelRatio || 1;
+      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111"; ctx.fillStyle = "#111";
+    }
+    function pos(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || .5 }; }
+    cv.addEventListener("pointerdown", function(e){
+      e.preventDefault(); if (cv.width < 10) size();
+      cv.setPointerCapture(e.pointerId); drawing = true; pts = [pos(e)]; hint.hidden = true;
+      ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, 1.2, 0, Math.PI * 2); ctx.fill();
     });
-  });
-  function end(){ if (drawing) { drawing = false; strokes++; $("sig").closest(".card").style.boxShadow = ""; } }
-  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("pointerleave", end);
-  function clearSig(){ strokes = 0; sizeCanvas(); ctx.clearRect(0, 0, cv.width, cv.height); $("sighint").hidden = false; }
-  $("clear").onclick = clearSig;
-  window.addEventListener("resize", function(){ if (!strokes) sizeCanvas(); });
-  sizeCanvas();
-
-  function sigImage(){
-    // Bijsnijden tot de handtekening, op wit, max 900 px breed (kleine pdf)
-    var w = cv.width, h = cv.height, data = ctx.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0;
-    for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) if (data[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    if (x1 <= x0) return null;
-    var pad = 12; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w, x1 + pad); y1 = Math.min(h, y1 + pad);
-    var sw = x1 - x0, sh = y1 - y0, sc = Math.min(1, 900 / sw), o = document.createElement("canvas");
-    o.width = Math.round(sw * sc); o.height = Math.round(sh * sc);
-    var oc = o.getContext("2d"); oc.fillStyle = "#fff"; oc.fillRect(0, 0, o.width, o.height); oc.drawImage(cv, x0, y0, sw, sh, 0, 0, o.width, o.height);
-    return { url: o.toDataURL("image/jpeg", .9), w: o.width, h: o.height };
+    cv.addEventListener("pointermove", function(e){
+      if (!drawing) return; e.preventDefault();
+      (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(function(ev){
+        pts.push(pos(ev)); if (pts.length < 3) return;
+        var a = pts[pts.length - 3], b = pts[pts.length - 2], c = pts[pts.length - 1];
+        ctx.lineWidth = e.pointerType === "pen" ? 1.4 + b.p * 2.4 : 2.6;
+        ctx.beginPath(); ctx.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); ctx.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2); ctx.stroke();
+      });
+    });
+    function end(){ if (drawing) { drawing = false; pad.strokes++; card.style.boxShadow = ""; } }
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("pointerleave", end);
+    pad.clear = function(){ pad.strokes = 0; size(); ctx.clearRect(0, 0, cv.width, cv.height); hint.hidden = false; };
+    card.querySelector(".clr").onclick = pad.clear;
+    window.addEventListener("resize", function(){ if (!pad.strokes) size(); });
+    pad.image = function(){
+      // Bijsnijden tot de handtekening, op wit, max 900 px breed (kleine pdf)
+      if (!pad.strokes) return null;
+      var w = cv.width, h = cv.height, data = ctx.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0;
+      for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) if (data[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 <= x0) return null;
+      var m = 12; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w, x1 + m); y1 = Math.min(h, y1 + m);
+      var sw = x1 - x0, sh = y1 - y0, sc = Math.min(1, 900 / sw), o = document.createElement("canvas");
+      o.width = Math.round(sw * sc); o.height = Math.round(sh * sc);
+      var oc = o.getContext("2d"); oc.fillStyle = "#fff"; oc.fillRect(0, 0, o.width, o.height); oc.drawImage(cv, x0, y0, sw, sh, 0, 0, o.width, o.height);
+      return { url: o.toDataURL("image/jpeg", .9), w: o.width, h: o.height };
+    };
+    size();
+    return pad;
   }
+  var pads = [makePad($("pad1")), makePad($("pad2"))];
 
   // ---------- Logo for the PDF ----------
   var logoData = null;
@@ -271,18 +310,23 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
       if (need && !el.value.trim()) { el.classList.add("bad"); missing.push(f[1]); }
       if (f[3] === "email" && el.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) { el.classList.add("bad"); missing.push("a valid email"); }
     });
-    var sig = strokes ? sigImage() : null;
-    if (!sig) { missing.push("a signature"); $("sig").closest(".card").style.boxShadow = "0 0 0 1px var(--warn)"; }
+    var sig = pads[0].image(), sig2 = null;
+    if (!sig) { missing.push("a signature"); pads[0].card.style.boxShadow = "0 0 0 1px var(--warn)"; }
+    if (type === "agreement") {
+      sig2 = pads[1].image();
+      if (!$("snapName").value.trim()) { $("snapName").classList.add("bad"); missing.push("SNAP360 signer name"); }
+      if (!sig2) { missing.push("the SNAP360 signature"); pads[1].card.style.boxShadow = "0 0 0 1px var(--warn)"; }
+    }
     if (!$("agree").checked) { missing.push("agreement"); $("agreeRow").classList.add("bad"); } else $("agreeRow").classList.remove("bad");
     if (missing.length) { $("err").textContent = "Please add: " + missing.join(", ") + "."; return; }
 
     $("submit").disabled = true; $("submit").textContent = "Saving…";
     var signedAt = new Date(), id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2, 10));
-    var pdf = buildPdf(sig, signedAt, id);
+    var pdf = buildPdf(sig, signedAt, id, sig2);
     var b64 = pdf.output("datauristring").split(",")[1];
-    var fname = (type === "location" ? "Location" : "Talent") + "-release-" + (val("name").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "release") + "-" + signedAt.toISOString().slice(0, 10) + ".pdf";
+    var fname = { talent: "Talent-release-", location: "Location-release-", agreement: "Spec-agreement-" }[type] + ((type === "agreement" ? val("business") : val("name")).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "release") + "-" + signedAt.toISOString().slice(0, 10) + ".pdf";
     lastPdf = { blob: pdf.output("blob"), name: fname }; lastName = val("name");
-    var payload = { id: id, project: pid, projectTitle: project.title, type: type, name: val("name"), role: type === "location" ? [val("title"), val("business")].filter(Boolean).join(", ") : val("role"), email: val("email"), signedAt: signedAt.toISOString(), sendCopy: $("copy").checked, pdf: b64 };
+    var payload = { id: id, project: pid, projectTitle: project.title, type: type, name: val("name"), role: type === "talent" ? val("role") : [val("title"), val("business")].filter(Boolean).join(", "), email: val("email"), signedAt: signedAt.toISOString(), sendCopy: $("copy").checked, pdf: b64 };
     upload(payload).then(function(ok){
       if (!ok) queue(payload);
       showDone(ok, payload);
@@ -308,9 +352,9 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     $("formView").hidden = true; $("doneView").hidden = false; window.scrollTo(0, 0);
     var copy = payload.sendCopy && payload.email ? " A copy is on its way to " + payload.email + "." : "";
     $("doneMsg").textContent = ok
-      ? "The " + (type === "location" ? "location" : "talent") + " release for " + lastName + " is signed and saved." + copy
-      : "The release for " + lastName + " is signed and stored on this iPad. It uploads automatically when there's a connection" + (payload.sendCopy && payload.email ? ", and then the copy is emailed." : ".");
-    $("submit").disabled = false; $("submit").textContent = "Sign & save release";
+      ? "The " + TITLE[type].toLowerCase() + " for " + lastName + " is signed and saved." + copy
+      : "The " + TITLE[type].toLowerCase() + " for " + lastName + " is signed and stored on this iPad. It uploads automatically when there's a connection" + (payload.sendCopy && payload.email ? ", and then the copy is emailed." : ".");
+    $("submit").disabled = false; $("submit").textContent = type === "agreement" ? "Sign & save agreement" : "Sign & save release";
   }
   $("dl").onclick = function(){
     if (!lastPdf) return;
@@ -328,10 +372,10 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
   };
 
   // ---------- PDF ----------
-  function buildPdf(sig, signedAt, id){
+  function buildPdf(sig, signedAt, id, sig2){
     var J = window.jspdf.jsPDF, doc = new J({ unit: "pt", format: "letter" });
     var W = 612, H = 792, M = 54, y = 0, gold = [221, 154, 62];
-    doc.setProperties({ title: (type === "location" ? "Location" : "Talent") + " release — " + val("name"), author: "SNAP360", creator: "snapwithus360.com" });
+    doc.setProperties({ title: TITLE[type] + " — " + val("name"), author: "SNAP360", creator: "snapwithus360.com" });
     function header(){
       doc.setFillColor(0, 0, 0); doc.rect(0, 0, W, 64, "F");
       if (logoData) { var lh = 24, lw = lh * logoData.w / logoData.h; doc.addImage(logoData.url, "JPEG", M, 20, lw, lh); }
@@ -348,7 +392,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     }
     header();
     doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "bold"); doc.setFontSize(22);
-    doc.text((type === "location" ? "LOCATION RELEASE" : "TALENT RELEASE"), M, y); y += 18;
+    doc.text(TITLE[type].toUpperCase(), M, y); y += 18;
     doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(90, 90, 90);
     doc.text([project.title, dateTxt(), project.location].filter(Boolean).join("  ·  "), M, y); y += 26;
 
@@ -373,7 +417,9 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     });
 
     // Gegevens
-    var rows = type === "location"
+    var rows = type === "agreement"
+      ? [["Client", val("business")], ["Signed by", val("name")], ["Title", val("title")], ["Email", val("email")]]
+      : type === "location"
       ? [["Name", val("name")], ["Title", val("title")], ["Business / property", val("business")], ["Property address", val("address")], ["Email", val("email")], ["Phone", val("phone")]]
       : [["Name", val("name")], ["Role on camera", val("role")], ["Email", val("email")], ["Phone", val("phone")]].concat(isMinor() ? [["Under 18", "Yes"], ["Parent / guardian", val("guardian")]] : []);
     rows = rows.filter(function(r){ return r[1]; });
@@ -385,19 +431,30 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
       doc.setFontSize(10.5); doc.setTextColor(20, 20, 20); doc.text(doc.splitTextToSize(r[1], W - 2 * M - 140)[0], M + 140, y); y += 18;
     });
 
-    // Handtekening
-    var sh = 70, sw = Math.min(240, sh * sig.w / sig.h); if (sw === 240) sh = 240 * sig.h / sig.w;
-    need(sh + 80);
-    y += 14;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(gold[0] - 40, gold[1] - 40, gold[2] - 30);
-    doc.text(isMinor() ? "SIGNATURE OF PARENT / GUARDIAN" : "SIGNATURE", M, y); y += 8;
-    doc.addImage(sig.url, "JPEG", M, y, sw, sh); y += sh + 4;
-    doc.setDrawColor(60, 60, 60); doc.setLineWidth(.6); doc.line(M, y, M + 260, y); y += 14;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(20, 20, 20); doc.text(signerName(), M, y); y += 14;
-    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90, 90, 90);
-    doc.text("Signed electronically on " + signedAt.toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) + (tz ? " (" + tz + ")" : ""), M, y); y += 12;
-    doc.text("For DE BACKER LLC dba SNAP360 · snapwithus360.com", M, y);
+    // Handtekening(en)
+    var tzn = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    var when = "Signed electronically on " + signedAt.toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) + (tzn ? " (" + tzn + ")" : "");
+    function sigBlock(img, label, name, line2, x, top){
+      var sh = 60, sw = Math.min(220, sh * img.w / img.h); if (sw === 220) sh = 220 * img.h / img.w;
+      var yy = top;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(gold[0] - 40, gold[1] - 40, gold[2] - 30); doc.text(label, x, yy); yy += 8;
+      doc.addImage(img.url, "JPEG", x, yy + (60 - sh), sw, sh); yy += 64;
+      doc.setDrawColor(60, 60, 60); doc.setLineWidth(.6); doc.line(x, yy, x + 230, yy); yy += 14;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(20, 20, 20); doc.text(name, x, yy); yy += 13;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+      doc.splitTextToSize(line2, 240).forEach(function(l){ doc.text(l, x, yy); yy += 11; });
+      return yy;
+    }
+    need(150); y += 14;
+    if (type === "agreement") {
+      var cl = sigBlock(sig, "FOR THE CLIENT", val("name"), [val("title"), val("business")].filter(Boolean).join(", "), M, y);
+      var sn = sigBlock(sig2, "FOR SNAP360", $("snapName").value.trim(), [$("snapTitle").value.trim(), "DE BACKER LLC dba SNAP360"].filter(Boolean).join(", "), M + 262, y);
+      y = Math.max(cl, sn) + 6;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90); doc.text(when, M, y);
+    } else {
+      y = sigBlock(sig, isMinor() ? "SIGNATURE OF PARENT / GUARDIAN" : "SIGNATURE", signerName(), when, M, y);
+      doc.text("For DE BACKER LLC dba SNAP360 · snapwithus360.com", M, y);
+    }
     footer();
     return doc;
   }

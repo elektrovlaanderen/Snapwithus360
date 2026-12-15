@@ -342,7 +342,7 @@ h1 span{color:var(--gold)}
     return list.map(function (r) {
       var tz = "America/Los_Angeles", u = "/api/release?key=" + encodeURIComponent(r.key);
       return '<div class="item"><div class="when"><div class="d">' + esc(fmt(r.signedAt, tz, { day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(r.signedAt, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + esc(fmt(r.signedAt, tz, { year: "numeric" })) + "</div></div>" +
-        '<div class="who"><div><span class="badge b-type">' + (r.type === "location" ? "Location release" : "Talent release") + '</span><span class="badge b-region">' + esc(r.projectTitle || r.project) + '</span></div><div class="n" style="margin-top:6px">' + esc(r.name || "(geen naam)") + "</div>" +
+        '<div class="who"><div><span class="badge b-type">' + ({ location: "Location release", agreement: "Spec agreement" }[r.type] || "Talent release") + '</span><span class="badge b-region">' + esc(r.projectTitle || r.project) + '</span></div><div class="n" style="margin-top:6px">' + esc(r.name || "(geen naam)") + "</div>" +
         '<div class="meta">' + (r.role ? "<span>" + esc(r.role) + "</span>" : "") + contact(r) + "</div></div>" +
         '<div class="acts"><a class="btn gold" target="_blank" rel="noopener" href="' + u + '">PDF openen</a><a class="btn" href="' + u + '&dl=1">Download</a></div></div>';
     }).join("");
