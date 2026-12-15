@@ -19,3 +19,16 @@ de vinkjes op het toestel en stuurt ze door zodra er weer netwerk is.
 
 Nieuwe shoot: voeg `projects/<id>.json` toe en zet de shoot in `projects.json`.
 Huisstijl: zwart, goud #DD9A3E, Bebas Neue + Outfit, logo uit /Assets/logo.
+
+## Releases (iPad)
+
+`release.html?p=<id>&type=talent|location` – de persoon vult zijn gegevens in, leest de release
+en tekent met vinger of Apple Pencil. De pagina maakt zelf de pdf (jsPDF in `vendor/`, MIT) en
+stuurt die naar de worker (`POST /release`). Die bewaart hem in R2 onder
+`releases/<project>/<datum>/<id>.pdf` en mailt een kopie naar OWNER_EMAIL en, indien gevraagd,
+naar de ondertekenaar. Zonder verbinding blijft de release op de iPad staan en wordt hij later
+automatisch verstuurd. Bekijken/downloaden: admin-dashboard → tab Releases (achter Cloudflare
+Access). De worker kan releases enkel opslaan, niet teruggeven.
+
+De teksten (talent/location) staan in `release.html` (functie `paragraphs`). Laat ze nakijken
+door een advocaat voor je ze breed gebruikt.

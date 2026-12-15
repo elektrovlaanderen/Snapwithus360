@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Release · SNAP360</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#DD9A3E;--black:#000;--dark:#0D0D0D;--dark2:#131313;--white:#fff;--border:#1E1E1E;--muted:rgba(255,255,255,.45);--soft:rgba(255,255,255,.72);--ok:#6FBF73;--warn:#E5734A;--r:3px;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--black);color:var(--white);font:400 16px/1.55 Outfit,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 40px)}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+.bar1{display:flex;align-items:center;gap:12px;padding:14px 0 0}
+.back{color:var(--muted);text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:6px 0}
+.logo{margin-left:auto;height:20px;display:block}
+.label{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:10px;margin-top:22px}
+.label::before{content:"";width:22px;height:1px;background:var(--gold)}
+h1{font:400 clamp(44px,8vw,64px)/.92 'Bebas Neue',sans-serif;letter-spacing:.02em;margin:10px 0 6px}
+.meta{color:var(--muted);font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);margin:22px 0 4px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--muted);font:600 12px Outfit,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:11px 18px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#000}
+.pending{margin-top:16px;padding:10px 14px;border:1px solid var(--warn);color:var(--warn);border-radius:var(--r);font-size:14px;display:none}
+h2{font:400 28px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;margin:34px 0 12px}
+h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted);margin-left:8px;text-transform:uppercase}
+.card{background:var(--dark);border:1px solid var(--border);border-radius:var(--r)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px}
+@media (max-width:620px){.grid{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.full{grid-column:1/-1}
+.f span{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.f span i{color:var(--gold);font-style:normal}
+.f input{background:var(--black);border:1px solid var(--border);border-radius:var(--r);color:var(--white);font:400 17px Outfit,sans-serif;padding:13px 14px;width:100%}
+.f input:focus{outline:none;border-color:var(--gold)}
+.f input.bad{border-color:var(--warn)}
+.tick{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;cursor:pointer}
+.tick+.tick{border-top:1px solid var(--border)}
+.tick input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:1px 0 0;border:1.5px solid rgba(255,255,255,.35);border-radius:var(--r);display:grid;place-items:center;background:transparent;cursor:pointer}
+.tick input:checked{background:var(--gold);border-color:var(--gold)}
+.tick input:checked::after{content:"";width:6px;height:12px;border:solid #000;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.tick.bad{box-shadow:inset 3px 0 0 var(--warn)}
+.legal{padding:20px 22px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;border-top:2px solid var(--gold)}
+.legal h3{font:400 22px 'Bebas Neue',sans-serif;letter-spacing:.05em;margin:0 0 10px}
+.legal p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.legal p b{color:var(--white);font-weight:600}
+.sigwrap{position:relative;padding:14px}
+.sigwrap canvas{display:block;width:100%;height:240px;background:#fff;border-radius:var(--r);touch-action:none;cursor:crosshair}
+.sigline{position:absolute;left:44px;right:44px;bottom:66px;border-top:1px solid #bbb;pointer-events:none}
+.sigx{position:absolute;left:26px;bottom:70px;color:#999;font:400 24px Outfit,sans-serif;pointer-events:none}
+.sighint{position:absolute;inset:14px;display:grid;place-items:center;color:#aaa;font-size:15px;pointer-events:none}
+.sigfoot{display:flex;align-items:center;gap:10px;padding:0 14px 14px}
+.sigfoot .who{color:var(--soft);font-size:14px}
+.btn{background:transparent;border:1px solid var(--border);color:var(--soft);border-radius:var(--r);padding:10px 16px;font:600 11px Outfit,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#000}
+.btn.big{padding:18px 26px;font-size:13px;width:100%;margin-top:26px}
+.btn:disabled{opacity:.5}
+.ml{margin-left:auto}
+.err{color:var(--warn);font-size:14px;margin-top:12px;min-height:20px}
+.done{text-align:center;padding:60px 0 20px}
+.done .ty{font:400 clamp(54px,10vw,84px)/.9 'Bebas Neue',sans-serif;letter-spacing:.02em;margin:14px 0}
+.done p{color:var(--soft);max-width:460px;margin:0 auto 8px}
+.done .acts{display:grid;gap:10px;max-width:420px;margin:28px auto 0}
+.check{width:64px;height:64px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin:0 auto}
+.check::after{content:"";width:14px;height:26px;border:solid #000;border-width:0 4px 4px 0;transform:translateY(-3px) rotate(45deg)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar1"><a class="back" id="back" href="./">← Shoot plan</a><img class="logo" src="/Assets/logo/logo-nav.png" alt="SNAP360"></div>
+
+  <div id="formView">
+    <div class="label" id="eyebrow">Release</div>
+    <h1 id="h1">Release</h1>
+    <div class="meta" id="meta"></div>
+    <div class="seg" role="group"><button data-type="talent" aria-pressed="true">Talent release</button><button data-type="location" aria-pressed="false">Location release</button></div>
+    <div class="pending" id="pending"></div>
+
+    <h2 id="detailsTitle">Your details</h2>
+    <div class="card"><div class="grid" id="fields"></div>
+      <label class="tick" id="minorRow"><input type="checkbox" id="minor"><span>The person on camera is <b>under 18</b> — a parent or legal guardian signs.</span></label>
+    </div>
+
+    <h2>Release <small>Please read</small></h2>
+    <div class="card"><div class="legal" id="legal"></div></div>
+
+    <h2 id="sigTitle">Signature</h2>
+    <div class="card">
+      <div class="sigwrap"><canvas id="sig"></canvas><div class="sigline"></div><div class="sigx">×</div><div class="sighint" id="sighint">Sign here with your finger or Apple Pencil</div></div>
+      <div class="sigfoot"><span class="who" id="sigWho"></span><button class="btn ml" id="clear" type="button">Clear</button></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <label class="tick" id="agreeRow"><input type="checkbox" id="agree"><span>I have read this release, I agree to it, and I agree to sign it electronically.</span></label>
+      <label class="tick"><input type="checkbox" id="copy" checked><span>Email me a copy (to the email address above).</span></label>
+    </div>
+
+    <button class="btn gold big" id="submit">Sign &amp; save release</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="doneView" hidden>
+    <div class="done">
+      <div class="check"></div>
+      <div class="ty">Thank you!</div>
+      <p id="doneMsg"></p>
+      <div class="acts">
+        <button class="btn gold big" id="next" style="margin-top:0">Next person</button>
+        <button class="btn" id="dl">Download PDF</button>
+        <a class="btn" id="toPlan" href="./">Back to shoot plan</a>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  var API = "https://notify.snap360us.com/release";
+  var q = new URLSearchParams(location.search);
+  var pid = (q.get("p") || "").toLowerCase();
+  var type = q.get("type") === "location" ? "location" : "talent";
+  var project = null, lastPdf = null, lastName = "";
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  var FIELDS = {
+    talent: [["name", "Full name", true, "text", "name"], ["role", "Role on camera", false, "text", "", "e.g. Co-owner, Brewmaster, Guest"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"], ["guardian", "Parent / guardian full name", true, "text", "", "", "minor"]],
+    location: [["name", "Your full name", true, "text", "name"], ["title", "Your title", false, "text", "", "e.g. Owner, General manager"], ["business", "Business / property name", true, "text", "organization"], ["address", "Property address", true, "text", "street-address"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"]]
+  };
+
+  if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(pid)) { $("formView").innerHTML = '<p style="padding:60px 0;color:var(--muted)">No shoot selected. <a style="color:var(--gold)" href="./">Pick a shoot</a>.</p>'; return; }
+  $("back").href = $("toPlan").href = "project.html?p=" + encodeURIComponent(pid) + "#releases";
+
+  fetch("projects/" + pid + ".json", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(p){
+    project = p; ls("release:project:" + pid, JSON.stringify(p)); start();
+  }).catch(function(){
+    try { project = JSON.parse(ls("release:project:" + pid) || "null"); } catch (e) {}
+    if (project) start(); else $("err").textContent = "Couldn't load the shoot.";
+  });
+
+  function dateTxt(){ return project.date ? new Date(project.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "the shoot date"; }
+
+  function start(){
+    $("eyebrow").textContent = project.title;
+    $("meta").textContent = [dateTxt(), project.location].filter(Boolean).join(" · ");
+    document.querySelectorAll(".seg button").forEach(function(b){ b.onclick = function(){ setType(b.getAttribute("data-type")); }; });
+    setType(type);
+    flushQueue();
+  }
+
+  function setType(t){
+    type = t;
+    history.replaceState(null, "", "?p=" + encodeURIComponent(pid) + "&type=" + t);
+    document.querySelectorAll(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-type") === t ? "true" : "false"); });
+    $("h1").textContent = t === "location" ? "Location release" : "Talent release";
+    document.title = $("h1").textContent + " · SNAP360";
+    $("detailsTitle").textContent = t === "location" ? "Property & signer" : "Your details";
+    $("minorRow").hidden = t !== "talent";
+    $("fields").innerHTML = FIELDS[t].map(function(f){
+      var pre = t === "location" ? ({ business: project.client || "", address: project.address || project.location || "" })[f[0]] || "" : "";
+      return '<label class="f' + (f[0] === "address" ? " full" : "") + '"' + (f[6] ? ' data-show="' + f[6] + '"' : "") + "><span>" + esc(f[1]) + (f[2] ? " <i>*</i>" : "") + '</span><input name="' + f[0] + '" type="' + f[3] + '"' + (f[4] ? ' autocomplete="' + f[4] + '"' : ' autocomplete="off"') + (f[5] ? ' placeholder="' + esc(f[5]) + '"' : "") + ' value="' + esc(pre) + '" autocapitalize="' + (f[3] === "text" ? "words" : "off") + '"></label>';
+    }).join("");
+    minorUi(); legal(); clearSig();
+  }
+
+  function val(n){ var el = document.querySelector('#fields [name="' + n + '"]'); return el ? el.value.trim() : ""; }
+  function isMinor(){ return type === "talent" && $("minor").checked; }
+  function minorUi(){
+    document.querySelectorAll('[data-show="minor"]').forEach(function(el){ el.hidden = !isMinor(); });
+    var signer = signerName();
+    $("sigTitle").textContent = isMinor() ? "Parent / guardian signature" : "Signature";
+    $("sigWho").textContent = signer ? "Signed by " + signer : "";
+  }
+  function signerName(){ return isMinor() ? val("guardian") : val("name"); }
+  $("minor").onchange = function(){ minorUi(); legal(); };
+  $("fields").addEventListener("input", function(e){ e.target.classList.remove("bad"); minorUi(); legal(); });
+
+  // ---------- Release text ----------
+  function paragraphs(){
+    var co = "DE BACKER LLC, doing business as SNAP360 (“SNAP360”)";
+    var client = project.client || project.title;
+    var where = project.location || "the shoot location";
+    if (type === "location") {
+      var biz = val("business") || "[business]", addr = val("address") || "[address]", who = val("name") || "[name]", title = val("title");
+      return [
+        ["", "I, " + who + (title ? ", " + title + " of " + biz : ", on behalf of " + biz) + ", confirm that I am authorized to grant permission for the property known as " + biz + ", located at " + addr + " (the “Property”)."],
+        ["Permission. ", "I grant " + co + " and its crew permission to enter the Property on " + dateTxt() + ", and on any agreed follow-up dates, with personnel and equipment to photograph and record video and audio, including indoor drone footage, and outdoor drone footage only where permitted by law."],
+        ["Use. ", "SNAP360, " + client + " and their successors, licensees and assigns may use the photographs and recordings of the Property, including its name, signage, logos, interiors, exteriors and products as they appear in the footage, in whole or in part, in any media now known or later developed, worldwide and without time limit, including social media, websites, advertising and SNAP360’s own portfolio, without further compensation."],
+        ["Care. ", "SNAP360 will take reasonable care of the Property and leave it in the condition it was found, except for normal wear."],
+        ["Release. ", "I release SNAP360 and the parties above from claims arising out of the permitted use of the footage, to the extent permitted by law. SNAP360 remains responsible for damage it causes to the Property."],
+        ["", "This release is governed by the laws of the State of California. I agree that my electronic signature has the same effect as a handwritten signature."]
+      ];
+    }
+    var name = val("name") || "[name]";
+    var p = [
+      ["", "I, " + name + ", grant " + co + ", its client " + client + ", and their successors, licensees and assigns (together, the “Released Parties”) the right to record, use, edit, reproduce, publish and distribute my name, image, likeness, voice, statements and biographical information as captured during the shoot on " + dateTxt() + " at " + where + " (the “Recordings”)."],
+      ["Use. ", "The Recordings may be used in whole or in part, in any media now known or later developed, worldwide and without time limit, including social media, websites, advertising, marketing and SNAP360’s own portfolio, without further compensation to me."],
+      ["Approval. ", "I understand that the Released Parties own the Recordings, and I waive any right to inspect or approve the finished material before it is used."],
+      ["Release. ", "I release the Released Parties from any claims arising out of the use of the Recordings as described here, including claims for invasion of privacy, right of publicity or defamation, to the extent permitted by law."]
+    ];
+    if (isMinor()) p.push(["Minor. ", "I, " + (val("guardian") || "[parent/guardian]") + ", am the parent or legal guardian of " + name + ", who is under 18. I have the authority to sign this release on their behalf and I agree to its terms for them and for myself."]);
+    else p.push(["Age. ", "I confirm that I am at least 18 years old and free to sign this release."]);
+    p.push(["", "This release is governed by the laws of the State of California. I agree that my electronic signature has the same effect as a handwritten signature."]);
+    return p;
+  }
+  function legal(){
+    $("legal").innerHTML = "<h3>" + (type === "location" ? "Location release" : "Talent release") + "</h3>" + paragraphs().map(function(p){ return "<p>" + (p[0] ? "<b>" + esc(p[0]) + "</b>" : "") + esc(p[1]) + "</p>"; }).join("");
+  }
+
+  // ---------- Signature pad ----------
+  var cv = $("sig"), ctx = cv.getContext("2d"), drawing = false, strokes = 0, pts = [];
+  function sizeCanvas(){
+    var r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    var keep = strokes ? cv.toDataURL() : null;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111"; ctx.lineWidth = 2.6;
+    if (keep) { var im = new Image(); im.onload = function(){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(im, 0, 0, cv.width, cv.height); ctx.restore(); }; im.src = keep; }
+  }
+  function pos(e){ var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, p: e.pressure || .5 }; }
+  cv.addEventListener("pointerdown", function(e){ e.preventDefault(); cv.setPointerCapture(e.pointerId); drawing = true; pts = [pos(e)]; $("sighint").hidden = true; ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, 1.2, 0, Math.PI * 2); ctx.fillStyle = "#111"; ctx.fill(); });
+  cv.addEventListener("pointermove", function(e){
+    if (!drawing) return; e.preventDefault();
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    evs.forEach(function(ev){
+      pts.push(pos(ev));
+      if (pts.length < 3) return;
+      var a = pts[pts.length - 3], b = pts[pts.length - 2], c = pts[pts.length - 1];
+      ctx.lineWidth = e.pointerType === "pen" ? 1.4 + b.p * 2.4 : 2.6;
+      ctx.beginPath(); ctx.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); ctx.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2); ctx.stroke();
+    });
+  });
+  function end(){ if (drawing) { drawing = false; strokes++; $("sig").closest(".card").style.boxShadow = ""; } }
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("pointerleave", end);
+  function clearSig(){ strokes = 0; sizeCanvas(); ctx.clearRect(0, 0, cv.width, cv.height); $("sighint").hidden = false; }
+  $("clear").onclick = clearSig;
+  window.addEventListener("resize", function(){ if (!strokes) sizeCanvas(); });
+  sizeCanvas();
+
+  function sigImage(){
+    // Bijsnijden tot de handtekening, op wit, max 900 px breed (kleine pdf)
+    var w = cv.width, h = cv.height, data = ctx.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (var y = 0; y < h; y += 2) for (var x = 0; x < w; x += 2) if (data[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0) return null;
+    var pad = 12; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w, x1 + pad); y1 = Math.min(h, y1 + pad);
+    var sw = x1 - x0, sh = y1 - y0, sc = Math.min(1, 900 / sw), o = document.createElement("canvas");
+    o.width = Math.round(sw * sc); o.height = Math.round(sh * sc);
+    var oc = o.getContext("2d"); oc.fillStyle = "#fff"; oc.fillRect(0, 0, o.width, o.height); oc.drawImage(cv, x0, y0, sw, sh, 0, 0, o.width, o.height);
+    return { url: o.toDataURL("image/jpeg", .9), w: o.width, h: o.height };
+  }
+
+  // ---------- Logo for the PDF ----------
+  var logoData = null;
+  (function(){ var im = new Image(); im.onload = function(){ var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; var x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0); logoData = { url: c.toDataURL("image/jpeg", .92), w: c.width, h: c.height }; }; im.src = "/Assets/logo/logo-nav.png"; })();
+
+  // ---------- Submit ----------
+  $("submit").onclick = function(){
+    $("err").textContent = "";
+    var missing = [];
+    FIELDS[type].forEach(function(f){
+      var el = document.querySelector('#fields [name="' + f[0] + '"]');
+      var need = f[2] && (!f[6] || isMinor());
+      if (need && !el.value.trim()) { el.classList.add("bad"); missing.push(f[1]); }
+      if (f[3] === "email" && el.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) { el.classList.add("bad"); missing.push("a valid email"); }
+    });
+    var sig = strokes ? sigImage() : null;
+    if (!sig) { missing.push("a signature"); $("sig").closest(".card").style.boxShadow = "0 0 0 1px var(--warn)"; }
+    if (!$("agree").checked) { missing.push("agreement"); $("agreeRow").classList.add("bad"); } else $("agreeRow").classList.remove("bad");
+    if (missing.length) { $("err").textContent = "Please add: " + missing.join(", ") + "."; return; }
+
+    $("submit").disabled = true; $("submit").textContent = "Saving…";
+    var signedAt = new Date(), id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2, 10));
+    var pdf = buildPdf(sig, signedAt, id);
+    var b64 = pdf.output("datauristring").split(",")[1];
+    var fname = (type === "location" ? "Location" : "Talent") + "-release-" + (val("name").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "release") + "-" + signedAt.toISOString().slice(0, 10) + ".pdf";
+    lastPdf = { blob: pdf.output("blob"), name: fname }; lastName = val("name");
+    var payload = { id: id, project: pid, projectTitle: project.title, type: type, name: val("name"), role: type === "location" ? [val("title"), val("business")].filter(Boolean).join(", ") : val("role"), email: val("email"), signedAt: signedAt.toISOString(), sendCopy: $("copy").checked, pdf: b64 };
+    upload(payload).then(function(ok){
+      if (!ok) queue(payload);
+      showDone(ok, payload);
+    });
+  };
+
+  function upload(payload){
+    return fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+  function getQueue(){ try { return JSON.parse(ls("release:queue") || "[]"); } catch (e) { return []; } }
+  function queue(p){ var qq = getQueue(); qq.push(p); ls("release:queue", JSON.stringify(qq)); showPending(); }
+  function showPending(){ var n = getQueue().length; $("pending").style.display = n ? "block" : "none"; $("pending").textContent = n ? n + " signed release" + (n > 1 ? "s are" : " is") + " waiting to upload. They upload automatically when this iPad is back online." : ""; }
+  function flushQueue(){
+    var qq = getQueue(); showPending(); if (!qq.length) return;
+    var p = qq[0];
+    upload(p).then(function(ok){ if (!ok) return; var rest = getQueue().filter(function(x){ return x.id !== p.id; }); ls("release:queue", JSON.stringify(rest)); showPending(); if (rest.length) flushQueue(); });
+  }
+  window.addEventListener("online", flushQueue);
+  setInterval(flushQueue, 30000);
+
+  function showDone(ok, payload){
+    $("formView").hidden = true; $("doneView").hidden = false; window.scrollTo(0, 0);
+    var copy = payload.sendCopy && payload.email ? " A copy is on its way to " + payload.email + "." : "";
+    $("doneMsg").textContent = ok
+      ? "The " + (type === "location" ? "location" : "talent") + " release for " + lastName + " is signed and saved." + copy
+      : "The release for " + lastName + " is signed and stored on this iPad. It uploads automatically when there's a connection" + (payload.sendCopy && payload.email ? ", and then the copy is emailed." : ".");
+    $("submit").disabled = false; $("submit").textContent = "Sign & save release";
+  }
+  $("dl").onclick = function(){
+    if (!lastPdf) return;
+    try {
+      var file = new File([lastPdf.blob], lastPdf.name, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Macintosh.*Mobile|Android/i.test(navigator.userAgent + (navigator.maxTouchPoints > 1 ? " Mobile" : ""))) { navigator.share({ files: [file], title: lastPdf.name }).catch(function(){}); return; }
+    } catch (e) {}
+    var a = document.createElement("a"); a.href = URL.createObjectURL(lastPdf.blob); a.download = lastPdf.name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  };
+  $("next").onclick = function(){
+    $("doneView").hidden = true; $("formView").hidden = false;
+    $("minor").checked = false; $("agree").checked = false; $("copy").checked = true;
+    setType(type); window.scrollTo(0, 0);
+    var first = document.querySelector("#fields input"); if (first) first.focus();
+  };
+
+  // ---------- PDF ----------
+  function buildPdf(sig, signedAt, id){
+    var J = window.jspdf.jsPDF, doc = new J({ unit: "pt", format: "letter" });
+    var W = 612, H = 792, M = 54, y = 0, gold = [221, 154, 62];
+    doc.setProperties({ title: (type === "location" ? "Location" : "Talent") + " release — " + val("name"), author: "SNAP360", creator: "snapwithus360.com" });
+    function header(){
+      doc.setFillColor(0, 0, 0); doc.rect(0, 0, W, 64, "F");
+      if (logoData) { var lh = 24, lw = lh * logoData.w / logoData.h; doc.addImage(logoData.url, "JPEG", M, 20, lw, lh); }
+      else { doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.text("SNAP", M, 40); doc.setTextColor(gold[0], gold[1], gold[2]); doc.text("360", M + 58, 34); }
+      doc.setTextColor(gold[0], gold[1], gold[2]); doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.text("VISUAL MEDIA COMPANY", W - M, 37, { align: "right" });
+      doc.setFillColor(gold[0], gold[1], gold[2]); doc.rect(0, 64, W, 2, "F");
+      y = 100;
+    }
+    function need(h){ if (y + h > H - 60) { footer(); doc.addPage(); header(); } }
+    function footer(){
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(140, 140, 140);
+      doc.text("Document ID " + id + " · snapwithus360.com", M, H - 30);
+      doc.text("Page " + doc.internal.getNumberOfPages(), W - M, H - 30, { align: "right" });
+    }
+    header();
+    doc.setTextColor(0, 0, 0); doc.setFont("helvetica", "bold"); doc.setFontSize(22);
+    doc.text((type === "location" ? "LOCATION RELEASE" : "TALENT RELEASE"), M, y); y += 18;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(90, 90, 90);
+    doc.text([project.title, dateTxt(), project.location].filter(Boolean).join("  ·  "), M, y); y += 26;
+
+    doc.setFontSize(10); doc.setTextColor(25, 25, 25);
+    paragraphs().forEach(function(p){
+      var text = p[0] + p[1], lines = doc.splitTextToSize(text, W - 2 * M);
+      need(lines.length * 14 + 8);
+      if (p[0]) {
+        // eerste regel: vetgedrukte kop + rest
+        doc.setFont("helvetica", "bold"); doc.text(p[0], M, y);
+        var bw = doc.getTextWidth(p[0]);
+        doc.setFont("helvetica", "normal");
+        var first = doc.splitTextToSize(p[1], W - 2 * M - bw)[0];
+        doc.text(first, M + bw, y);
+        var restTxt = p[1].slice(first.length).trim();
+        var rest = restTxt ? doc.splitTextToSize(restTxt, W - 2 * M) : [];
+        rest.forEach(function(l, i){ doc.text(l, M, y + 14 * (i + 1)); });
+        y += 14 * (rest.length + 1) + 8;
+      } else {
+        doc.setFont("helvetica", "normal"); lines.forEach(function(l, i){ doc.text(l, M, y + 14 * i); }); y += 14 * lines.length + 8;
+      }
+    });
+
+    // Gegevens
+    var rows = type === "location"
+      ? [["Name", val("name")], ["Title", val("title")], ["Business / property", val("business")], ["Property address", val("address")], ["Email", val("email")], ["Phone", val("phone")]]
+      : [["Name", val("name")], ["Role on camera", val("role")], ["Email", val("email")], ["Phone", val("phone")]].concat(isMinor() ? [["Under 18", "Yes"], ["Parent / guardian", val("guardian")]] : []);
+    rows = rows.filter(function(r){ return r[1]; });
+    need(30 + rows.length * 18);
+    y += 6; doc.setDrawColor(gold[0], gold[1], gold[2]); doc.setLineWidth(1.2); doc.line(M, y, M + 40, y); y += 18;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(gold[0] - 40, gold[1] - 40, gold[2] - 30); doc.text("DETAILS", M, y); y += 16;
+    rows.forEach(function(r){
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120, 120, 120); doc.text(r[0].toUpperCase(), M, y);
+      doc.setFontSize(10.5); doc.setTextColor(20, 20, 20); doc.text(doc.splitTextToSize(r[1], W - 2 * M - 140)[0], M + 140, y); y += 18;
+    });
+
+    // Handtekening
+    var sh = 70, sw = Math.min(240, sh * sig.w / sig.h); if (sw === 240) sh = 240 * sig.h / sig.w;
+    need(sh + 80);
+    y += 14;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(gold[0] - 40, gold[1] - 40, gold[2] - 30);
+    doc.text(isMinor() ? "SIGNATURE OF PARENT / GUARDIAN" : "SIGNATURE", M, y); y += 8;
+    doc.addImage(sig.url, "JPEG", M, y, sw, sh); y += sh + 4;
+    doc.setDrawColor(60, 60, 60); doc.setLineWidth(.6); doc.line(M, y, M + 260, y); y += 14;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(20, 20, 20); doc.text(signerName(), M, y); y += 14;
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(90, 90, 90);
+    doc.text("Signed electronically on " + signedAt.toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) + (tz ? " (" + tz + ")" : ""), M, y); y += 12;
+    doc.text("For DE BACKER LLC dba SNAP360 · snapwithus360.com", M, y);
+    footer();
+    return doc;
+  }
+})();
+</script>
+</body>
+</html>

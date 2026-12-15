@@ -695,6 +695,13 @@
    "intro": "Tick an item when it’s sorted. A note field opens under it for the answer or details."
   },
   {
+   "id": "releases",
+   "title": "Releases",
+   "releases": true,
+   "intro": "Hand the iPad to the person on camera: they fill in their details, read the release and sign with a finger or Apple Pencil. The signed PDF is saved to your dashboard and emailed to you (and to them, if they want a copy).",
+   "sections": []
+  },
+  {
    "id": "concept",
    "title": "Concept",
    "sections": [

@@ -130,6 +130,14 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
 .tp .btn{display:inline-flex;align-items:center;gap:8px}
 .tp .btn.main{background:var(--gold);border-color:var(--gold);color:#000}
 .tp .hint{flex-basis:100%;color:var(--muted);font-size:12px}
+.rel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+@media (max-width:560px){.rel{grid-template-columns:1fr}}
+.relbtn{display:block;text-decoration:none;color:var(--white);background:var(--dark);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:0 var(--r) var(--r) 0;padding:20px}
+.relbtn:active{background:var(--dark2)}
+.relbtn .k{display:block;font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.relbtn .n{display:block;font:400 30px/1.05 'Bebas Neue',sans-serif;letter-spacing:.03em;margin:4px 0}
+.relbtn .d{display:block;color:var(--muted);font-size:13px}
+.relcount{color:var(--muted);font-size:14px;margin-top:16px}
 .msg{padding:60px 0;text-align:center;color:var(--muted)}
 </style>
 </head>
@@ -204,6 +212,15 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
       html += '<div class="tp"><button class="btn main" data-tp="all">↓ Teleprompter · all</button>';
       current.sections.forEach(function(s, i){ if (s.checks) html += '<button class="btn" data-tp="' + i + '">↓ ' + esc(s.title.split(",")[0].split(" (")[0]) + "</button>"; });
       html += '<span class="hint">Plain .txt, ready to import in Teleprompter.com or any prompter app.</span></div>';
+    }
+    if (current.releases) {
+      var base = "release.html?p=" + encodeURIComponent(pid) + "&type=";
+      html += '<div class="rel"><a class="relbtn" href="' + base + 'talent"><span class="k">New</span><span class="n">Talent release</span><span class="d">Everyone who appears on camera</span></a>' +
+        '<a class="relbtn" href="' + base + 'location"><span class="k">New</span><span class="n">Location release</span><span class="d">Signed by the owner or manager of the location</span></a></div>' +
+        '<p class="relcount" id="relcount"></p>';
+      fetch("https://notify.snap360us.com/release/count?project=" + encodeURIComponent(pid), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){
+        var el = document.getElementById("relcount"); if (el) el.textContent = (j.count || 0) + " signed release" + (j.count === 1 ? "" : "s") + " saved for this shoot. View them in your dashboard under Releases.";
+      }).catch(function(){});
     }
     var closed = {};
     try { closed = JSON.parse(ls("shotlist:closed:" + pid + ":" + id) || "{}"); } catch (e) {}

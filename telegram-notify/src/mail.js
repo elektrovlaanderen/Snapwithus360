@@ -39,7 +39,7 @@ async function accessToken(sa, subject) {
 
 const encWord = (s) => `=?UTF-8?B?${btoa(unescape(encodeURIComponent(s)))}?=`;
 
-export async function sendMail(env, { to, subject, html, text, ics }) {
+export async function sendMail(env, { to, subject, html, text, ics, attachments }) {
   if (!env.GOOGLE_SA) throw new Error("GOOGLE_SA ontbreekt");
   const sa = JSON.parse(env.GOOGLE_SA);
   const from = env.MAIL_FROM || "info@snap360us.com";
@@ -60,12 +60,23 @@ export async function sendMail(env, { to, subject, html, text, ics }) {
     `Subject: ${encWord(subject)}`,
     "MIME-Version: 1.0",
   ];
-  const icsB64 = ics ? btoa(unescape(encodeURIComponent(ics))).replace(/.{1,76}/g, "$&\r\n").trim() : "";
-  const mime = (ics
+  // Bijlagen: de .ics van een call, en/of losse bestanden ({ filename, type, b64 })
+  const parts = [];
+  if (ics) {
+    const icsB64 = btoa(unescape(encodeURIComponent(ics))).replace(/.{1,76}/g, "$&\r\n").trim();
+    parts.push(['Content-Type: text/calendar; charset=UTF-8; method=PUBLISH; name="snap360-call.ics"',
+      'Content-Disposition: attachment; filename="snap360-call.ics"', "Content-Transfer-Encoding: base64", "", icsB64]);
+  }
+  for (const a of attachments || []) {
+    const name = String(a.filename || "bijlage").replace(/["\r\n]/g, "");
+    parts.push([`Content-Type: ${a.type || "application/octet-stream"}; name="${name}"`,
+      `Content-Disposition: attachment; filename="${name}"`, "Content-Transfer-Encoding: base64", "",
+      String(a.b64).replace(/.{1,76}/g, "$&\r\n").trim()]);
+  }
+  const mime = (parts.length
     ? [...head, `Content-Type: multipart/mixed; boundary="${mixed}"`, "",
        `--${mixed}`, ...alt,
-       `--${mixed}`, 'Content-Type: text/calendar; charset=UTF-8; method=PUBLISH; name="snap360-call.ics"',
-       'Content-Disposition: attachment; filename="snap360-call.ics"', "Content-Transfer-Encoding: base64", "", icsB64,
+       ...parts.flatMap((p) => [`--${mixed}`, ...p]),
        `--${mixed}--`, ""]
     : [...head, ...alt, ""]).join("\r\n");
   const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {

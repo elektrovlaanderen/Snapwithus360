@@ -133,6 +133,7 @@ h1 span{color:var(--gold)}
   <div class="tabs">
     <button class="tab on" data-tab="calls">Afspraken<span class="c" id="c-pending" style="display:none"></span></button>
     <button class="tab" data-tab="forms">Aanvragen</button>
+    <button class="tab" data-tab="releases">Releases</button>
   </div>
 
   <div class="bar">
@@ -332,10 +333,25 @@ h1 span{color:var(--gold)}
     }).join("");
   }
 
+  function renderReleases() {
+    var list = (S.data.releases || []).filter(function (r) {
+      if (!S.q) return true;
+      return [r.name, r.email, r.role, r.project, r.projectTitle, r.type].join(" ").toLowerCase().indexOf(S.q) !== -1;
+    });
+    if (!list.length) return '<div class="empty">Nog geen ondertekende releases. Ze komen hier binnen vanaf de iPad (snapwithus360.com/shotlist → Releases).</div>';
+    return list.map(function (r) {
+      var tz = "America/Los_Angeles", u = "/api/release?key=" + encodeURIComponent(r.key);
+      return '<div class="item"><div class="when"><div class="d">' + esc(fmt(r.signedAt, tz, { day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(r.signedAt, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + esc(fmt(r.signedAt, tz, { year: "numeric" })) + "</div></div>" +
+        '<div class="who"><div><span class="badge b-type">' + (r.type === "location" ? "Location release" : "Talent release") + '</span><span class="badge b-region">' + esc(r.projectTitle || r.project) + '</span></div><div class="n" style="margin-top:6px">' + esc(r.name || "(geen naam)") + "</div>" +
+        '<div class="meta">' + (r.role ? "<span>" + esc(r.role) + "</span>" : "") + contact(r) + "</div></div>" +
+        '<div class="acts"><a class="btn gold" target="_blank" rel="noopener" href="' + u + '">PDF openen</a><a class="btn" href="' + u + '&dl=1">Download</a></div></div>';
+    }).join("");
+  }
+
   function render() {
     if (!S.data) return;
     stats(); renderNext(); renderFilters();
-    $("list").innerHTML = S.tab === "calls" ? renderCalls() : renderForms();
+    $("list").innerHTML = S.tab === "calls" ? renderCalls() : S.tab === "forms" ? renderForms() : renderReleases();
   }
 
   function post(path, body, btn) {

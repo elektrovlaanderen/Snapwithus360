@@ -13,7 +13,7 @@ function check(naam, html) {
 
 const { PAGE } = await import(new URL("../admin/src/page.js", import.meta.url));
 check("dashboard", PAGE);
-for (const f of ["call/index.html", "boeken/index.html", "shotlist/index.html", "shotlist/project.html"]) check(f, readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
+for (const f of ["call/index.html", "boeken/index.html", "shotlist/index.html", "shotlist/project.html", "shotlist/release.html"]) check(f, readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
 await import(new URL("../telegram-notify/src/index.js", import.meta.url));
 console.log("ok: worker laadt");
 if (fouten) process.exit(1);

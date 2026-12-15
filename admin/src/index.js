@@ -8,6 +8,7 @@
 import { decideBooking, rescheduleBooking, cancelBooking, handleSlots, whatsappLink, SLOT_PREFIX } from "../../telegram-notify/src/call.js";
 import { renderEvent, tg } from "../../telegram-notify/src/index.js";
 import { PAGE } from "./page.js";
+import { fileName } from "../../telegram-notify/src/release.js";
 
 const FORM_PREFIXES = ["booking/", "appointment/", "call/", "contact/", "cancel/", "reschedule/"];
 
@@ -31,8 +32,20 @@ export default {
     if (url.pathname === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: sec });
 
     if (url.pathname === "/api/data" && request.method === "GET") {
-      const [calls, forms] = await Promise.all([loadCalls(env), loadForms(env)]);
-      return json({ user, calls, forms, ownerTz: env.OWNER_TZ || "America/Los_Angeles" }, 200, sec);
+      const [calls, forms, releases] = await Promise.all([loadCalls(env), loadForms(env), loadReleases(env)]);
+      return json({ user, calls, forms, releases, ownerTz: env.OWNER_TZ || "America/Los_Angeles" }, 200, sec);
+    }
+
+    // Ondertekende release (pdf) bekijken of downloaden
+    if (url.pathname === "/api/release" && request.method === "GET") {
+      const key = url.searchParams.get("key") || "";
+      if (!/^releases\/[a-z0-9-]+\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9-]+\.pdf$/.test(key)) return json({ error: "invalid" }, 400, sec);
+      const obj = await env.BOOKINGS.get(key);
+      if (!obj) return new Response("Niet gevonden", { status: 404, headers: sec });
+      const m = obj.customMetadata || {};
+      const file = fileName(m.type, m.name || "release", m.signedAt || key.split("/")[2]);
+      const disp = url.searchParams.get("dl") ? "attachment" : "inline";
+      return new Response(obj.body, { headers: { ...sec, "content-type": "application/pdf", "content-disposition": `${disp}; filename="${file}"` } });
     }
 
     if (url.pathname === "/api/slots" && request.method === "GET") {
@@ -83,6 +96,20 @@ async function listAll(env, prefix, limit = 2000) {
     cursor = res.truncated && keys.length < limit ? res.cursor : undefined;
   } while (cursor);
   return keys;
+}
+
+async function loadReleases(env) {
+  const out = [];
+  let cursor;
+  do {
+    const res = await env.BOOKINGS.list({ prefix: "releases/", cursor, include: ["customMetadata"] });
+    for (const o of res.objects) {
+      const m = o.customMetadata || {};
+      out.push({ key: o.key, project: m.project || o.key.split("/")[1], projectTitle: m.projectTitle || "", type: m.type || "talent", name: m.name || "", email: m.email || "", role: m.role || "", signedAt: m.signedAt || o.uploaded, size: o.size });
+    }
+    cursor = res.truncated && out.length < 2000 ? res.cursor : undefined;
+  } while (cursor);
+  return out.sort((a, b) => String(b.signedAt).localeCompare(String(a.signedAt)));
 }
 
 async function getMany(env, keys) {
