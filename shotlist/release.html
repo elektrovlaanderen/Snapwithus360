@@ -99,7 +99,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     </div>
     <div id="snapSig" hidden>
       <h2>For SNAP360</h2>
-      <div class="card"><div class="grid"><label class="f"><span>Name <i>*</i></span><input id="snapName" value="Tom De Backer" autocomplete="off"></label><label class="f"><span>Title</span><input id="snapTitle" value="Chief Operating Officer" autocomplete="off"></label></div></div>
+      <div class="card"><div class="grid"><label class="f"><span>Name <i>*</i></span><input id="snapName" value="Tom De Backer" autocomplete="off"></label><label class="f"><span>Title <i>*</i></span><input id="snapTitle" value="Chief Operating Officer" autocomplete="off"></label></div></div>
       <div class="card" id="pad2" style="margin-top:12px">
         <div class="sigwrap"><canvas></canvas><div class="sigline"></div><div class="sigx">×</div><div class="sighint">SNAP360 signs here</div></div>
         <div class="sigfoot"><span class="who">DE BACKER LLC dba SNAP360</span><button class="btn ml clr" type="button">Clear</button></div>
@@ -143,8 +143,8 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
   var TITLE = { talent: "Talent release", location: "Location release", agreement: "Spec agreement" };
   var FIELDS = {
     talent: [["name", "Full name", true, "text", "name"], ["role", "Role on camera", false, "text", "", "e.g. Co-owner, Brewmaster, Guest"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"], ["guardian", "Parent / guardian full name", true, "text", "", "", "minor"]],
-    agreement: [["name", "Your full name", true, "text", "name"], ["title", "Your title", false, "text", "", "e.g. Owner, Co-owner"], ["business", "Business", true, "text", "organization"], ["email", "Email", false, "email", "email"], ["deliverables", "Delivered at no cost", true, "area"], ["usage", "Client may use them for", true, "area"], ["adfee", "License fee for paid ads", true, "text", "", "e.g. $1,500"]],
-    location: [["name", "Your full name", true, "text", "name"], ["title", "Your title", false, "text", "", "e.g. Owner, General manager"], ["business", "Business / property name", true, "text", "organization"], ["address", "Property address", true, "text", "street-address"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"]]
+    agreement: [["name", "Your full name", true, "text", "name"], ["title", "Your title", true, "text", "organization-title", "e.g. Owner, Co-owner"], ["business", "Business", true, "text", "organization"], ["email", "Email", false, "email", "email"], ["deliverables", "Delivered at no cost", true, "area"], ["usage", "Client may use them for", true, "area"], ["adfee", "License fee for paid ads", true, "text", "", "e.g. $1,500"]],
+    location: [["name", "Your full name", true, "text", "name"], ["title", "Your title", true, "text", "organization-title", "e.g. Owner, General manager"], ["business", "Business / property name", true, "text", "organization"], ["address", "Property address", true, "text", "street-address"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"]]
   };
 
   if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(pid)) { $("formView").innerHTML = '<p style="padding:60px 0;color:var(--muted)">No shoot selected. <a style="color:var(--gold)" href="./">Pick a shoot</a>.</p>'; return; }
@@ -197,11 +197,12 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     document.querySelectorAll('[data-show="minor"]').forEach(function(el){ el.hidden = !isMinor(); });
     var signer = signerName();
     $("sigTitle").textContent = isMinor() ? "Parent / guardian signature" : type === "agreement" ? "For " + (val("business") || "the client") : "Signature";
-    $("sigWho").textContent = signer ? "Signed by " + signer : "";
+    var st = type === "talent" ? "" : val("title");
+    $("sigWho").textContent = signer ? "Signed by " + signer + (st ? ", " + st : "") + (type !== "talent" && val("business") ? " \u2014 " + val("business") : "") : "";
   }
   function signerName(){ return isMinor() ? val("guardian") : val("name"); }
   $("minor").onchange = function(){ minorUi(); legal(); };
-  $("snapName").oninput = function(){ this.classList.remove("bad"); };
+  $("snapName").oninput = $("snapTitle").oninput = function(){ this.classList.remove("bad"); };
   $("fields").addEventListener("input", function(e){ e.target.classList.remove("bad"); minorUi(); legal(); });
 
   // ---------- Release text ----------
@@ -316,6 +317,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     if (type === "agreement") {
       sig2 = pads[1].image();
       if (!$("snapName").value.trim()) { $("snapName").classList.add("bad"); missing.push("SNAP360 signer name"); }
+      if (!$("snapTitle").value.trim()) { $("snapTitle").classList.add("bad"); missing.push("SNAP360 signer title"); }
       if (!sig2) { missing.push("the SNAP360 signature"); pads[1].card.style.boxShadow = "0 0 0 1px var(--warn)"; }
     }
     if (!$("agree").checked) { missing.push("agreement"); $("agreeRow").classList.add("bad"); } else $("agreeRow").classList.remove("bad");
@@ -439,26 +441,32 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     // Handtekening(en)
     var tzn = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     var when = "Signed electronically on " + signedAt.toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" }) + (tzn ? " (" + tzn + ")" : "");
-    function sigBlock(img, label, name, line2, x, top){
+    function sigBlock(img, label, name, info, x, top){
       var sh = 60, sw = Math.min(220, sh * img.w / img.h); if (sw === 220) sh = 220 * img.h / img.w;
       var yy = top;
       doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(gold[0] - 40, gold[1] - 40, gold[2] - 30); doc.text(label, x, yy); yy += 8;
       doc.addImage(img.url, "JPEG", x, yy + (60 - sh), sw, sh); yy += 64;
       doc.setDrawColor(60, 60, 60); doc.setLineWidth(.6); doc.line(x, yy, x + 230, yy); yy += 14;
       doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(20, 20, 20); doc.text(name, x, yy); yy += 13;
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
-      doc.splitTextToSize(line2, 240).forEach(function(l){ doc.text(l, x, yy); yy += 11; });
+      info.forEach(function(r){
+        if (!r[1]) return;
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(130, 130, 130);
+        if (r[0]) doc.text(r[0].toUpperCase(), x, yy);
+        doc.setFontSize(9); doc.setTextColor(r[0] ? 30 : 90, r[0] ? 30 : 90, r[0] ? 30 : 90);
+        doc.splitTextToSize(r[1], r[0] ? 180 : 240).forEach(function(l){ doc.text(l, x + (r[0] ? 52 : 0), yy); yy += 11; });
+      });
       return yy;
     }
     need(128); y += 12;
     if (type === "agreement") {
-      var cl = sigBlock(sig, "FOR THE CLIENT", val("name"), [val("title"), val("business")].filter(Boolean).join(", "), M, y);
-      var sn = sigBlock(sig2, "FOR SNAP360", $("snapName").value.trim(), [$("snapTitle").value.trim(), "DE BACKER LLC dba SNAP360"].filter(Boolean).join(", "), M + 262, y);
+      var cl = sigBlock(sig, "FOR THE CLIENT", val("name"), [["Title", val("title")], ["Company", val("business")]], M, y);
+      var sn = sigBlock(sig2, "FOR SNAP360", $("snapName").value.trim(), [["Title", $("snapTitle").value.trim()], ["Company", "DE BACKER LLC dba SNAP360"]], M + 262, y);
       y = Math.max(cl, sn) + 6;
       doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90); doc.text(when, M, y);
     } else {
-      y = sigBlock(sig, isMinor() ? "SIGNATURE OF PARENT / GUARDIAN" : "SIGNATURE", signerName(), when, M, y);
-      doc.text("For DE BACKER LLC dba SNAP360 · snapwithus360.com", M, y);
+      var info = type === "location" ? [["Title", val("title")], ["Company", val("business")], ["", when]] : [["", when]];
+      y = sigBlock(sig, type === "location" ? "SIGNATURE (AUTHORIZED REPRESENTATIVE)" : isMinor() ? "SIGNATURE OF PARENT / GUARDIAN" : "SIGNATURE", signerName(), info, M, y);
+      doc.text("Prepared by DE BACKER LLC dba SNAP360 · snapwithus360.com", M, y);
     }
     footer();
     return doc;
