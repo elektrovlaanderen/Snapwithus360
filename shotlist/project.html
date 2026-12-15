@@ -122,6 +122,10 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
   .tbl td{display:block;border:0;padding:2px 0}
   .tbl td:not(:first-child)::before{content:attr(data-h) ": ";color:var(--muted);font-size:12px}
 }
+.tp{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.tp .btn{display:inline-flex;align-items:center;gap:8px}
+.tp .btn.main{background:var(--gold);border-color:var(--gold);color:#000}
+.tp .hint{flex-basis:100%;color:var(--muted);font-size:12px}
 .msg{padding:60px 0;text-align:center;color:var(--muted)}
 </style>
 </head>
@@ -192,6 +196,11 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
     var html = "";
     if (hasChecks(current)) html += '<div class="tools"><button class="btn" id="hide" aria-pressed="false">Hide done</button><div class="sync" id="sync"><i></i><span></span></div></div>';
     if (current.intro) html += '<p class="intro">' + esc(current.intro) + "</p>";
+    if (current.teleprompter) {
+      html += '<div class="tp"><button class="btn main" data-tp="all">↓ Teleprompter · all</button>';
+      current.sections.forEach(function(s, i){ if (s.checks) html += '<button class="btn" data-tp="' + i + '">↓ ' + esc(s.title.split(",")[0].split(" (")[0]) + "</button>"; });
+      html += '<span class="hint">Plain .txt, ready to import in Teleprompter.com or any prompter app.</span></div>';
+    }
     var closed = {};
     try { closed = JSON.parse(ls("shotlist:closed:" + pid + ":" + id) || "{}"); } catch (e) {}
     current.sections.forEach(function(s, i){ html += section(s, i, !!closed[i]); });
@@ -243,11 +252,34 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
 
   main.addEventListener("change", function(e){ var id = e.target.getAttribute && e.target.getAttribute("data-id"); if (id) toggle(id, e.target.checked); });
   main.addEventListener("click", function(e){
+    var tp = e.target.closest("[data-tp]"); if (tp) { teleprompter(tp.getAttribute("data-tp")); return; }
     var b = e.target.closest(".sec.fold > .sh"); if (!b) return;
     b.parentNode.classList.toggle("closed");
     var c = {}; main.querySelectorAll(".sec.closed").forEach(function(x){ c[x.getAttribute("data-i")] = 1; });
     ls("shotlist:closed:" + pid + ":" + current.id, JSON.stringify(c));
   });
+
+  function teleprompter(which){
+    var secs = current.sections.filter(function(s, i){ return s.checks && (which === "all" || String(i) === which); });
+    var lines = [project.title.toUpperCase() + " \u2014 INTERVIEW", ""];
+    secs.forEach(function(s){
+      lines.push("", s.title.toUpperCase(), "");
+      s.checks.forEach(function(c, i){ lines.push((i + 1) + ". " + c.text, ""); });
+    });
+    var text = lines.join("\n").replace(/^\n+/, "").replace(/\n{3,}/g, "\n\n") + "\n";
+    var who = which === "all" ? "all" : secs[0].title.split(",")[0].split(" (")[0].toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    var name = pid + "-interview-" + who + ".txt";
+    var blob = new Blob([text], { type: "text/plain" });
+    try {
+      var file = new File([blob], name, { type: "text/plain" });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+        navigator.share({ files: [file], title: name }).catch(function(){});
+        return;
+      }
+    } catch (e) {}
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
 
   function paint(){
     if (!project) return;
