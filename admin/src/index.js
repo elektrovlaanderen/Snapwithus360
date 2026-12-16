@@ -7,7 +7,7 @@
 
 import { decideBooking, rescheduleBooking, cancelBooking, handleSlots, whatsappLink, SLOT_PREFIX } from "../../telegram-notify/src/call.js";
 import { renderEvent, tg } from "../../telegram-notify/src/index.js";
-import { listPages, savePage, deletePage, uploadMedia, multipartUpload, libraryItems } from "../../telegram-notify/src/portfolio.js";
+import { listPages, savePage, deletePage, uploadMedia, multipartUpload, storageUsage, libraryItems } from "../../telegram-notify/src/portfolio.js";
 import { PAGE } from "./page.js";
 import { fileName } from "../../telegram-notify/src/release.js";
 
@@ -60,6 +60,9 @@ export default {
 
     if (url.pathname === "/api/portfolios" && request.method === "GET") {
       return json({ pages: await listPages(env), mediaBase: env.NOTIFY_ORIGIN || "https://notify.snap360us.com" }, 200, sec);
+    }
+    if (url.pathname === "/api/storage" && request.method === "GET") {
+      return json(await storageUsage(env), 200, sec);
     }
     if (url.pathname === "/api/library" && request.method === "GET") {
       return json({ items: await libraryItems() }, 200, sec);

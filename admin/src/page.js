@@ -104,6 +104,16 @@ h1 span{color:var(--gold)}
 /* ---- Portfoliopagina's ---- */
 .pf-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .pf-head p{color:var(--muted);font-size:13px;max-width:60ch}
+.pf-store{border:1px solid var(--border);background:var(--dark);border-radius:var(--r);padding:14px 18px;margin-bottom:16px}
+.pf-store .t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.8)}
+.pf-store .t b{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.03em;font-weight:400;color:#fff}
+.pf-store .m{height:8px;border-radius:4px;background:rgba(255,255,255,.06);margin:8px 0 6px;overflow:hidden;display:flex}
+.pf-store .m span{display:block;height:100%}
+.pf-store .k{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.pf-store .k i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.pf-store.warn{border-color:rgba(224,108,90,.5)}
+.pf-tip{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.pf-tip b{color:rgba(255,255,255,.8);font-weight:600}
 .pf-thumbs{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
 .pf-thumbs img,.pf-thumbs video{width:54px;height:54px;object-fit:cover;border-radius:2px;border:1px solid var(--border);background:#111}
 .pf-link{color:var(--gold);font-size:13px;word-break:break-all}
@@ -223,6 +233,7 @@ h1 span{color:var(--gold)}
       <button class="btn" id="pf-libbtn">＋ Kies uit portfolio</button>
       <span class="pf-prog" id="pf-prog"></span>
     </div>
+    <p class="pf-tip">📸 Foto's worden automatisch verkleind (max 2560 px). 🎬 Video: exporteer als <b>H.264 MP4, 1080p, ±10–15 Mbps</b>: klein en speelt overal af, ook op iPhone. Tot 5 GB per bestand; grote video's gaan in stukken. <span id="pf-free"></span></p>
     <div class="pf-lib" id="pf-lib"><div class="g" id="pf-libg"></div></div>
   </div>
   <div class="pf-pr">
@@ -572,11 +583,11 @@ h1 span{color:var(--gold)}
   }
   function loadPortfolios() {
     return fetch("/api/portfolios", { cache: "no-store" }).then(function (r) { return r.json(); })
-      .then(function (d) { PF.pages = d.pages || []; PF.base = d.mediaBase; if (S.tab === "portfolio") renderPortfolios(); })
+      .then(function (d) { PF.pages = d.pages || []; PF.base = d.mediaBase; loadStorage(); if (S.tab === "portfolio") renderPortfolios(); })
       .catch(function () { $("list").innerHTML = '<div class="empty">Kon de portfoliopagina\'s niet laden.</div>'; });
   }
   function renderPortfolios() {
-    var head = '<div class="pf-head"><p>Een eigen pagina per klant in SNAP360-huisstijl, op snapwithus360.com/for/. Je krijgt een Telegram-melding zodra de klant de pagina opent.</p><button class="btn gold" id="pf-new">+ Nieuwe portfoliopagina</button></div>';
+    var head = storeHtml() + '<div class="pf-head"><p>Een eigen pagina per klant in SNAP360-huisstijl, op snapwithus360.com/for/. Je krijgt een Telegram-melding zodra de klant de pagina opent.</p><button class="btn gold" id="pf-new">+ Nieuwe portfoliopagina</button></div>';
     if (!PF.pages) { $("list").innerHTML = head + '<div class="empty">Laden…</div>'; loadPortfolios(); return; }
     if (!PF.pages.length) { $("list").innerHTML = head + '<div class="empty">Nog geen portfoliopagina\'s.</div>'; return; }
     $("list").innerHTML = head + PF.pages.map(function (p) {
@@ -589,6 +600,25 @@ h1 span{color:var(--gold)}
         '<div class="acts"><button class="btn gold" data-copy="' + esc(p.url) + '">Kopieer link</button><button class="btn" data-pfedit="' + esc(p.slug) + '">Bewerken</button><button class="btn no" data-pfdel="' + esc(p.slug) + '">Verwijderen</button></div></div>';
     }).join("");
   }
+  // ---- Opslag (R2, gratis plan 10 GB) ----
+  function gb(b) { return (b / 1073741824).toFixed(b < 1073741824 ? 2 : 1).replace(".", ",") + " GB"; }
+  function loadStorage() {
+    return fetch("/api/storage", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (d) { PF.store = d; if (S.tab === "portfolio") renderPortfolios(); drawFree(); }).catch(function () {});
+  }
+  function storeHtml() {
+    var d = PF.store;
+    if (!d) return '<div class="pf-store"><div class="t">Opslag laden…</div></div>';
+    var pct = function (x) { return Math.min(100, x / d.limit * 100).toFixed(2) + "%"; };
+    var full = d.total / d.limit, other = d.total - d.portfolio;
+    var col = full > 0.9 ? "var(--red)" : "var(--gold)";
+    return '<div class="pf-store' + (full > 0.9 ? " warn" : "") + '"><div class="t"><span><b>' + gb(d.total) + "</b> van " + gb(d.limit) + " gratis Cloudflare-opslag gebruikt</span><span>" +
+      (full >= 1 ? '<span style="color:var(--red)">Boven de gratis 10 GB: ± $0,015 per GB per maand extra</span>' : "nog " + gb(d.limit - d.total) + " vrij") + "</span></div>" +
+      '<div class="m"><span style="width:' + pct(d.videos) + ";background:" + col + '"></span><span style="width:' + pct(d.portfolio - d.videos) + ';background:rgba(221,154,62,.5)"></span><span style="width:' + pct(other) + ';background:rgba(111,168,220,.6)"></span></div>' +
+      '<div class="k"><span><i style="background:' + col + '"></i>Video\'s ' + gb(d.videos) + '</span><span><i style="background:rgba(221,154,62,.5)"></i>Foto\'s &amp; PDF\'s ' + gb(d.portfolio - d.videos) + '</span><span><i style="background:rgba(111,168,220,.6)"></i>Boekingen, releases, … ' + gb(other) + "</span><span>Afspelen door klanten is altijd gratis.</span></div></div>";
+  }
+  function drawFree() { var d = PF.store; if (d && $("pf-free")) $("pf-free").textContent = "Nog " + gb(Math.max(0, d.limit - d.total)) + " gratis opslag vrij."; }
+
   function openEditor(p) {
     PF.E = p ? JSON.parse(JSON.stringify(p)) : { isNew: true, slug: "", client: "", title: "", intro: PF_INTRO, email: "tom@snapwithus360.com", whatsapp: "+1 (702) 881-0971", hidden: false, items: [] };
     PF.slugTouched = !!p;
@@ -745,6 +775,8 @@ h1 span{color:var(--gold)}
   $("pf-file").onchange = function () {
     var files = Array.prototype.slice.call(this.files || []); this.value = "";
     var slug = ensureSlug(); if (!slug || !files.length) return;
+    var add = files.reduce(function (a, f) { return a + (/^image\//.test(f.type) ? f.size / 4 : f.size); }, 0);
+    if (PF.store && PF.store.total + add > PF.store.limit && !confirm("Hiermee ga je boven de gratis 10 GB opslag (nu " + gb(PF.store.total) + " in gebruik, deze upload ± " + gb(add) + "). Daarboven kost het ± $0,015 per GB per maand. Toch uploaden?")) return;
     var done = 0; PF.busy++; $("pf-save").disabled = true;
     $("pf-prog").textContent = "Uploaden 0/" + files.length + "…";
     var chain = Promise.resolve();
@@ -755,7 +787,7 @@ h1 span{color:var(--gold)}
         }).then(function () { done++; $("pf-prog").textContent = "Uploaden " + done + "/" + files.length + "…"; });
       });
     });
-    chain.then(function () { PF.busy--; $("pf-save").disabled = false; $("pf-prog").textContent = done + " geüpload, vergeet niet op te slaan."; });
+    chain.then(function () { loadStorage(); PF.busy--; $("pf-save").disabled = false; $("pf-prog").textContent = done + " geüpload, vergeet niet op te slaan."; });
   };
   $("pf-libbtn").onclick = function () {
     var box = $("pf-lib"); box.classList.toggle("on");

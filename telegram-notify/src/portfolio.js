@@ -212,6 +212,20 @@ export async function multipartUpload(env, request, url, step) {
   return { error: "invalid" };
 }
 
+// Hoeveel R2-opslag is er in gebruik (gratis plan: 10 GB)?
+export async function storageUsage(env) {
+  let total = 0, portfolio = 0, videos = 0, count = 0, cursor;
+  do {
+    const res = await env.BOOKINGS.list({ cursor, limit: 1000 });
+    for (const o of res.objects) {
+      total += o.size || 0; count++;
+      if (o.key.startsWith(MEDIA_PREFIX)) { portfolio += o.size || 0; if (/\.(mp4|mov|webm)$/.test(o.key)) videos += o.size || 0; }
+    }
+    cursor = res.truncated ? res.cursor : undefined;
+  } while (cursor);
+  return { total, portfolio, videos, count, limit: 10 * 1024 ** 3 };
+}
+
 // Bestaand werk van de site (portfolio + sportpagina) als keuzelijst.
 export async function libraryItems() {
   const pages = [
