@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>SNAP360 · Selected work</title>
+<meta name="description" content="A selection of work by SNAP360, visual media company.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SNAP360">
+<meta property="og:title" content="SNAP360 · Selected work">
+<meta property="og:image" content="https://snapwithus360.com/portfolio/og-portfolio.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://snapwithus360.com/Assets/snap360-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Klant-portfoliopagina. Zelfde huisstijl als /portfolio/. Inhoud komt uit het dashboard. */
+  :root {
+    --bg: #0b0a09; --pane: #141210; --edge: #2a2621; --edge-soft: #1f1c19;
+    --text: #f3eee7; --dim: #a59d92; --faint: #6e675e; --gold: #dd9a3e;
+    --font-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+    --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  p, h1, h2 { margin: 0; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 4rem max(16px, env(safe-area-inset-left, 0px)); }
+  .label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); }
+  .label b { color: var(--gold); font-weight: 500; }
+
+  .head { padding: max(3.5rem, env(safe-area-inset-top, 0px)) 0 2.4rem; display: grid; gap: 1.6rem; }
+  .logo { width: clamp(150px, 26vw, 220px); height: auto; display: block; }
+  .title { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.4rem, 7vw, 4.4rem); line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; }
+  .title em { font-style: normal; color: var(--gold); }
+  .intro { max-width: 52ch; color: var(--dim); font-size: 1.02rem; white-space: pre-line; }
+
+  .grid { columns: 2; column-gap: 10px; }
+  @media (min-width: 46rem) { .grid { columns: 3; column-gap: 14px; } }
+  .grid.few { columns: 2; }
+  .tile {
+    position: relative; display: block; width: 100%; margin: 0 0 10px; padding: 0;
+    border: 1px solid var(--edge-soft); border-radius: 12px; overflow: hidden; background: var(--pane);
+    break-inside: avoid; cursor: pointer; color: inherit; font: inherit; text-align: left;
+  }
+  @media (min-width: 46rem) { .tile { margin-bottom: 14px; } }
+  .tile img, .tile video { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; -webkit-user-select: none; user-select: none; }
+  .tile:hover img, .tile:hover video { transform: scale(1.03); }
+  .tile.cap::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(11,10,9,0.75), transparent 40%); pointer-events: none; }
+  .tile .meta { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1; display: flex; align-items: center; gap: 8px; }
+  .tile .name { font-weight: 600; font-size: 0.92rem; }
+  .tile .play { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(11,10,9,0.55); border: 1px solid rgba(243,238,231,0.25); backdrop-filter: blur(6px); flex: none; }
+  .tile:hover .play { background: var(--gold); border-color: var(--gold); color: #1a1208; }
+  .tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  @media (max-width: 45.99rem) {
+    .grid { columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; grid-auto-flow: dense; }
+    .tile { margin: 0; aspect-ratio: 4 / 5 !important; }
+    .tile.breed { grid-column: 1 / -1; aspect-ratio: 3 / 2 !important; }
+    .tile.alleen { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+  }
+
+  .foot { margin-top: 3.5rem; padding: 1.8rem; background: var(--pane); border: 1px solid var(--edge-soft); border-radius: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem; }
+  .foot h2 { margin: 0.3rem 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.2rem; border-radius: 999px; border: 1px solid var(--edge); color: var(--text); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: #1a1208; }
+  .btn:hover { border-color: var(--gold); }
+  @media (max-width: 45.99rem) { .foot { margin-top: 2.5rem; padding: 1.4rem; } .links { width: 100%; display: grid; grid-template-columns: 1fr 1fr; } .btn { justify-content: center; } }
+  .more { margin-top: 1.4rem; color: var(--faint); font-size: 0.85rem; }
+  .more a { color: var(--dim); }
+  .more a:hover { color: var(--gold); }
+
+  /* ---------- prijslijst ---------- */
+  .pricing { margin-top: 4rem; }
+  .pricing h2.sec { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.9rem, 4.6vw, 2.8rem); line-height: 1.02; letter-spacing: -0.03em; margin: 0.4rem 0 0.6rem; }
+  .pricing .pintro { color: var(--dim); max-width: 56ch; margin-bottom: 1.8rem; }
+  .pks { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); align-items: stretch; }
+  .pk { position: relative; background: var(--pane); border: 1px solid var(--edge-soft); border-radius: 14px; padding: 1.5rem 1.4rem 1.4rem; display: flex; flex-direction: column; }
+  .pk.feat { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset, 0 18px 50px -30px rgba(221,154,62,.55); }
+  .pk .tag { position: absolute; top: -11px; left: 1.4rem; background: var(--gold); color: #1a1208; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+  .pk .nm { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+  .pk .pr { font-family: var(--font-display); font-weight: 700; font-size: 2.4rem; letter-spacing: -0.03em; line-height: 1.1; margin: 0.35rem 0 0.1rem; }
+  .pk.feat .pr { color: var(--gold); }
+  .pk .nt { color: var(--dim); font-size: 0.92rem; }
+  .pk ul { list-style: none; padding: 0; margin: 1.1rem 0 0; border-top: 1px solid var(--edge-soft); padding-top: 1rem; display: grid; gap: 0.5rem; font-size: 0.94rem; }
+  .pk li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
+  .pk li::before { content: "✓"; color: var(--gold); font-weight: 600; }
+  .extras { margin-top: 1.6rem; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .box { background: var(--pane); border: 1px solid var(--edge-soft); border-radius: 14px; padding: 1.3rem 1.4rem; }
+  .box .label { margin-bottom: 0.7rem; }
+  .addon { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--edge-soft); font-size: 0.94rem; }
+  .addon:last-child { border-bottom: 0; }
+  .addon b { font-weight: 600; white-space: nowrap; color: var(--gold); }
+  .terms { margin: 0; padding-left: 1.1rem; color: var(--dim); font-size: 0.92rem; display: grid; gap: 0.4rem; }
+  .pnote { margin-top: 1rem; color: var(--faint); font-size: 0.85rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
+
+  .state { min-height: 60vh; display: grid; place-items: center; text-align: center; color: var(--dim); }
+  .state h1 { font-family: var(--font-display); font-size: 2rem; color: var(--text); margin-bottom: 0.4rem; }
+
+  dialog.player { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(6,5,4,0.96); color: var(--text); }
+  dialog.player::backdrop { background: rgba(6,5,4,0.96); }
+  .stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px 16px 72px; }
+  .stage video, .stage img { display: block; max-width: 100%; max-height: calc(100dvh - 136px); border-radius: 10px; background: #000; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .ctrl { position: absolute; z-index: 2; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(20,18,16,0.8); border: 1px solid var(--edge); color: var(--text); cursor: pointer; font-size: 1.2rem; }
+  .ctrl:hover { border-color: var(--gold); color: var(--gold); }
+  .close { top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; }
+  .prev, .next { top: 50%; transform: translateY(-50%); }
+  .prev { left: 14px; } .next { right: 14px; }
+  @media (max-width: 40rem) { .prev, .next { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: none; } .prev { left: calc(50% - 56px); } .next { right: calc(50% - 56px); } }
+  .counter { position: absolute; top: max(24px, env(safe-area-inset-top, 0px)); left: 18px; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; color: var(--dim); }
+  .counter b { color: var(--text); font-weight: 500; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="state" id="state"><p>Loading…</p></div>
+  <div id="page" hidden>
+    <header class="head">
+      <img class="logo" src="https://snapwithus360.com/Assets/logo/logo-full.png" alt="SNAP360 Visual Media Company" width="570" height="200">
+      <div>
+        <p class="label" id="for"></p>
+        <h1 class="title" id="title"></h1>
+      </div>
+      <p class="intro" id="intro"></p>
+    </header>
+    <section class="grid" id="grid" aria-label="Selected work"></section>
+    <section class="pricing" id="pricing" hidden>
+      <p class="label">Pricing</p>
+      <h2 class="sec" id="pr-h"></h2>
+      <p class="pintro" id="pr-i"></p>
+      <div class="pks" id="pr-pks"></div>
+      <div class="extras" id="pr-x"></div>
+      <div class="pnote"><span id="pr-n"></span><a class="btn" id="pr-pdf" href="#" target="_blank" rel="noopener" hidden>⬇ Download price list (PDF)</a></div>
+    </section>
+    <footer class="foot">
+      <div>
+        <p class="label">Let's talk</p>
+        <h2>Ready when you are.</h2>
+      </div>
+      <div class="links">
+        <a class="btn gold" id="c-mail" href="#">Email us</a>
+        <a class="btn" id="c-wa" href="#">WhatsApp</a>
+      </div>
+    </footer>
+    <p class="more">More of our work: <a href="https://snapwithus360.com/portfolio/">snapwithus360.com/portfolio</a></p>
+  </div>
+</main>
+<dialog class="player" id="player" aria-label="Viewer">
+  <span class="counter" id="counter"></span>
+  <button type="button" class="ctrl close" id="p-close" aria-label="Close">✕</button>
+  <button type="button" class="ctrl prev" id="p-prev" aria-label="Previous">←</button>
+  <button type="button" class="ctrl next" id="p-next" aria-label="Next">→</button>
+  <div class="stage"><img id="p-img" alt="" hidden><video id="p-video" controls playsinline controlslist="nodownload noplaybackrate" disablepictureinpicture hidden></video></div>
+</dialog>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var slug = (q.get("c") || location.search.replace(/^\?/, "").split("&")[0] || "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+  var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var API = local ? "http://127.0.0.1:8787" : "https://notify.snap360us.com";
+  var PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+  function fail(h, p) {
+    $("state").innerHTML = "<div><h1></h1><p></p></div>";
+    $("state").querySelector("h1").textContent = h;
+    $("state").querySelector("p").textContent = p;
+  }
+  if (!slug) { fail("Page not found", "This link seems incomplete."); return; }
+
+  fetch(API + "/portfolio/" + slug + ".json" + (q.has("preview") ? "" : "?view=1"), { cache: "no-store" })
+    .then(function (r) { if (r.status === 404) throw "404"; if (!r.ok) throw "err"; return r.json(); })
+    .then(build)
+    .catch(function (e) {
+      if (e === "404") fail("Page not found", "This page doesn't exist (anymore). Get in touch at tom@snapwithus360.com.");
+      else fail("Something went wrong", "Please refresh the page in a moment.");
+    });
+
+  var items = [], nu = 0;
+
+  function build(d) {
+    items = d.items || [];
+    var client = d.client || "";
+    document.title = "SNAP360 · " + (d.title || ("Selected work" + (client ? " for " + client : "")));
+    $("for").innerHTML = client ? "Prepared for <b></b>" : "Selected work";
+    if (client) $("for").querySelector("b").textContent = client;
+    // Titel: klantnaam in goud als die erin staat
+    var t = d.title || ("Selected work for " + client), i = client ? t.lastIndexOf(client) : -1;
+    $("title").textContent = "";
+    if (i >= 0) {
+      $("title").append(document.createTextNode(t.slice(0, i)));
+      var em = document.createElement("em"); em.textContent = client; $("title").append(em);
+      $("title").append(document.createTextNode(t.slice(i + client.length)));
+    } else $("title").textContent = t;
+    $("intro").textContent = d.intro || "";
+    $("intro").hidden = !d.intro;
+
+    var mail = d.email || "tom@snapwithus360.com";
+    $("c-mail").href = "mailto:" + mail + "?subject=" + encodeURIComponent((client ? client + " × " : "") + "SNAP360");
+    var wa = String(d.whatsapp || "").replace(/\D/g, "");
+    if (wa) $("c-wa").href = "https://wa.me/" + wa; else $("c-wa").hidden = true;
+
+    var grid = $("grid");
+    if (items.length <= 4) grid.classList.add("few");
+    items.forEach(function (it, n) {
+      var tile = document.createElement("button");
+      tile.type = "button"; tile.className = "tile" + (it.caption || it.kind === "video" ? " cap" : "");
+      tile.setAttribute("aria-label", (it.kind === "video" ? "Play video " : "View image ") + (n + 1) + (it.caption ? ": " + it.caption : ""));
+      if (it.w && it.h) { tile.style.aspectRatio = it.w + " / " + it.h; tile.classList.toggle("breed", it.w > it.h); }
+      var el;
+      if (it.kind === "video") {
+        el = document.createElement("video");
+        el.muted = true; el.loop = true; el.playsInline = true; el.autoplay = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.preload = "metadata";
+        el.src = it.src + "#t=0.1";
+        el.addEventListener("loadedmetadata", function () {
+          if (el.videoWidth) { tile.style.aspectRatio = el.videoWidth + " / " + el.videoHeight; tile.classList.toggle("breed", el.videoWidth > el.videoHeight); schik(); }
+        });
+      } else {
+        el = document.createElement("img");
+        el.decoding = "async"; el.loading = n < 4 ? "eager" : "lazy"; el.alt = it.caption || "SNAP360 work"; el.draggable = false;
+        el.addEventListener("load", function () {
+          if (!it.w) { tile.style.aspectRatio = el.naturalWidth + " / " + el.naturalHeight; tile.classList.toggle("breed", el.naturalWidth > el.naturalHeight); schik(); }
+        });
+        el.addEventListener("error", function () { if (!el.dataset.vol && it.thumb !== it.src) { el.dataset.vol = "1"; el.src = it.src; } });
+        el.src = it.thumb || it.src;
+      }
+      var meta = document.createElement("span"); meta.className = "meta";
+      if (it.caption) { var nm = document.createElement("span"); nm.className = "name"; nm.textContent = it.caption; meta.append(nm); }
+      if (it.kind === "video") { var pl = document.createElement("span"); pl.className = "play"; pl.innerHTML = PLAY; meta.append(pl); }
+      tile.append(el, meta);
+      tile.addEventListener("click", function () { open(n); });
+      grid.append(tile);
+    });
+    schik();
+    if (d.pricing) buildPricing(d.pricing);
+    $("state").hidden = true; $("page").hidden = false;
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function buildPricing(p) {
+    $("pr-h").textContent = p.heading || "Pricing";
+    $("pr-i").textContent = p.intro || ""; $("pr-i").hidden = !p.intro;
+    (p.packages || []).forEach(function (k) {
+      var c = el("div", "pk" + (k.featured ? " feat" : ""));
+      if (k.featured) c.append(el("span", "tag", "Recommended"));
+      c.append(el("div", "nm", k.name), el("div", "pr", k.price));
+      if (k.note) c.append(el("div", "nt", k.note));
+      if (k.lines && k.lines.length) { var ul = el("ul"); k.lines.forEach(function (l) { ul.append(el("li", "", l)); }); c.append(ul); }
+      $("pr-pks").append(c);
+    });
+    $("pr-pks").hidden = !(p.packages || []).length;
+    if ((p.addons || []).length) {
+      var a = el("div", "box"); a.append(el("p", "label", "Add-ons"));
+      p.addons.forEach(function (x) { var r = el("div", "addon"); r.append(el("span", "", x.name)); if (x.price) r.append(el("b", "", x.price)); a.append(r); });
+      $("pr-x").append(a);
+    }
+    if ((p.terms || []).length) {
+      var t = el("div", "box"); t.append(el("p", "label", "Terms"));
+      var ol = el("ul", "terms"); p.terms.forEach(function (x) { ol.append(el("li", "", x)); }); t.append(ol);
+      $("pr-x").append(t);
+    }
+    $("pr-n").textContent = p.currencyNote || "";
+    if (p.pdf) { $("pr-pdf").href = p.pdf; $("pr-pdf").hidden = false; }
+    $("pricing").hidden = false;
+  }
+  // Telefoon: een staande tegel zonder partner komt gecentreerd
+  function schik() {
+    var staand = [].slice.call($("grid").querySelectorAll(".tile:not(.breed)"));
+    staand.forEach(function (t) { t.classList.remove("alleen"); });
+    if (staand.length % 2) staand[staand.length - 1].classList.add("alleen");
+  }
+
+  var speler = $("player"), pv = $("p-video"), pi = $("p-img");
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function toon(i) {
+    nu = i;
+    var it = items[i], vid = it.kind === "video";
+    pv.hidden = !vid; pi.hidden = vid;
+    if (vid) { pv.src = it.src; pv.muted = false; pv.play().catch(function () {}); }
+    else { pv.pause(); pi.src = it.src; pi.alt = it.caption || "SNAP360 work"; }
+    $("counter").innerHTML = "<b>" + pad(i + 1) + "</b> / " + pad(items.length);
+    if (it.caption) $("counter").append(" · " + it.caption.toUpperCase());
+    $("p-prev").hidden = $("p-next").hidden = items.length < 2;
+  }
+  function open(i) {
+    $("grid").querySelectorAll("video").forEach(function (v) { v.pause(); });
+    speler.showModal(); toon(i);
+  }
+  function stap(r) { toon((nu + r + items.length) % items.length); }
+  $("p-close").onclick = function () { speler.close(); };
+  $("p-prev").onclick = function () { stap(-1); };
+  $("p-next").onclick = function () { stap(1); };
+  speler.addEventListener("close", function () {
+    pv.pause(); pv.removeAttribute("src"); pv.load(); pi.removeAttribute("src");
+    $("grid").querySelectorAll("video").forEach(function (v) { if (v.autoplay) v.play().catch(function () {}); });
+  });
+  speler.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); stap(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); stap(-1); }
+  });
+  speler.addEventListener("click", function (e) { if (e.target.classList.contains("stage")) speler.close(); });
+  var x0 = null;
+  speler.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  speler.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 60) stap(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

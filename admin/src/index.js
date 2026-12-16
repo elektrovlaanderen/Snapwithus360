@@ -7,6 +7,7 @@
 
 import { decideBooking, rescheduleBooking, cancelBooking, handleSlots, whatsappLink, SLOT_PREFIX } from "../../telegram-notify/src/call.js";
 import { renderEvent, tg } from "../../telegram-notify/src/index.js";
+import { listPages, savePage, deletePage, uploadMedia, libraryItems } from "../../telegram-notify/src/portfolio.js";
 import { PAGE } from "./page.js";
 import { fileName } from "../../telegram-notify/src/release.js";
 
@@ -57,9 +58,20 @@ export default {
       }), 200, sec);
     }
 
+    if (url.pathname === "/api/portfolios" && request.method === "GET") {
+      return json({ pages: await listPages(env), mediaBase: env.NOTIFY_ORIGIN || "https://notify.snap360us.com" }, 200, sec);
+    }
+    if (url.pathname === "/api/library" && request.method === "GET") {
+      return json({ items: await libraryItems() }, 200, sec);
+    }
+
     if (url.pathname.startsWith("/api/") && request.method === "POST") {
       // Alleen vanaf het dashboard zelf (geen cross-site verzoeken)
       if (request.headers.get("origin") !== url.origin) return json({ error: "origin" }, 403, sec);
+      if (url.pathname === "/api/portfolio/upload") {
+        const r = await uploadMedia(env, request, url);
+        return json(r, r.error ? 400 : 200, sec);
+      }
       const body = await request.json().catch(() => ({}));
       const helpers = { renderEvent, tg };
       let res;
@@ -71,6 +83,11 @@ export default {
         res = await cancelBooking(env, body.start, helpers);
       } else if (url.pathname === "/api/call/delete" && body.key) {
         return json(await trashCall(env, String(body.key)), 200, sec);
+      } else if (url.pathname === "/api/portfolio/save") {
+        const r = await savePage(env, body);
+        return json(r, r.error ? 400 : 200, sec);
+      } else if (url.pathname === "/api/portfolio/delete" && body.slug) {
+        return json(await deletePage(env, String(body.slug)), 200, sec);
       } else if (url.pathname === "/api/form/delete" && body.key) {
         return json(await trashForm(env, String(body.key)), 200, sec);
       } else {

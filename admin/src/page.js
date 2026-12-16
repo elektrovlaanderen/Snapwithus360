@@ -101,6 +101,53 @@ h1 span{color:var(--gold)}
 .time{border:1px solid var(--border);background:rgba(255,255,255,.03);color:#fff;border-radius:var(--r);padding:10px 0;font-weight:600}
 .time.on{border-color:var(--gold);color:var(--gold)}
 .sheet .foot{display:flex;justify-content:flex-end;gap:8px}
+/* ---- Portfoliopagina's ---- */
+.pf-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pf-head p{color:var(--muted);font-size:13px;max-width:60ch}
+.pf-thumbs{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.pf-thumbs img,.pf-thumbs video{width:54px;height:54px;object-fit:cover;border-radius:2px;border:1px solid var(--border);background:#111}
+.pf-link{color:var(--gold);font-size:13px;word-break:break-all}
+.sheet.wide{max-width:980px}
+.fld{display:grid;gap:5px;margin-bottom:12px}
+.fld label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.fld input,.fld textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;color:#fff;font-family:'Outfit',sans-serif;font-size:15px;outline:none}
+.fld textarea{min-height:84px;resize:vertical}
+.fld input:focus,.fld textarea:focus{border-color:rgba(221,154,62,.55)}
+.fld .hint{font-size:12px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.pf-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 16px}
+.pf-it{border:1px solid var(--border);background:var(--dark2);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.pf-it .ph{position:relative;aspect-ratio:1;background:#111}
+.pf-it .ph img,.pf-it .ph video{width:100%;height:100%;object-fit:cover;display:block}
+.pf-it .nr{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.75);color:var(--gold);font-size:11px;font-weight:700;padding:2px 7px;border-radius:2px}
+.pf-it .src{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.75);color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:2px}
+.pf-it input{border:0;border-top:1px solid var(--border);background:none;color:#fff;font-family:'Outfit',sans-serif;font-size:13px;padding:8px 10px;outline:none;width:100%}
+.pf-it .ctl{display:flex;border-top:1px solid var(--border)}
+.pf-it .ctl button{flex:1;background:none;border:0;border-right:1px solid var(--border);color:var(--muted);padding:7px 0;font-size:13px}
+.pf-it .ctl button:last-child{border-right:0}
+.pf-it .ctl button:hover{color:var(--gold)}
+.pf-it .ctl button.x:hover{color:var(--red)}
+.pf-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pf-lib{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.pf-lib.on{display:block}
+.pf-lib .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:340px;overflow:auto}
+.pf-lib button{position:relative;padding:0;border:2px solid transparent;border-radius:var(--r);background:#111;aspect-ratio:1;overflow:hidden}
+.pf-lib button img,.pf-lib button video{width:100%;height:100%;object-fit:cover;display:block}
+.pf-lib button.on{border-color:var(--gold)}
+.pf-lib button.on::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#000;font-weight:700;font-size:12px;line-height:20px}
+.pf-prog{font-size:13px;color:var(--gold);margin-left:4px}
+.pf-pr{border-top:1px solid var(--border);margin-top:8px;padding-top:16px}
+.pf-pr h3{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.03em;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-pks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:10px}
+.pf-pk{border:1px solid var(--border);background:var(--dark2);border-radius:var(--r);padding:12px;display:grid;gap:8px}
+.pf-pk.feat{border-color:rgba(221,154,62,.6)}
+.pf-pk input,.pf-pk textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none}
+.pf-pk textarea{min-height:120px;resize:vertical}
+.pf-pk .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pf-pdf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.pf-pdf a{color:var(--gold)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.8)}
 </style>
 </head>
 <body>
@@ -134,9 +181,10 @@ h1 span{color:var(--gold)}
     <button class="tab on" data-tab="calls">Afspraken<span class="c" id="c-pending" style="display:none"></span></button>
     <button class="tab" data-tab="forms">Aanvragen</button>
     <button class="tab" data-tab="releases">Releases</button>
+    <button class="tab" data-tab="portfolio">Portfolio's</button>
   </div>
 
-  <div class="bar">
+  <div class="bar" id="bar">
     <input class="search" id="q" placeholder="Zoek op naam, e-mail, telefoon, bericht…">
     <span id="filters"></span>
     <button class="chip on" data-region="all">Alle</button>
@@ -153,6 +201,49 @@ h1 span{color:var(--gold)}
   <div class="days" id="m-days"></div>
   <div class="times" id="m-times"></div>
   <div class="foot"><button class="btn" id="m-cancel">Annuleren</button><button class="btn gold" id="m-ok" disabled>Verplaats & mail klant</button></div>
+</div></div>
+<div class="modal" id="pfm"><div class="sheet wide">
+  <h2 id="pf-title">Nieuwe portfoliopagina</h2>
+  <p class="sub" style="margin-bottom:18px">Een pagina in SNAP360-huisstijl voor één klant. Upload eigen beelden en/of kies werk uit je portfolio.</p>
+  <div class="row2">
+    <div class="fld"><label for="pf-client">Klant</label><input id="pf-client" placeholder="bv. Dephy"></div>
+    <div class="fld"><label for="pf-slug">Adres</label><input id="pf-slug" placeholder="dephy"><span class="hint" id="pf-url"></span></div>
+  </div>
+  <div class="fld"><label for="pf-t">Titel op de pagina</label><input id="pf-t" placeholder="Selected work for Dephy"></div>
+  <div class="fld"><label for="pf-intro">Intro</label><textarea id="pf-intro"></textarea></div>
+  <div class="row2">
+    <div class="fld"><label for="pf-mail">E-mail (knop)</label><input id="pf-mail"></div>
+    <div class="fld"><label for="pf-wa">WhatsApp (knop)</label><input id="pf-wa"></div>
+  </div>
+  <div class="fld"><label>Beelden <span id="pf-count"></span></label>
+    <div class="pf-items" id="pf-items"></div>
+    <div class="pf-add">
+      <label class="btn gold" for="pf-file" style="cursor:pointer">⬆ Beelden uploaden</label>
+      <input type="file" id="pf-file" accept="image/*,video/mp4,video/quicktime" multiple hidden>
+      <button class="btn" id="pf-libbtn">＋ Kies uit portfolio</button>
+      <span class="pf-prog" id="pf-prog"></span>
+    </div>
+    <div class="pf-lib" id="pf-lib"><div class="g" id="pf-libg"></div></div>
+  </div>
+  <div class="pf-pr">
+    <h3>Prijslijst <span style="display:flex;gap:6px"><button class="btn" id="pf-ces" type="button">CES-voorstel Dephy invullen</button><button class="btn" id="pf-addpk" type="button">+ Pakket</button></span></h3>
+    <p class="sub" style="margin-bottom:12px">Komt onder de beelden op de klantpagina. Laat leeg als je geen prijzen wilt tonen. Eén regel per punt.</p>
+    <div class="row2">
+      <div class="fld"><label for="pf-prh">Kop</label><input id="pf-prh" placeholder="Pricing"></div>
+      <div class="fld"><label for="pf-prcur">Kleine noot onder de prijzen</label><input id="pf-prcur" placeholder="Prices in USD, excl. sales tax"></div>
+    </div>
+    <div class="fld"><label for="pf-pri">Intro bij de prijzen</label><input id="pf-pri"></div>
+    <div class="pf-pks" id="pf-pks"></div>
+    <div class="row2">
+      <div class="fld"><label for="pf-add">Extra's (naam | prijs)</label><textarea id="pf-add" placeholder="Extra filming day | $1,200"></textarea></div>
+      <div class="fld"><label for="pf-terms">Voorwaarden</label><textarea id="pf-terms" placeholder="50% deposit to book the dates"></textarea></div>
+    </div>
+    <div class="fld"><label>Prijslijst als PDF (optioneel, downloadknop)</label>
+      <div class="pf-pdf"><label class="btn" for="pf-pdffile" style="cursor:pointer">⬆ PDF uploaden</label><input type="file" id="pf-pdffile" accept="application/pdf" hidden><span id="pf-pdfname"></span></div>
+    </div>
+  </div>
+  <label class="chk" style="margin:6px 0 18px"><input type="checkbox" id="pf-hidden"> Verbergen (link werkt tijdelijk niet)</label>
+  <div class="foot"><button class="btn" id="pf-cancel">Sluiten</button><button class="btn gold" id="pf-save">Opslaan</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -351,6 +442,8 @@ h1 span{color:var(--gold)}
   function render() {
     if (!S.data) return;
     stats(); renderNext(); renderFilters();
+    $("bar").style.display = S.tab === "portfolio" ? "none" : "";
+    if (S.tab === "portfolio") { renderPortfolios(); return; }
     $("list").innerHTML = S.tab === "calls" ? renderCalls() : S.tab === "forms" ? renderForms() : renderReleases();
   }
 
@@ -466,6 +559,247 @@ h1 span{color:var(--gold)}
     var m = S.move; if (!m || !m.pick) return;
     post("/api/reschedule", { start: m.call.start, newStart: m.pick }, $("m-ok")).then(function (j) { if (j) $("modal").classList.remove("on"); });
   };
+
+  // ---- Portfoliopagina's per klant ----
+  var PF = { pages: null, lib: null, E: null, slugTouched: false, busy: 0 };
+  var PF_INTRO = "A short selection of our recent work, put together for you. Tap any image to see it full screen.";
+  function slugify(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40); }
+  function pubUrl(slug) { return "https://snapwithus360.com/for/?c=" + slug; }
+  function mUrl(src) { return String(src || "").indexOf("r2:") === 0 ? (PF.base || "https://notify.snap360us.com") + "/portfolio/m/" + src.slice(3) : src; }
+  function thumbHtml(it) {
+    var u = mUrl(it.thumb || it.src);
+    return it.kind === "video" && !it.thumb ? '<video src="' + esc(u) + '#t=0.5" muted playsinline preload="metadata"></video>' : '<img src="' + esc(u) + '" alt="" loading="lazy">';
+  }
+  function loadPortfolios() {
+    return fetch("/api/portfolios", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (d) { PF.pages = d.pages || []; PF.base = d.mediaBase; if (S.tab === "portfolio") renderPortfolios(); })
+      .catch(function () { $("list").innerHTML = '<div class="empty">Kon de portfoliopagina\'s niet laden.</div>'; });
+  }
+  function renderPortfolios() {
+    var head = '<div class="pf-head"><p>Een eigen pagina per klant in SNAP360-huisstijl, op snapwithus360.com/for/. Je krijgt een Telegram-melding zodra de klant de pagina opent.</p><button class="btn gold" id="pf-new">+ Nieuwe portfoliopagina</button></div>';
+    if (!PF.pages) { $("list").innerHTML = head + '<div class="empty">Laden…</div>'; loadPortfolios(); return; }
+    if (!PF.pages.length) { $("list").innerHTML = head + '<div class="empty">Nog geen portfoliopagina\'s.</div>'; return; }
+    $("list").innerHTML = head + PF.pages.map(function (p) {
+      var seen = p.views ? "Bekeken: " + p.views + "× · laatst " + fmt(p.lastViewAt, meTz(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "Nog niet bekeken";
+      return '<div class="item"><div class="when"><div class="d">' + esc(fmt(p.updatedAt, meTz(), { day: "numeric", month: "short" })) + '</div><div class="x">' + (p.items || []).length + " beelden</div></div>" +
+        '<div class="who"><div>' + (p.hidden ? '<span class="badge b-declined">Verborgen</span>' : '<span class="badge b-accepted">Online</span>') + '</div><div class="n" style="margin-top:6px">' + esc(p.client || p.slug) + "</div>" +
+        '<div class="meta"><a class="pf-link" target="_blank" rel="noopener" href="' + esc(p.url) + '&preview=1">' + esc(p.url) + "</a></div>" +
+        '<div class="extra">' + esc(seen) + "</div>" +
+        '<div class="pf-thumbs">' + (p.items || []).slice(0, 10).map(thumbHtml).join("") + "</div></div>" +
+        '<div class="acts"><button class="btn gold" data-copy="' + esc(p.url) + '">Kopieer link</button><button class="btn" data-pfedit="' + esc(p.slug) + '">Bewerken</button><button class="btn no" data-pfdel="' + esc(p.slug) + '">Verwijderen</button></div></div>';
+    }).join("");
+  }
+  function openEditor(p) {
+    PF.E = p ? JSON.parse(JSON.stringify(p)) : { isNew: true, slug: "", client: "", title: "", intro: PF_INTRO, email: "tom@snapwithus360.com", whatsapp: "+1 (702) 881-0971", hidden: false, items: [] };
+    PF.slugTouched = !!p;
+    var E = PF.E;
+    $("pf-title").textContent = p ? "Portfolio voor " + (p.client || p.slug) : "Nieuwe portfoliopagina";
+    $("pf-client").value = E.client || ""; $("pf-slug").value = E.slug || ""; $("pf-slug").disabled = !E.isNew;
+    $("pf-t").value = E.title || ""; $("pf-intro").value = E.intro || ""; $("pf-mail").value = E.email || ""; $("pf-wa").value = E.whatsapp || "";
+    $("pf-hidden").checked = !!E.hidden; $("pf-prog").textContent = ""; $("pf-lib").classList.remove("on");
+    var pr = E.pricing || {};
+    E.pricing = { packages: (pr.packages || []).slice(), pdf: pr.pdf || "" };
+    $("pf-prh").value = pr.heading || ""; $("pf-prcur").value = pr.currencyNote || ""; $("pf-pri").value = pr.intro || "";
+    $("pf-add").value = (pr.addons || []).map(function (a) { return a.name + (a.price ? " | " + a.price : ""); }).join("\n");
+    $("pf-terms").value = (pr.terms || []).join("\n");
+    drawUrl(); drawItems(); drawPk(); drawPdf();
+    $("pfm").classList.add("on");
+  }
+  function drawUrl() { var s = $("pf-slug").value; $("pf-url").textContent = s ? pubUrl(s) : "Wordt het adres van de pagina"; }
+  function drawItems() {
+    var E = PF.E;
+    $("pf-count").textContent = E.items.length ? "(" + E.items.length + ")" : "";
+    $("pf-items").innerHTML = E.items.length ? E.items.map(function (it, i) {
+      return '<div class="pf-it"><div class="ph">' + thumbHtml(it) + '<span class="nr">' + (i + 1) + '</span><span class="src">' + (String(it.src).indexOf("r2:") === 0 ? "upload" : "portfolio") + (it.kind === "video" ? " · video" : "") + "</span></div>" +
+        '<input data-cap="' + i + '" placeholder="Onderschrift (optioneel)" value="' + esc(it.caption || "") + '">' +
+        '<div class="ctl"><button data-mv="' + i + ':-1" title="Naar voren">←</button><button data-mv="' + i + ':1" title="Naar achter">→</button><button class="x" data-rm="' + i + '" title="Weghalen">✕</button></div></div>';
+    }).join("") : '<div class="sub" style="grid-column:1/-1;margin:0">Nog geen beelden. Upload eigen beelden of kies uit je portfolio.</div>';
+    if ($("pf-lib").classList.contains("on")) drawLib();
+  }
+  function drawLib() {
+    var have = {}; PF.E.items.forEach(function (it) { have[it.src] = 1; });
+    if (!PF.lib) { $("pf-libg").innerHTML = '<span class="sub">Portfolio laden…</span>'; return; }
+    $("pf-libg").innerHTML = PF.lib.map(function (it, i) {
+      return '<button data-lib="' + i + '" class="' + (have[it.src] ? "on" : "") + '" title="' + esc(it.name) + '">' + (it.kind === "video" ? '<video src="' + esc(it.src) + '#t=0.5" muted playsinline preload="metadata"></video>' : '<img src="' + esc(it.thumb) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(it.src) + '\'">') + "</button>";
+    }).join("");
+  }
+  // ---- Prijslijst ----
+  function readPk() {
+    var pk = [];
+    document.querySelectorAll("#pf-pks .pf-pk").forEach(function (c) {
+      var g = function (f) { return c.querySelector("[data-f=" + f + "]"); };
+      pk.push({ name: g("name").value, price: g("price").value, note: g("note").value, featured: g("featured").checked, lines: g("lines").value.split("\n") });
+    });
+    PF.E.pricing.packages = pk;
+  }
+  function drawPk() {
+    $("pf-pks").innerHTML = PF.E.pricing.packages.map(function (k, i) {
+      return '<div class="pf-pk' + (k.featured ? " feat" : "") + '"><div class="r"><label class="chk"><input type="checkbox" data-f="featured"' + (k.featured ? " checked" : "") + "> Aanbevolen</label>" +
+        '<button class="btn no" type="button" data-pkrm="' + i + '" style="padding:4px 10px">✕</button></div>' +
+        '<input data-f="name" placeholder="Naam pakket" value="' + esc(k.name) + '">' +
+        '<input data-f="price" placeholder="Prijs, bv. $3,900" value="' + esc(k.price) + '">' +
+        '<input data-f="note" placeholder="Korte regel, bv. 2 show days" value="' + esc(k.note) + '">' +
+        '<textarea data-f="lines" placeholder="Wat zit erin, één per regel">' + esc((k.lines || []).join("\n")) + "</textarea></div>";
+    }).join("");
+  }
+  function drawPdf() {
+    var p = PF.E.pricing.pdf;
+    $("pf-pdfname").innerHTML = p ? '<a target="_blank" rel="noopener" href="' + esc(mUrl(p)) + '">PDF bekijken</a> <button class="btn no" type="button" id="pf-pdfrm" style="padding:4px 10px">Weghalen</button>' : '<span class="sub" style="margin:0">Geen PDF</span>';
+  }
+  function collectPricing() {
+    readPk();
+    var pr = PF.E.pricing;
+    return {
+      heading: $("pf-prh").value, intro: $("pf-pri").value, currencyNote: $("pf-prcur").value,
+      packages: pr.packages, pdf: pr.pdf,
+      addons: $("pf-add").value.split("\n").map(function (l) { var p = l.split("|"); return { name: (p[0] || "").trim(), price: (p.slice(1).join("|") || "").trim() }; }).filter(function (a) { return a.name; }),
+      terms: $("pf-terms").value.split("\n"),
+    };
+  }
+  $("pf-addpk").onclick = function () { readPk(); PF.E.pricing.packages.push({ name: "", price: "", note: "", featured: false, lines: [] }); drawPk(); };
+  $("pf-pks").addEventListener("click", function (e) {
+    var rm = e.target.closest("[data-pkrm]"); if (!rm) return;
+    readPk(); PF.E.pricing.packages.splice(+rm.getAttribute("data-pkrm"), 1); drawPk();
+  });
+  $("pf-pks").addEventListener("change", function (e) { if (e.target.getAttribute("data-f") === "featured") e.target.closest(".pf-pk").classList.toggle("feat", e.target.checked); });
+  $("pf-ces").onclick = function () {
+    readPk();
+    if (PF.E.pricing.packages.length && !confirm("Huidige pakketten vervangen door het CES-voorstel?")) return;
+    PF.E.pricing.packages = [
+      { name: "Essential", price: "$1,800", note: "Booth coverage", featured: false, lines: ["3 social reels (vertical, 15–45 s)", "1 round of revisions"] },
+      { name: "Show Package", price: "$3,900", note: "2 show days", featured: true, lines: ["6 social reels (vertical, 15–45 s)", "Highlight film (60–90 s, 16:9 + 9:16)", "2 product demo / interview clips", "1 round of revisions"] },
+      { name: "Full Coverage", price: "$7,500", note: "All 4 show days", featured: false, lines: ["10 social reels (vertical, 15–45 s)", "Highlight film (60–90 s, 16:9 + 9:16)", "5 product demo / interview clips", "Raw footage delivery", "2 rounds of revisions"] },
+    ];
+    $("pf-prh").value = "CES 2027 coverage";
+    $("pf-pri").value = "Three ways to cover CES 2027 (January 6–9, Las Vegas). Happy to tailor any of them.";
+    $("pf-prcur").value = "Prices in USD, excluding sales tax.";
+    $("pf-add").value = ["Extra filming day | $1,200", "Extra social reel | $250", "Photography during the show (50+ edited photos per day) | $600 per day", "Booth walkthrough / FPV fly-through | $450"].join("\n");
+    $("pf-terms").value = ["50% deposit to book the dates, remaining 50% on final delivery", "Social reels and highlight film delivered within 5 business days after the show", "CES badge / exhibitor access provided by Dephy", "Full commercial usage rights for Dephy's own channels"].join("\n");
+    drawPk();
+    toast("CES-voorstel ingevuld. Controleer de prijzen.");
+  };
+  $("pf-pdffile").onchange = function () {
+    var f = (this.files || [])[0]; this.value = "";
+    var slug = ensureSlug(); if (!slug || !f) return;
+    if (f.size > 20 * 1024 * 1024) { toast("PDF is te groot (max 20 MB)."); return; }
+    PF.busy++; $("pf-save").disabled = true; $("pf-pdfname").textContent = "Uploaden…";
+    putFile(slug, "prijslijst-" + Date.now().toString(36), "pdf", f)
+      .then(function (j) { PF.E.pricing.pdf = j.src; }, function () { toast("PDF kon niet geüpload worden."); })
+      .then(function () { PF.busy--; $("pf-save").disabled = false; drawPdf(); });
+  };
+  $("pf-pdfname").addEventListener("click", function (e) { if (e.target.id === "pf-pdfrm") { PF.E.pricing.pdf = ""; drawPdf(); } });
+
+  function ensureSlug() {
+    var s = $("pf-slug").value.trim();
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(s)) { toast("Vul eerst de klant (en het adres) in."); $("pf-client").focus(); return null; }
+    return s;
+  }
+  // Foto verkleinen in de browser (scherp genoeg, veel kleiner, zonder GPS/EXIF)
+  function resize(file, max, q) {
+    return createImageBitmap(file).then(function (bmp) {
+      var r = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      var c = document.createElement("canvas"); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (res) { c.toBlob(function (b) { res({ blob: b, w: c.width, h: c.height }); }, "image/jpeg", q); });
+    });
+  }
+  function putFile(slug, id, ext, blob) {
+    return fetch("/api/portfolio/upload?slug=" + encodeURIComponent(slug) + "&id=" + encodeURIComponent(id) + "&ext=" + ext, { method: "POST", body: blob })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw j.error || "upload"; return j; });
+  }
+  function uploadOne(slug, file) {
+    var id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    if (/^video\//.test(file.type)) {
+      if (file.size > 95 * 1024 * 1024) return Promise.reject("too_big");
+      var ext = /quicktime/.test(file.type) ? "mov" : "mp4";
+      return putFile(slug, id, ext, file).then(function (j) { return { kind: "video", src: j.src, caption: "" }; });
+    }
+    var big, small;
+    return resize(file, 2560, 0.9).then(function (b) { big = b; return resize(file, 900, 0.82); })
+      .then(function (s) { small = s; return putFile(slug, id, "jpg", big.blob); })
+      .then(function (j1) { return putFile(slug, id + "-t", "jpg", small.blob).then(function (j2) { return { kind: "image", src: j1.src, thumb: j2.src, w: big.w, h: big.h, caption: "" }; }); });
+  }
+  $("pf-file").onchange = function () {
+    var files = Array.prototype.slice.call(this.files || []); this.value = "";
+    var slug = ensureSlug(); if (!slug || !files.length) return;
+    var done = 0; PF.busy++; $("pf-save").disabled = true;
+    $("pf-prog").textContent = "Uploaden 0/" + files.length + "…";
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return uploadOne(slug, f).then(function (it) { PF.E.items.push(it); drawItems(); }, function (e) {
+          toast(e === "too_big" ? f.name + " is te groot (max 95 MB)." : f.name + ": kon niet geüpload worden" + (/heic/i.test(f.name + f.type) ? " (HEIC: exporteer als JPG)." : "."));
+        }).then(function () { done++; $("pf-prog").textContent = "Uploaden " + done + "/" + files.length + "…"; });
+      });
+    });
+    chain.then(function () { PF.busy--; $("pf-save").disabled = false; $("pf-prog").textContent = done + " geüpload, vergeet niet op te slaan."; });
+  };
+  $("pf-libbtn").onclick = function () {
+    var box = $("pf-lib"); box.classList.toggle("on");
+    if (!box.classList.contains("on")) return;
+    drawLib();
+    if (!PF.lib) fetch("/api/library", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { PF.lib = d.items || []; drawLib(); }).catch(function () { $("pf-libg").innerHTML = '<span class="sub">Kon je portfolio niet laden.</span>'; });
+  };
+  $("pf-items").addEventListener("input", function (e) { var i = e.target.getAttribute("data-cap"); if (i != null) PF.E.items[+i].caption = e.target.value; });
+  $("pfm").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-mv],[data-rm],[data-lib]"); if (!t) return;
+    var items = PF.E.items;
+    if (t.hasAttribute("data-mv")) {
+      var p = t.getAttribute("data-mv").split(":"), i = +p[0], j = i + (+p[1]);
+      if (j < 0 || j >= items.length) return;
+      var x = items[i]; items[i] = items[j]; items[j] = x;
+    } else if (t.hasAttribute("data-rm")) {
+      items.splice(+t.getAttribute("data-rm"), 1);
+    } else {
+      var li = PF.lib[+t.getAttribute("data-lib")], at = -1;
+      items.forEach(function (it, k) { if (it.src === li.src) at = k; });
+      if (at >= 0) items.splice(at, 1); else items.push({ kind: li.kind, src: li.src, thumb: li.kind === "image" ? li.thumb : "", caption: "" });
+    }
+    drawItems();
+  });
+  $("pf-client").oninput = function () {
+    var E = PF.E, oldTitle = "Selected work for " + (E.client || "");
+    if (!$("pf-t").value || $("pf-t").value === oldTitle) $("pf-t").value = "Selected work for " + this.value.trim();
+    E.client = this.value.trim();
+    if (E.isNew && !PF.slugTouched) { $("pf-slug").value = slugify(this.value); drawUrl(); }
+  };
+  $("pf-slug").oninput = function () { PF.slugTouched = true; this.value = slugify(this.value); drawUrl(); };
+  function closeEditor() {
+    if (PF.busy) { toast("Even wachten, er wordt nog geüpload."); return; }
+    $("pfm").classList.remove("on");
+  }
+  $("pf-cancel").onclick = closeEditor;
+  $("pfm").onclick = function (e) { if (e.target === $("pfm")) closeEditor(); };
+  $("pf-save").onclick = function () {
+    var slug = ensureSlug(); if (!slug) return;
+    var E = PF.E, b = this;
+    var body = { isNew: !!E.isNew, slug: slug, client: $("pf-client").value, title: $("pf-t").value, intro: $("pf-intro").value, email: $("pf-mail").value, whatsapp: $("pf-wa").value, hidden: $("pf-hidden").checked, items: E.items, pricing: collectPricing() };
+    b.disabled = true;
+    fetch("/api/portfolio/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        b.disabled = false;
+        if (!j.ok) { toast({ slug: "Adres mag enkel kleine letters, cijfers en streepjes bevatten.", slug_taken: "Dat adres bestaat al, kies een ander." }[j.error] || "Opslaan mislukt (" + j.error + ")."); return; }
+        E.isNew = false; $("pf-slug").disabled = true;
+        $("pfm").classList.remove("on");
+        toast("Opgeslagen: " + j.page.url);
+        loadPortfolios();
+      })
+      .catch(function () { b.disabled = false; toast("Geen verbinding."); });
+  };
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#pf-new")) { openEditor(null); return; }
+    var ed = e.target.closest("[data-pfedit]");
+    if (ed) { openEditor(PF.pages.filter(function (p) { return p.slug === ed.getAttribute("data-pfedit"); })[0]); return; }
+    var del = e.target.closest("[data-pfdel]");
+    if (del) {
+      var slug = del.getAttribute("data-pfdel");
+      if (!confirm("Portfoliopagina " + slug + " verwijderen? De link werkt daarna niet meer.")) return;
+      fetch("/api/portfolio/delete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug: slug }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.ok) { toast("Verwijderd."); loadPortfolios(); } else toast("Verwijderen mislukt (" + j.error + ")."); });
+    }
+  });
 
   // ---- Tabs, filters, zoeken ----
   document.querySelectorAll("[data-tab]").forEach(function (t) {

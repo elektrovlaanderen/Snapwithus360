@@ -14,10 +14,12 @@
 //   POST /telegram/webhook  -> knoppen Accepteren / Weigeren in Telegram
 //   GET/POST /shotlist/state -> aangevinkte shots per project (shotlist.js)
 //   POST /release            -> ondertekende release (pdf) bewaren + mailen (release.js)
+//   GET  /portfolio/<slug>.json, /portfolio/m/...  -> klant-portfoliopagina's (snapwithus360.com/for/)
 
 import { packageList } from "./packages.js";
 import { handleShotlist } from "./shotlist.js";
 import { handleRelease } from "./release.js";
+import { handlePublicPortfolio } from "./portfolio.js";
 import { handleSlots, handleBook, bookingEvent, decisionButtons, handleTelegramWebhook, handleIcs, rememberTelegramMessage } from "./call.js";
 
 const LABELS = {
@@ -39,6 +41,11 @@ export default {
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (url.pathname === "/health") return json({ ok: true }, 200, cors);
+
+    if (url.pathname.startsWith("/portfolio/")) {
+      const res = await handlePublicPortfolio(request, env, url, cors);
+      if (res) return res;
+    }
 
     if (url.pathname === "/call/slots" && request.method === "GET") {
       try {
