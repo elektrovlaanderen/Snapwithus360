@@ -606,18 +606,30 @@ h1 span{color:var(--gold)}
     return fetch("/api/storage", { cache: "no-store" }).then(function (r) { return r.json(); })
       .then(function (d) { PF.store = d; if (S.tab === "portfolio") renderPortfolios(); drawFree(); }).catch(function () {});
   }
+  // Totaal: live telling van snap360-bookings + laatste meting van de andere buckets in het account
+  function used(d) {
+    if (!d.account) return d.total;
+    return d.total + d.account.buckets.filter(function (b) { return b.name !== "snap360-bookings"; }).reduce(function (t, b) { return t + b.size; }, 0);
+  }
   function storeHtml() {
     var d = PF.store;
     if (!d) return '<div class="pf-store"><div class="t">Opslag laden…</div></div>';
-    var pct = function (x) { return Math.min(100, x / d.limit * 100).toFixed(2) + "%"; };
-    var full = d.total / d.limit, other = d.total - d.portfolio;
+    var tot = used(d), pct = function (x) { return Math.min(100, Math.max(0, x) / d.limit * 100).toFixed(2) + "%"; };
+    var full = tot / d.limit, rest = d.total - d.portfolio, others = d.account ? d.account.buckets.filter(function (b) { return b.name !== "snap360-bookings"; }) : [];
+    var otherSize = tot - d.total;
     var col = full > 0.9 ? "var(--red)" : "var(--gold)";
-    return '<div class="pf-store' + (full > 0.9 ? " warn" : "") + '"><div class="t"><span><b>' + gb(d.total) + "</b> van " + gb(d.limit) + " gratis Cloudflare-opslag gebruikt</span><span>" +
-      (full >= 1 ? '<span style="color:var(--red)">Boven de gratis 10 GB: ± $0,015 per GB per maand extra</span>' : "nog " + gb(d.limit - d.total) + " vrij") + "</span></div>" +
-      '<div class="m"><span style="width:' + pct(d.videos) + ";background:" + col + '"></span><span style="width:' + pct(d.portfolio - d.videos) + ';background:rgba(221,154,62,.5)"></span><span style="width:' + pct(other) + ';background:rgba(111,168,220,.6)"></span></div>' +
-      '<div class="k"><span><i style="background:' + col + '"></i>Video\'s ' + gb(d.videos) + '</span><span><i style="background:rgba(221,154,62,.5)"></i>Foto\'s &amp; PDF\'s ' + gb(d.portfolio - d.videos) + '</span><span><i style="background:rgba(111,168,220,.6)"></i>Boekingen, releases, … ' + gb(other) + "</span><span>Afspelen door klanten is altijd gratis.</span></div></div>";
+    var key = '<span><i style="background:' + col + '"></i>Video\'s ' + gb(d.videos) + '</span><span><i style="background:rgba(221,154,62,.5)"></i>Foto\'s &amp; PDF\'s ' + gb(d.portfolio - d.videos) + '</span><span><i style="background:rgba(111,168,220,.6)"></i>Boekingen, releases, … ' + gb(rest) + "</span>";
+    if (d.account) key += '<span><i style="background:rgba(255,255,255,.35)"></i>Andere opslag' + (others.length ? " (" + others.map(function (b) { return esc(b.name) + " " + gb(b.size); }).join(", ") + ")" : "") + " " + gb(otherSize) + "</span>";
+    var note;
+    if (d.account) note = "Hele Cloudflare-account · andere opslag gemeten " + (d.account.asOf ? fmt(d.account.asOf, meTz(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–") + ". Afspelen door klanten is altijd gratis.";
+    else if (d.accountError === "no_token") note = "Telt alleen snap360-bookings. Voeg de GitHub-secret CF_ANALYTICS_TOKEN toe om je hele Cloudflare-account te zien.";
+    else note = '<span style="color:var(--red)">Account-opslag niet opgehaald (' + esc(d.accountError || "?") + '). Toont alleen snap360-bookings.</span>';
+    return '<div class="pf-store' + (full > 0.9 ? " warn" : "") + '"><div class="t"><span><b>' + gb(tot) + "</b> van " + gb(d.limit) + " gratis Cloudflare-opslag gebruikt" + (d.account ? " (hele account)" : "") + "</span><span>" +
+      (full >= 1 ? '<span style="color:var(--red)">Boven de gratis 10 GB: ± $0,015 per GB per maand extra</span>' : "nog " + gb(d.limit - tot) + " vrij") + "</span></div>" +
+      '<div class="m"><span style="width:' + pct(d.videos) + ";background:" + col + '"></span><span style="width:' + pct(d.portfolio - d.videos) + ';background:rgba(221,154,62,.5)"></span><span style="width:' + pct(rest) + ';background:rgba(111,168,220,.6)"></span><span style="width:' + pct(otherSize) + ';background:rgba(255,255,255,.35)"></span></div>' +
+      '<div class="k">' + key + '</div><div class="k" style="margin-top:4px">' + note + "</div></div>";
   }
-  function drawFree() { var d = PF.store; if (d && $("pf-free")) $("pf-free").textContent = "Nog " + gb(Math.max(0, d.limit - d.total)) + " gratis opslag vrij."; }
+  function drawFree() { var d = PF.store; if (d && $("pf-free")) $("pf-free").textContent = "Nog " + gb(Math.max(0, d.limit - used(d))) + " gratis opslag vrij."; }
 
   function openEditor(p) {
     PF.E = p ? JSON.parse(JSON.stringify(p)) : { isNew: true, slug: "", client: "", title: "", intro: PF_INTRO, email: "tom@snapwithus360.com", whatsapp: "+1 (702) 881-0971", hidden: false, items: [] };
@@ -776,7 +788,7 @@ h1 span{color:var(--gold)}
     var files = Array.prototype.slice.call(this.files || []); this.value = "";
     var slug = ensureSlug(); if (!slug || !files.length) return;
     var add = files.reduce(function (a, f) { return a + (/^image\//.test(f.type) ? f.size / 4 : f.size); }, 0);
-    if (PF.store && PF.store.total + add > PF.store.limit && !confirm("Hiermee ga je boven de gratis 10 GB opslag (nu " + gb(PF.store.total) + " in gebruik, deze upload ± " + gb(add) + "). Daarboven kost het ± $0,015 per GB per maand. Toch uploaden?")) return;
+    if (PF.store && used(PF.store) + add > PF.store.limit && !confirm("Hiermee ga je boven de gratis 10 GB opslag (nu " + gb(used(PF.store)) + " in gebruik, deze upload ± " + gb(add) + "). Daarboven kost het ± $0,015 per GB per maand. Toch uploaden?")) return;
     var done = 0; PF.busy++; $("pf-save").disabled = true;
     $("pf-prog").textContent = "Uploaden 0/" + files.length + "…";
     var chain = Promise.resolve();

@@ -75,6 +75,8 @@ jobs:
           ZOOM_ACCOUNT_ID: ${{ secrets.ZOOM_ACCOUNT_ID }}
           ZOOM_CLIENT_ID: ${{ secrets.ZOOM_CLIENT_ID }}
           ZOOM_CLIENT_SECRET: ${{ secrets.ZOOM_CLIENT_SECRET }}
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
@@ -104,7 +106,7 @@ jobs:
           npx --yes wrangler@4 deploy --config wrangler.generated.toml
           node -e '
             const e = process.env, o = {};
-            for (const k of ["ADMIN_ACCESS", "GOOGLE_SA", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "ZOOM_ACCOUNT_ID", "ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET"]) if (e[k]) o[k] = e[k];
+            for (const k of ["ADMIN_ACCESS", "GOOGLE_SA", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "ZOOM_ACCOUNT_ID", "ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET", "CF_ANALYTICS_TOKEN", "CF_ACCOUNT_ID"]) if (e[k]) o[k] = e[k];
             require("fs").writeFileSync("/tmp/admin-secrets.json", JSON.stringify(o));
           '
           npx --yes wrangler@4 secret bulk /tmp/admin-secrets.json --config wrangler.generated.toml > /dev/null

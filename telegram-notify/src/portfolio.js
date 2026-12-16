@@ -223,7 +223,44 @@ export async function storageUsage(env) {
     }
     cursor = res.truncated ? res.cursor : undefined;
   } while (cursor);
-  return { total, portfolio, videos, count, limit: 10 * 1024 ** 3 };
+  const out = { total, portfolio, videos, count, limit: 10 * 1024 ** 3, account: null };
+  // Hele Cloudflare-account (alle R2-opslag samen telt voor de gratis 10 GB).
+  // Nodig: secret CF_ANALYTICS_TOKEN (alleen "Account Analytics: Read") + CF_ACCOUNT_ID.
+  if (env.CF_ANALYTICS_TOKEN && env.CF_ACCOUNT_ID) {
+    try { out.account = await accountStorage(env); } catch (e) { out.accountError = String(e && e.message || e).slice(0, 200); }
+  } else out.accountError = "no_token";
+  return out;
+}
+
+let accountCache = { at: 0, data: null };
+async function accountStorage(env) {
+  if (accountCache.data && Date.now() - accountCache.at < 10 * 60_000) return accountCache.data;
+  const end = new Date(), start = new Date(end - 3 * 86400_000);
+  const query = `query($a: string!, $s: Time!, $e: Time!) { viewer { accounts(filter: { accountTag: $a }) {
+    r2StorageAdaptiveGroups(limit: 10000, filter: { datetime_geq: $s, datetime_leq: $e }, orderBy: [datetime_DESC]) {
+      max { payloadSize metadataSize objectCount }
+      dimensions { bucketName datetime }
+    } } } }`;
+  const r = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${env.CF_ANALYTICS_TOKEN}` },
+    body: JSON.stringify({ query, variables: { a: env.CF_ACCOUNT_ID, s: start.toISOString(), e: end.toISOString() } }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || (j.errors && j.errors.length)) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || `HTTP ${r.status}`);
+  const rows = j.data?.viewer?.accounts?.[0]?.r2StorageAdaptiveGroups || [];
+  // nieuwste meting per bucket
+  const byBucket = {};
+  for (const g of rows) {
+    const b = g.dimensions.bucketName;
+    if (!byBucket[b] || g.dimensions.datetime > byBucket[b].at) {
+      byBucket[b] = { name: b, size: (g.max.payloadSize || 0) + (g.max.metadataSize || 0), objects: g.max.objectCount || 0, at: g.dimensions.datetime };
+    }
+  }
+  const buckets = Object.values(byBucket).sort((a, b) => b.size - a.size);
+  const data = { total: buckets.reduce((t, b) => t + b.size, 0), buckets, asOf: buckets.reduce((m, b) => (b.at > m ? b.at : m), "") };
+  accountCache = { at: Date.now(), data };
+  return data;
 }
 
 // Bestaand werk van de site (portfolio + sportpagina) als keuzelijst.
