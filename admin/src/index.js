@@ -7,7 +7,7 @@
 
 import { decideBooking, rescheduleBooking, cancelBooking, handleSlots, whatsappLink, SLOT_PREFIX } from "../../telegram-notify/src/call.js";
 import { renderEvent, tg } from "../../telegram-notify/src/index.js";
-import { listPages, savePage, deletePage, uploadMedia, libraryItems } from "../../telegram-notify/src/portfolio.js";
+import { listPages, savePage, deletePage, uploadMedia, multipartUpload, libraryItems } from "../../telegram-notify/src/portfolio.js";
 import { PAGE } from "./page.js";
 import { fileName } from "../../telegram-notify/src/release.js";
 
@@ -68,6 +68,11 @@ export default {
     if (url.pathname.startsWith("/api/") && request.method === "POST") {
       // Alleen vanaf het dashboard zelf (geen cross-site verzoeken)
       if (request.headers.get("origin") !== url.origin) return json({ error: "origin" }, 403, sec);
+      const mpStep = url.pathname.match(/^\/api\/portfolio\/mp\/(start|part|complete|abort)$/);
+      if (mpStep) {
+        const r = await multipartUpload(env, request, url, mpStep[1]).catch((e) => ({ error: String(e && e.message || e) }));
+        return json(r, r.error ? 400 : 200, sec);
+      }
       if (url.pathname === "/api/portfolio/upload") {
         const r = await uploadMedia(env, request, url);
         return json(r, r.error ? 400 : 200, sec);

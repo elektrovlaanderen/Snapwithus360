@@ -178,6 +178,40 @@ export async function uploadMedia(env, request, url) {
   return { ok: true, src: "r2:" + rel, url: mediaUrl("r2:" + rel) };
 }
 
+// Grote bestanden (video's) in stukken van 10 MB rechtstreeks in R2 (multipart).
+// Elk stuk is een apart verzoek, dus ruim onder de limiet van ~100 MB per verzoek, ook op het gratis plan.
+export async function multipartUpload(env, request, url, step) {
+  const q = url.searchParams;
+  const slug = String(q.get("slug") || "").toLowerCase();
+  const ext = String(q.get("ext") || "").toLowerCase();
+  const id = String(q.get("id") || "").toLowerCase();
+  if (!SLUG_RE.test(slug) || !TYPES[ext] || !/^[a-z0-9-]{4,40}$/.test(id)) return { error: "invalid" };
+  const rel = `${slug}/${id}.${ext}`;
+  const key = MEDIA_PREFIX + rel;
+  if (step === "start") {
+    const mp = await env.BOOKINGS.createMultipartUpload(key, { httpMetadata: { contentType: TYPES[ext] } });
+    return { ok: true, uploadId: mp.uploadId };
+  }
+  const uploadId = String(q.get("uploadId") || "");
+  if (!uploadId) return { error: "invalid" };
+  const mp = env.BOOKINGS.resumeMultipartUpload(key, uploadId);
+  if (step === "part") {
+    const n = parseInt(q.get("n") || "0", 10);
+    if (!(n >= 1 && n <= 10000)) return { error: "invalid" };
+    const part = await mp.uploadPart(n, await request.arrayBuffer());
+    return { ok: true, part: { partNumber: part.partNumber, etag: part.etag } };
+  }
+  if (step === "complete") {
+    const body = await request.json().catch(() => ({}));
+    const parts = (Array.isArray(body.parts) ? body.parts : []).map((p) => ({ partNumber: +p.partNumber, etag: String(p.etag) }));
+    if (!parts.length) return { error: "invalid" };
+    await mp.complete(parts);
+    return { ok: true, src: "r2:" + rel, url: mediaUrl("r2:" + rel) };
+  }
+  if (step === "abort") { await mp.abort().catch(() => {}); return { ok: true }; }
+  return { error: "invalid" };
+}
+
 // Bestaand werk van de site (portfolio + sportpagina) als keuzelijst.
 export async function libraryItems() {
   const pages = [

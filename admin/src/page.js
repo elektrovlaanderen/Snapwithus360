@@ -219,7 +219,7 @@ h1 span{color:var(--gold)}
     <div class="pf-items" id="pf-items"></div>
     <div class="pf-add">
       <label class="btn gold" for="pf-file" style="cursor:pointer">⬆ Beelden uploaden</label>
-      <input type="file" id="pf-file" accept="image/*,video/mp4,video/quicktime" multiple hidden>
+      <input type="file" id="pf-file" accept="image/*,video/mp4,video/quicktime,.mp4,.mov" multiple hidden>
       <button class="btn" id="pf-libbtn">＋ Kies uit portfolio</button>
       <span class="pf-prog" id="pf-prog"></span>
     </div>
@@ -707,12 +707,35 @@ h1 span{color:var(--gold)}
     return fetch("/api/portfolio/upload?slug=" + encodeURIComponent(slug) + "&id=" + encodeURIComponent(id) + "&ext=" + ext, { method: "POST", body: blob })
       .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw j.error || "upload"; return j; });
   }
-  function uploadOne(slug, file) {
+  // Video in stukken van 10 MB (multipart), met voortgang en 3 pogingen per stuk
+  var CHUNK = 10 * 1024 * 1024;
+  function mpCall(step, qs, body) {
+    return fetch("/api/portfolio/mp/" + step + "?" + qs, { method: "POST", body: body })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw j.error || step; return j; });
+  }
+  function putBig(slug, id, ext, file, onProg) {
+    var qs = "slug=" + encodeURIComponent(slug) + "&id=" + encodeURIComponent(id) + "&ext=" + ext, total = Math.ceil(file.size / CHUNK), parts = [];
+    return mpCall("start", qs).then(function (s) {
+      var q2 = qs + "&uploadId=" + encodeURIComponent(s.uploadId), n = 0;
+      function next() {
+        if (n >= total) return mpCall("complete", q2, JSON.stringify({ parts: parts }));
+        n++;
+        var blob = file.slice((n - 1) * CHUNK, Math.min(file.size, n * CHUNK)), tries = 0;
+        function send() {
+          return mpCall("part", q2 + "&n=" + n, blob).catch(function (e) { if (++tries < 3) return new Promise(function (r) { setTimeout(r, 1500 * tries); }).then(send); throw e; });
+        }
+        return send().then(function (j) { parts.push(j.part); onProg(n / total); return next(); });
+      }
+      return next().catch(function (e) { mpCall("abort", q2); throw e; });
+    });
+  }
+  function uploadOne(slug, file, onProg) {
     var id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
-    if (/^video\//.test(file.type)) {
-      if (file.size > 95 * 1024 * 1024) return Promise.reject("too_big");
-      var ext = /quicktime/.test(file.type) ? "mov" : "mp4";
-      return putFile(slug, id, ext, file).then(function (j) { return { kind: "video", src: j.src, caption: "" }; });
+    if (/^video\//.test(file.type) || /\.(mp4|mov)$/i.test(file.name)) {
+      if (file.size > 5 * 1024 * 1024 * 1024) return Promise.reject("too_big");
+      var ext = /quicktime/.test(file.type) || /\.mov$/i.test(file.name) ? "mov" : "mp4";
+      var up = file.size > 20 * 1024 * 1024 ? putBig(slug, id, ext, file, onProg) : putFile(slug, id, ext, file);
+      return up.then(function (j) { return { kind: "video", src: j.src, caption: "" }; });
     }
     var big, small;
     return resize(file, 2560, 0.9).then(function (b) { big = b; return resize(file, 900, 0.82); })
@@ -727,8 +750,8 @@ h1 span{color:var(--gold)}
     var chain = Promise.resolve();
     files.forEach(function (f) {
       chain = chain.then(function () {
-        return uploadOne(slug, f).then(function (it) { PF.E.items.push(it); drawItems(); }, function (e) {
-          toast(e === "too_big" ? f.name + " is te groot (max 95 MB)." : f.name + ": kon niet geüpload worden" + (/heic/i.test(f.name + f.type) ? " (HEIC: exporteer als JPG)." : "."));
+        return uploadOne(slug, f, function (p) { $("pf-prog").textContent = "Uploaden " + (done + 1) + "/" + files.length + " · " + f.name + " " + Math.round(p * 100) + "%"; }).then(function (it) { PF.E.items.push(it); drawItems(); }, function (e) {
+          toast(e === "too_big" ? f.name + " is te groot (max 5 GB)." : f.name + ": kon niet geüpload worden" + (/heic/i.test(f.name + f.type) ? " (HEIC: exporteer als JPG)." : "."));
         }).then(function () { done++; $("pf-prog").textContent = "Uploaden " + done + "/" + files.length + "…"; });
       });
     });
