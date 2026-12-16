@@ -640,7 +640,7 @@ h1 span{color:var(--gold)}
     var E = PF.E;
     $("pf-count").textContent = E.items.length ? "(" + E.items.length + ")" : "";
     $("pf-items").innerHTML = E.items.length ? E.items.map(function (it, i) {
-      return '<div class="pf-it"><div class="ph">' + thumbHtml(it) + '<span class="nr">' + (i + 1) + '</span><span class="src">' + (String(it.src).indexOf("r2:") === 0 ? "upload" : "portfolio") + (it.kind === "video" ? " · video" : "") + "</span></div>" +
+      return '<div class="pf-it"><div class="ph">' + thumbHtml(it) + '<span class="nr">' + (i + 1) + '</span><span class="src">' + (String(it.src).indexOf("r2:") === 0 ? "upload" : /dropbox/.test(it.src) ? "dropbox" : "portfolio") + (it.kind === "video" ? " · video" : "") + "</span></div>" +
         '<input data-cap="' + i + '" placeholder="Onderschrift (optioneel)" value="' + esc(it.caption || "") + '">' +
         '<div class="ctl"><button data-mv="' + i + ':-1" title="Naar voren">←</button><button data-mv="' + i + ':1" title="Naar achter">→</button><button class="x" data-rm="' + i + '" title="Weghalen">✕</button></div></div>';
     }).join("") : '<div class="sub" style="grid-column:1/-1;margin:0">Nog geen beelden. Upload eigen beelden of kies uit je portfolio.</div>';

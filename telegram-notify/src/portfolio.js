@@ -236,13 +236,20 @@ export async function libraryItems() {
   for (const [base, src] of pages) {
     let html = "";
     try { const r = await fetch(src, { cf: { cacheTtl: 300 } }); if (r.ok) html = await r.text(); } catch {}
-    for (const m of html.matchAll(/src:\s*"([^"]+\.(?:jpe?g|png|webp|mp4))"/gi)) {
-      const abs = new URL(m[1], base).href;
-      if (!abs.startsWith("https://snapwithus360.com/") || seen.has(abs)) continue;
+    for (const m of html.matchAll(/src:\s*"([^"]+)"/gi)) {
+      let u;
+      try { u = new URL(m[1].trim(), base); } catch { continue; }
+      const ext = (u.pathname.match(/\.(jpe?g|png|webp|mp4|mov)$/i) || [])[1];
+      if (!ext) continue;
+      const own = u.hostname === "snapwithus360.com";
+      const dbx = isDropbox(u.hostname);
+      if (!own && !dbx) continue;
+      const abs = dbx ? dropboxRaw(u.href) : u.href;
+      if (seen.has(abs)) continue;
       seen.add(abs);
-      const isVideo = /\.mp4$/i.test(abs);
+      const isVideo = /^(mp4|mov)$/i.test(ext);
       const thumb = !isVideo && abs.includes("/portfolio/fotos/") ? abs.replace("/portfolio/fotos/", "/portfolio/fotos/thumbs/") : abs;
-      out.push({ kind: isVideo ? "video" : "image", src: abs, thumb, name: abs.split("/").pop() });
+      out.push({ kind: isVideo ? "video" : "image", src: abs, thumb, name: decodeURIComponent(u.pathname.split("/").pop()), source: dbx ? "dropbox" : "site" });
     }
   }
   return out;
@@ -250,12 +257,26 @@ export async function libraryItems() {
 
 // ---------- hulpjes ----------
 
+// Dropbox-deellink → link die rechtstreeks afspeelt (raw=1), zoals op /portfolio/
+function isDropbox(host) { return /(^|\.)dropbox\.com$/.test(host) || host === "dl.dropboxusercontent.com"; }
+function dropboxRaw(link) {
+  try { const u = new URL(link); if (isDropbox(u.hostname)) { u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); } return u.href; } catch { return link; }
+}
+function okUrl(s) {
+  if (s.startsWith("r2:")) return MEDIA_RE.test(s.slice(3));
+  if (s.length > 600) return false;
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" && (u.hostname === "snapwithus360.com" || isDropbox(u.hostname));
+  } catch { return false; }
+}
+
 function cleanItem(it) {
   if (!it || typeof it !== "object") return null;
-  const src = String(it.src || "");
-  const ok = (s) => (s.startsWith("r2:") && MEDIA_RE.test(s.slice(3))) || /^https:\/\/snapwithus360\.com\/[\w\-./%]+$/.test(s);
-  if (!ok(src)) return null;
-  const thumb = it.thumb && ok(String(it.thumb)) ? String(it.thumb) : "";
+  let src = String(it.src || "");
+  if (!okUrl(src)) return null;
+  if (!src.startsWith("r2:")) src = dropboxRaw(src);
+  const thumb = it.thumb && okUrl(String(it.thumb)) ? String(it.thumb) : "";
   return {
     kind: it.kind === "video" ? "video" : "image",
     src,
