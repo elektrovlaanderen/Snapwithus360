@@ -446,7 +446,7 @@ h1 span{color:var(--gold)}
       return '<div class="item"><div class="when"><div class="d">' + esc(fmt(r.signedAt, tz, { day: "numeric", month: "short" })) + '</div><div class="t">' + esc(fmt(r.signedAt, tz, { hour: "2-digit", minute: "2-digit" })) + '</div><div class="x">' + esc(fmt(r.signedAt, tz, { year: "numeric" })) + "</div></div>" +
         '<div class="who"><div><span class="badge b-type">' + ({ location: "Location release", agreement: "Spec agreement" }[r.type] || "Talent release") + '</span><span class="badge b-region">' + esc(r.projectTitle || r.project) + '</span></div><div class="n" style="margin-top:6px">' + esc(r.name || "(geen naam)") + "</div>" +
         '<div class="meta">' + (r.role ? "<span>" + esc(r.role) + "</span>" : "") + contact(r) + "</div></div>" +
-        '<div class="acts"><a class="btn gold" target="_blank" rel="noopener" href="' + u + '">PDF openen</a><a class="btn" href="' + u + '&dl=1">Download</a></div></div>';
+        '<div class="acts"><a class="btn gold" target="_blank" rel="noopener" href="' + u + '">PDF openen</a><a class="btn" href="' + u + '&dl=1">Download</a><button class="btn" data-relmail="' + esc(r.key) + '">✉️ E-mail wijzigen &amp; opnieuw sturen</button></div></div>';
     }).join("");
   }
 
@@ -503,6 +503,26 @@ h1 span{color:var(--gold)}
           else { dc.disabled = false; toast(j.error === "upcoming" ? "Komende calls annuleer je eerst." : "Verwijderen mislukt (" + j.error + ")."); }
         })
         .catch(function () { dc.disabled = false; toast("Geen verbinding."); });
+      return;
+    }
+    var rm = e.target.closest("[data-relmail]");
+    if (rm) {
+      var rk = rm.getAttribute("data-relmail");
+      var rel = (S.data.releases || []).filter(function (x) { return x.key === rk; })[0] || {};
+      var addr = prompt("E-mailadres voor " + (rel.name || "deze release") + ":\nDe kopie van de pdf wordt opnieuw naar dit adres gestuurd.", rel.email || "");
+      if (addr === null) return;
+      addr = addr.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) { toast("Dat is geen geldig e-mailadres."); return; }
+      rm.disabled = true;
+      fetch("/api/release/email", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key: rk, email: addr }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          rm.disabled = false;
+          if (j.error) { toast(j.error === "bad_email" ? "Dat is geen geldig e-mailadres." : "Mislukt (" + j.error + ")."); return; }
+          rel.email = addr; render();
+          toast(j.mailed ? "Adres aangepast en pdf opnieuw gestuurd naar " + addr + "." : "Adres aangepast, maar de mail is niet verstuurd.");
+        })
+        .catch(function () { rm.disabled = false; toast("Geen verbinding."); });
       return;
     }
     var d = e.target.closest("[data-del]");

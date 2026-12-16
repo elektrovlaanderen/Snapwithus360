@@ -9,7 +9,7 @@ import { decideBooking, rescheduleBooking, cancelBooking, handleSlots, whatsappL
 import { renderEvent, tg } from "../../telegram-notify/src/index.js";
 import { listPages, savePage, deletePage, uploadMedia, multipartUpload, storageUsage, libraryItems } from "../../telegram-notify/src/portfolio.js";
 import { PAGE } from "./page.js";
-import { fileName } from "../../telegram-notify/src/release.js";
+import { fileName, resendRelease } from "../../telegram-notify/src/release.js";
 
 const FORM_PREFIXES = ["booking/", "appointment/", "call/", "contact/", "cancel/", "reschedule/"];
 
@@ -96,6 +96,9 @@ export default {
         return json(r, r.error ? 400 : 200, sec);
       } else if (url.pathname === "/api/portfolio/delete" && body.slug) {
         return json(await deletePage(env, String(body.slug)), 200, sec);
+      } else if (url.pathname === "/api/release/email" && body.key) {
+        const r = await resendRelease(env, String(body.key), body.email, body.send !== false);
+        return json(r, r.error ? 400 : 200, sec);
       } else if (url.pathname === "/api/form/delete" && body.key) {
         return json(await trashForm(env, String(body.key)), 200, sec);
       } else {

@@ -76,18 +76,57 @@ export async function handleRelease(request, env, url, { json, cors, originAllow
     }
     if (b.sendCopy && email) {
       try {
-        await sendMail(env, {
-          to: email,
-          subject: `Your signed ${TYPES[type].toLowerCase()} — ${projectTitle}`,
-          text: `Hi ${name},\n\nThank you! Attached is a copy of the ${TYPES[type].toLowerCase()} you signed for ${projectTitle}.\n\nSNAP360\nsnapwithus360.com`,
-          html: `<p>Hi ${esc(name)},</p><p>Thank you! Attached is a copy of the ${esc(TYPES[type].toLowerCase())} you signed for ${esc(projectTitle)}.</p><p>SNAP360<br><a href="https://snapwithus360.com">snapwithus360.com</a></p>`,
-          attachments,
-        });
+        await mailSigner(env, { to: email, name, type, projectTitle, attachments });
         mailed.push("signer");
       } catch (e) { console.error("release mail signer", e.message); }
     }
   }
   return json({ ok: true, id, mailed }, 200, headers);
+}
+
+async function mailSigner(env, { to, name, type, projectTitle, attachments }) {
+  await sendMail(env, {
+    to,
+    subject: `Your signed ${TYPES[type].toLowerCase()} — ${projectTitle}`,
+    text: `Hi ${name},\n\nThank you! Attached is a copy of the ${TYPES[type].toLowerCase()} you signed for ${projectTitle}.\n\nSNAP360\nsnapwithus360.com`,
+    html: `<p>Hi ${esc(name)},</p><p>Thank you! Attached is a copy of the ${esc(TYPES[type].toLowerCase())} you signed for ${esc(projectTitle)}.</p><p>SNAP360<br><a href="https://snapwithus360.com">snapwithus360.com</a></p>`,
+    attachments,
+  });
+}
+
+// Dashboard: e-mailadres van een ondertekende release aanpassen (typfout) en de kopie opnieuw sturen.
+// De pdf zelf blijft ongewijzigd (die is ondertekend); enkel het adres in de gegevens wordt aangepast.
+export const RELEASE_KEY = /^releases\/[a-z0-9-]+\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9-]+\.pdf$/;
+export async function resendRelease(env, key, email, send = true) {
+  email = String(email || "").trim().slice(0, 160);
+  if (!RELEASE_KEY.test(key)) return { error: "invalid" };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "bad_email" };
+  const obj = await env.BOOKINGS.get(key);
+  if (!obj) return { error: "not_found" };
+  const m = { ...(obj.customMetadata || {}) };
+  const bytes = new Uint8Array(await obj.arrayBuffer());
+  const old = m.email || "";
+  m.email = email;
+  if (old && old !== email) m.emailWas = old.slice(0, 160);
+  m.emailChangedAt = new Date().toISOString();
+  await env.BOOKINGS.put(key, bytes, { httpMetadata: { contentType: "application/pdf" }, customMetadata: m });
+  if (!send) return { ok: true, mailed: false };
+  if (!env.GOOGLE_SA) return { ok: true, mailed: false, mailError: "no_mail" };
+  const type = TYPES[m.type] ? m.type : "talent";
+  let b64 = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) b64 += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  b64 = btoa(b64);
+  try {
+    await mailSigner(env, {
+      to: email, name: m.name || "there", type, projectTitle: m.projectTitle || m.project || "",
+      attachments: [{ filename: fileName(type, m.name || "release", m.signedAt || key.split("/")[2]), type: "application/pdf", b64 }],
+    });
+    console.log("release resend ok", key);
+    return { ok: true, mailed: true };
+  } catch (e) {
+    console.error("release resend", e.message);
+    return { ok: true, mailed: false, mailError: String(e.message || e).slice(0, 200) };
+  }
 }
 
 export function fileName(type, name, signedAt) {
