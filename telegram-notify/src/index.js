@@ -32,6 +32,7 @@ const LABELS = {
   contact: "✉️ Nieuw contactbericht",
   cancel: "❌ Afspraak geannuleerd",
   reschedule: "🔁 Afspraak verzet",
+  visit: "👀 Portfolio bekeken",
 };
 
 export default {
@@ -118,6 +119,12 @@ export default {
           const ref = request.headers.get("referer");
           if (ref) { try { const u = new URL(ref); data.source = u.hostname + u.pathname; } catch {} }
         }
+        // Bezoekerslog van de portfolio-/klantpagina's (e-mail-login): geen boeking.
+        if (data.actie) {
+          const v = await visitEvent(env, data);
+          if (v) await sendTelegram(env, v);
+          return json({ ok: true }, 200, cors);
+        }
         event = fromForm(data);
       } else if (url.pathname === "/webhook/calcom") {
         if (!checkSecret(url, env)) return json({ error: "Unauthorized" }, 401, cors);
@@ -158,6 +165,31 @@ function fromForm(d) {
     service: d.service || d.dienst,
     message: d.message || d.bericht,
     extra: rest,
+  };
+}
+
+// Inloggen op een portfoliopagina = bezoek. Andere acties ("pakket" aangeklikt, "boeking") negeren we:
+// een echte boeking komt al als aparte melding binnen via het boekingsformulier zelf.
+// Dezelfde persoon op dezelfde pagina meldt maximaal één keer per 30 minuten (herladen = geen nieuwe melding).
+const VISIT_QUIET_MS = 30 * 60 * 1000;
+async function visitEvent(env, d) {
+  if (d.actie !== "bezoek") return null;
+  const email = String(d.email || "").trim().toLowerCase().slice(0, 160);
+  const page = String(d.groep || d.pagina || "").slice(0, 80);
+  if (env.BOOKINGS && email) {
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email + "|" + (d.pagina || "")));
+    const key = "visits/seen/" + [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const prev = await env.BOOKINGS.head(key).catch(() => null);
+    const at = prev && Date.parse((prev.customMetadata || {}).at || "");
+    if (at && Date.now() - at < VISIT_QUIET_MS) return null;
+    await env.BOOKINGS.put(key, "", { customMetadata: { at: new Date().toISOString() } }).catch(() => {});
+  }
+  return {
+    type: "visit",
+    source: d.source || "website",
+    name: d.naam || d.name,
+    email,
+    extra: { Pagina: page, Bezoek: d.detail === "nieuw" ? "Nieuwe bezoeker (net ingelogd)" : d.detail === "terug" ? "Terugkerende bezoeker" : String(d.detail || "").slice(0, 80) },
   };
 }
 
