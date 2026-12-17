@@ -1,0 +1,422 @@
+{
+ "id": "wilson-creek",
+ "title": "Wilson Creek Winery",
+ "client": "Wilson Creek Winery",
+ "location": "35960 Rancho California Rd, Temecula, CA",
+ "date": "2026-12-17",
+ "subtitle": "Spec ad",
+ "tz": "America/Los_Angeles",
+ "tabs": [
+  {
+   "id": "shots",
+   "title": "Shots",
+   "progress": true,
+   "intro": "Thursday is about the people, the weekend about atmosphere and crowds. Anything that needs Bill or Cassidy on camera has to be in the can on Thursday. Shoot a vertical version of every key shot, or frame 4K wide enough to crop 9:16 later.",
+   "sections": [
+    {
+     "title": "Thursday, with the family",
+     "checks": [
+      { "id": "th-01", "text": "Bill walking along the creek and over the bridge (opens act 1)" },
+      { "id": "th-02", "text": "Bill in the cellar among the barrels, hands on a barrel" },
+      { "id": "th-03", "text": "Cassidy at work in her own role (ask first what that is)" },
+      { "id": "th-04", "text": "Bill with staff or guests: greeting, talking, laughing" },
+      { "id": "th-05", "text": "Creekside Grille: kitchen, plates going out, terrace" },
+      { "id": "th-06", "text": "Wedding venues: ceremony spot and reception room, ideally set or being set up" },
+      { "id": "th-07", "text": "Wilson Creek Manor (permission first, no guests): exterior, pool, grand salon, game room" },
+      { "id": "th-08", "text": "Drone: how close the Manor is to the winery" },
+      { "id": "th-09", "text": "Close-ups: cork, almond sparkling foaming, glasses clinking" },
+      { "id": "th-10", "text": "A place that recalls Gerry (bench, plaque, photo on the wall)" },
+      { "id": "th-11", "text": "Empty chair by the creek, quiet rows (emotional peak)" },
+      { "id": "th-12", "text": "Cassidy and Bill together in the rows, golden hour (about 4:00–4:45 PM)" },
+      { "id": "th-13", "text": "Golden hour wides as backup for the cold open" },
+      { "id": "th-14", "text": "Family toast, if more family is around" }
+     ]
+    },
+    {
+     "title": "Hooks to get on Thursday",
+     "checks": [
+      { "id": "hk-01", "text": "Bill tells the phone call in two sentences max. Three takes, shorter each time" },
+      { "id": "hk-02", "text": "Bill, one sentence: “What did your parents say when you suggested it?”" },
+      { "id": "hk-03", "text": "Bill and Cassidy quick-fire round: favorite wine, best spot on the property, who’s in first in the morning, the other’s worst habit at work" },
+      { "id": "hk-04", "text": "Cork popping and almond sparkling foaming, slow motion, clean sound of the pop" }
+     ]
+    },
+    {
+     "title": "Brut, the winery dog",
+     "checks": [
+      { "id": "br-01", "text": "Brut doing his rounds past the offices, gimbal at dog height" },
+      { "id": "br-02", "text": "Brut greeting guests and getting petted in the tasting room" },
+      { "id": "br-03", "text": "Brut walking ahead in the rows, Bill and Cassidy behind him" },
+      { "id": "br-04", "text": "Brut walking straight at the camera (hook 4)" },
+      { "id": "br-05", "text": "Brut at Bill and Cassidy’s feet during the interview or the toast" },
+      { "id": "br-06", "text": "Brut with a bit of turkey, his favorite snack (ask first)" },
+      { "id": "br-07", "text": "Ask how Brut got his name: named after their Brut sparkling?" }
+     ]
+    },
+    {
+     "title": "Weekend, guests and atmosphere",
+     "checks": [
+      { "id": "we-01", "text": "Sunrise (around 6:45 AM): mist over the rows, dew" },
+      { "id": "we-02", "text": "Drone reveal from Rancho California Road" },
+      { "id": "we-03", "text": "Full tasting room on Saturday: guests tasting, laughing, toasting (recognizable faces only with consent)" },
+      { "id": "we-04", "text": "Bartender or host pouring almond sparkling, slow motion" },
+      { "id": "we-05", "text": "Live music, an event or a wedding, if there is one and it’s allowed" },
+      { "id": "we-06", "text": "Terrace and picnic area: groups, couples, families" },
+      { "id": "we-07", "text": "FPV: one continuous flight through the tasting room to the outside (permission + clear path only)" },
+      { "id": "we-08", "text": "Mick: pouring and explaining in the cellar, shot as a scene" },
+      { "id": "we-09", "text": "Pruning in the vineyard, if it’s happening (else bare rows and hands on the vines)" },
+      { "id": "we-10", "text": "Details: labels, logo, Christmas decorations" },
+      { "id": "we-11", "text": "Sunset timelapse over the vineyard (end shot)" }
+     ]
+    },
+    {
+     "title": "Sound",
+     "checks": [
+      { "id": "sd-01", "text": "30 s room tone per interview location" },
+      { "id": "sd-02", "text": "Cork pop, pour, glasses clinking (close, 3–4 times each)" },
+      { "id": "sd-03", "text": "Creek, birds, wind in the rows (ambience for the cold open)" }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schedule",
+   "title": "Schedule",
+   "intro": "Thursday December 17. Draft built around the plan: interviews indoors before noon, so the afternoon light stays free for outdoor work. Sunset in Temecula is around 4:45 PM. Adjust once Bill confirms times and places.",
+   "sections": [
+    {
+     "schedule": [
+      ["08:30", "09:15", "8:30–9:15 AM", "Arrival, walkthrough with Bill, pick interview spots, set up in the barrel room", "Crew + Bill"],
+      ["09:15", "09:45", "9:15–9:45 AM", "Releases signed, check Brut’s schedule and any events this weekend", "Bill, Cassidy"],
+      ["09:45", "10:20", "9:45–10:20 AM", "Bill interview in the barrel room or cellar (Gerry questions last)", "Bill"],
+      ["10:20", "10:35", "10:20–10:35 AM", "Bill B-roll right after: cellar, hands on a barrel, hook takes", "Bill"],
+      ["10:35", "11:20", "10:35–11:20 AM", "Cassidy interview outside between the rows or on the terrace by the creek", "Cassidy"],
+      ["11:20", "11:45", "11:20–11:45 AM", "Bill and Cassidy together: quick-fire round + one question for each other", "Bill, Cassidy"],
+      ["11:45", "12:30", "11:45 AM–12:30 PM", "Lunch + card backup", "Everyone"],
+      ["12:30", "13:30", "12:30–1:30 PM", "Creekside Grille kitchen and terrace, close-ups: cork, almond sparkling, glasses", "Kitchen staff, host"],
+      ["13:30", "14:30", "1:30–2:30 PM", "Cassidy at work, Bill with staff and guests, Brut’s rounds", "Bill, Cassidy, Brut"],
+      ["14:30", "15:30", "2:30–3:30 PM", "Wedding venues, Wilson Creek Manor + drone, Gerry’s spot and the empty chair", "Crew"],
+      ["15:30", "16:00", "3:30–4:00 PM", "Bill on the creek path and the bridge, set up for golden hour", "Bill"],
+      ["16:00", "16:45", "4:00–4:45 PM", "Golden hour: Bill and Cassidy in the rows with Brut, family toast", "Bill, Cassidy, family"],
+      ["16:45", "17:15", "4:45–5:15 PM", "Blue hour wides, wrap, backup", "Crew"]
+     ]
+    },
+    {
+     "title": "Weekend",
+     "bullets": [
+      "Sunrise around 6:45 AM: mist, dew, drone reveal",
+      "Saturday afternoon: full tasting room, terrace, live music or event",
+      "Mick in the cellar, when he’s available",
+      "Sunset timelapse for the end shot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "interview",
+   "title": "Interview",
+   "teleprompter": true,
+   "intro": "Ask every question; the edit picks the best bits. The (core) questions must be in. Ask for moments and pictures, not opinions. Have them repeat your question in their answer, stay silent two or three beats after each answer, and ask “Can you say that in one sentence?” after long ones. Gerry questions last, and ask first if that’s OK.",
+   "sections": [
+    {
+     "title": "Bill (CEO, eldest son)",
+     "meta": "25–30 min · barrel room",
+     "checks": [
+      { "id": "q-b01", "text": "Tell me your name and what you do here." },
+      { "id": "q-b02", "text": "What does a normal Thursday at Wilson Creek look like for you?" },
+      { "id": "q-b03", "text": "(core) Take me back to 1995. Where were you in life, and what made you think about a winery?" },
+      { "id": "q-b04", "text": "(core) Tell me about the phone call to your parents. What did you say, and what did they say?" },
+      { "id": "q-b05", "text": "(core) Your parents sold their house to do this. How did that feel, putting their savings on your idea?" },
+      { "id": "q-b06", "text": "The first winery fell through after they had already moved. What happened in the family that week?" },
+      { "id": "q-b07", "text": "(core) None of you were winemakers. What did you actually know on day one?" },
+      { "id": "q-b08", "text": "Was there a moment in those first years when you thought this might not work?" },
+      { "id": "q-b09", "text": "The tasting room opened in 2000. What do you remember from that first day?" },
+      { "id": "q-b10", "text": "Who does what in the family today?" },
+      { "id": "q-b11", "text": "(core) What’s the hardest part of working with family every day? And the best part?" },
+      { "id": "q-b12", "text": "People call this the “fun winery”. Where does that come from?" },
+      { "id": "q-b13", "text": "Tell me about the almond sparkling. How did that happen?" },
+      { "id": "q-b14", "text": "(core) What was it like to watch Cassidy grow up here?" },
+      { "id": "q-b15", "text": "When did you realize she might be the one to carry it forward?" },
+      { "id": "q-b16", "text": "Is there a family tradition here that guests never see?" },
+      { "id": "q-b17", "text": "(core) What happens here in winter, when it gets quiet? What do you love about this time of year?" },
+      { "id": "q-b18", "text": "(core) What was your dad like here, on a normal day?" },
+      { "id": "q-b19", "text": "Is there a spot on the property where you still feel him?" },
+      { "id": "q-b20", "text": "(core) If he could walk in today, what would he say?" },
+      { "id": "q-b21", "text": "What did your mom and dad teach you about running this place?" },
+      { "id": "q-b22", "text": "(core) If you had to describe Wilson Creek in one sentence to someone who’s never been here, what would you say?" },
+      { "id": "q-b23", "text": "What do you hope this place looks like in 30 years?" },
+      { "id": "q-b24", "text": "“Family first” is your motto. What does that mean on a normal Monday morning?" },
+      { "id": "q-b25", "text": "Is there anything I didn’t ask that you’d like to say?" }
+     ]
+    },
+    {
+     "title": "Cassidy",
+     "meta": "25–30 min · rows or terrace by the creek",
+     "checks": [
+      { "id": "q-c01", "text": "Tell me your name and what you do here." },
+      { "id": "q-c02", "text": "What did you do this morning before we got here?" },
+      { "id": "q-c03", "text": "What’s your earliest memory of this place?" },
+      { "id": "q-c04", "text": "What was it like being a kid at a winery? What did your friends think?" },
+      { "id": "q-c05", "text": "Was there a moment you decided you wanted to work here, or did it just happen?" },
+      { "id": "q-c06", "text": "Is the Cassidy Vineyard Muscat Canelli named after you? What’s the story? (check first)" },
+      { "id": "q-c07", "text": "What’s it like to work with your dad? Who wins the arguments?" },
+      { "id": "q-c08", "text": "What’s something your dad does that guests never see?" },
+      { "id": "q-c09", "text": "Tell me about a day here that sums up what this family is about." },
+      { "id": "q-c10", "text": "What did you learn from your grandparents, Gerry and Rosie? (only if it feels right)" },
+      { "id": "q-c11", "text": "Is there something your grandpa used to say that the family still repeats?" },
+      { "id": "q-c12", "text": "What do you want to protect about this place, no matter how big it gets?" },
+      { "id": "q-c13", "text": "Thirty years from now, what do you hope people still feel when they walk in?" },
+      { "id": "q-c14", "text": "Finish this sentence: “At Wilson Creek, family means…”" },
+      { "id": "q-c15", "text": "Is there anything I didn’t ask that you’d like to say?" }
+     ]
+    },
+    {
+     "title": "Together, Bill and Cassidy",
+     "meta": "5–10 min · walking the rows",
+     "checks": [
+      { "id": "q-t01", "text": "Quick-fire: favorite wine? Best spot on the property? Who’s here first in the morning? The other’s worst habit at work?" },
+      { "id": "q-t02", "text": "Ask each other one question, e.g. “What’s one thing you’ve never told me about this place?”" },
+      { "id": "q-t03", "text": "Last lines, one each: “Wilson Creek.” / “Family first. Since 1996.”" }
+     ]
+    },
+    {
+     "title": "Mick (weekend, optional)",
+     "meta": "15 min · in the cellar, as a scene",
+     "checks": [
+      { "id": "q-m01", "text": "Tell me your name and what you do here." },
+      { "id": "q-m02", "text": "What was it like to move here with your siblings and your parents in the nineties?" },
+      { "id": "q-m03", "text": "You’re a sommelier now. What did you know about wine back then?" },
+      { "id": "q-m04", "text": "What makes a Wilson Creek wine taste like Wilson Creek?" },
+      { "id": "q-m05", "text": "What’s it like to run a business with your brother? What does Bill do better than you, and the other way around?" },
+      { "id": "q-m06", "text": "You talk about wine and family a lot. What does one have to do with the other?" },
+      { "id": "q-m07", "text": "Pour me your favorite glass and tell me why it’s this one." }
+     ]
+    },
+    {
+     "title": "Soundbites to chase",
+     "bullets": [
+      "Bill: the phone call (word for word), “we knew nothing about wine”, something about winter, one sentence about Gerry, one sentence that sums up Wilson Creek",
+      "Cassidy: a funny childhood memory, a teasing line about her dad, the “family means…” line as the last words of the film",
+      "Mick: a short, vivid line about wine and family. “The vine and the branches” could sum up the whole concept, if he brings it up himself"
+     ]
+    },
+    {
+     "title": "Setup",
+     "table": {
+      "head": ["", "Bill", "Cassidy", "Together"],
+      "rows": [
+       ["Place", "Barrel room or cellar", "Rows or terrace by the creek", "Walking the rows"],
+       ["A-cam", "Medium, just beside the lens", "Medium, just beside the lens", "Gimbal, wide"],
+       ["B-cam", "Close-up, 30–45° off", "Close-up, 30–45° off", "Over-the-shoulder or drone"],
+       ["Audio", "Lav + boom", "Lav + boom (dead cat)", "Two lavs"]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "script",
+   "title": "Script",
+   "intro": "Alternative: short prewritten lines, so the script is already the paper edit. Recommended hybrid: use it as the backbone and record the [bracket] lines as short interview answers. Voice-over: quiet room, lav + boom, three takes per line, then one “in your own words”.",
+   "sections": [
+    {
+     "table": {
+      "head": ["Beat", "Who", "Line", "Delivery", "Picture"],
+      "rows": [
+       ["Hook", "Bill", "“In 1995 I called my parents and asked them one question: do you want to buy a winery?”", "To camera", "Bill close-up"],
+       ["Hook", "Bill", "“My mom said I was crazy.”", "To camera, smiling", "Hard cut to drone reveal"],
+       ["1. The gamble", "Bill", "“The only wine we’d ever made was dandelion and rhubarb wine, back in Minnesota. That didn’t exactly qualify us.”", "Voice-over", "Bill walking the property, the bridge"],
+       ["1. The gamble", "Bill", "“But my parents sold their house anyway. And then the winery we wanted to buy fell through.”", "Voice-over", "Cellar, barrels, hands on a barrel"],
+       ["1. The gamble", "Bill", "“So we had a family, a dream, and no winery. We found this place instead.”", "To camera", "Bill in the rows"],
+       ["2. Family at work", "Cassidy", "“Every morning starts the same way: Brut does his rounds. [What Brut does, and why everyone loves him.]”", "Voice-over", "Brut from office to office, low gimbal"],
+       ["2. Family at work", "Cassidy", "“I grew up here. [Earliest memory of the winery.]”", "Voice-over", "Cassidy at work"],
+       ["2. Family at work", "Cassidy", "“Working with my dad? [Her own line, something playful.]”", "To camera", "Cassidy and Bill together, Brut at their feet"],
+       ["2. Family at work", "Bill", "“In winter it gets quiet. That’s when we [what happens in winter].”", "Voice-over", "Quiet rows, pruning, cellar"],
+       ["3. Everyone becomes family", "Cassidy", "“But on the weekend, it’s anything but quiet.”", "Voice-over", "Cut to a full tasting room, music kicks in"],
+       ["3. Everyone becomes family", "Cassidy", "“People come for a glass of almond sparkling and stay all afternoon. Some come back to get married here.”", "Voice-over", "Almond sparkling pour, guests petting Brut, terrace, wedding venue"],
+       ["3. Everyone becomes family", "Bill", "“They call us the fun winery. I’ll take that.”", "To camera, laughing", "Guests toasting"],
+       ["Emotional peak", "Bill", "“My dad was here every single day. [What he would say if he saw it today.]”", "Voice-over, soft", "Empty chair by the creek. Music drops out"],
+       ["4. Passing it on", "Cassidy", "“My grandparents took a crazy chance. My job is to make sure it still feels like family thirty years from now.”", "To camera", "Cassidy and Bill in the rows, golden hour, Brut ahead"],
+       ["End", "Bill + Cassidy", "“Wilson Creek.” / “Family first. Since 1996.”", "To camera, one line each", "Toast at sunset with Brut, logo"]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "hero",
+   "title": "Hero film",
+   "intro": "About 115 s. A week at Wilson Creek, from a quiet winter morning to a full Saturday. Bill tells how it began, Cassidy shows what it is now, the pictures show what guests experience. Only footage we shoot now, no archive.",
+   "sections": [
+    {
+     "beats": [
+      ["0:00–0:10", "Cold open", "Morning mist over the bare rows, the creek, first light. Still", "Bill: the phone call, “Do you want to buy a winery?”, and their reaction"],
+      ["0:10–0:30", "1. The gamble", "Bill walks the property and the bridge, the cellar, hands on a barrel", "Bill: the house sold, “we knew nothing about wine”"],
+      ["0:30–0:55", "2. Family at work", "Cassidy at work, Bill with staff, Mick pouring, Creekside Grille kitchen, almond sparkling", "Bill + Cassidy (+ Mick): who does what, working with family, winter"],
+      ["0:55–1:20", "3. Everyone becomes family", "Full tasting room on Saturday, toasts, live music, wedding venue, terrace, the Manor. Pace and music up", "Cassidy + Bill: the “fun winery”, what guests experience, weddings"],
+      ["1:20–1:30", "Emotional peak", "Silence after the crowd: empty chair by the creek, Bill alone in the rows. Music drops out", "One sentence about Gerry"],
+      ["1:30–1:45", "4. Passing it on", "Cassidy and Bill together in the rows at golden hour, pruning", "Cassidy: what she wants to keep for the next generation"],
+      ["1:45–1:55", "End", "Toast at sunset, drone reveal of the estate, logo", "Text: “Family first. Since 1996.”"]
+     ]
+    },
+    {
+     "title": "Hooks: the first 3 seconds",
+     "table": {
+      "head": ["Hook", "What you see", "What you hear or read", "For"],
+      "rows": [
+       ["1. The crazy question", "Bill close-up, laughing, hard cut to drone reveal", "Bill: “I called my parents and asked: do you want to buy a winery?” Text: They said he was crazy.", "Hero, Bill reel"],
+       ["2. All in", "Fast push-in on a popping cork, slow-motion foam", "Text: They sold their house. They knew nothing about wine. Sound: the pop", "30 s cutdown, ads"],
+       ["3. Father and daughter", "Cassidy laughing next to Bill", "On screen: What’s it like to work with your dad? + her spontaneous answer", "Cassidy reel"],
+       ["4. Meet Brut", "Brut walking straight at the camera at dog height", "Text: Meet Brut. Head of guest relations at Wilson Creek.", "Brut reel, showcase reel"]
+      ]
+     }
+    },
+    {
+     "title": "Plan B",
+     "text": [
+      "If Bill and Cassidy are stronger together than apart, make it a father-daughter film with their conversation as the backbone. Decide on Thursday after the interviews, not before."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "title": "Prep",
+   "notes": true,
+   "intro": "Tick an item when it’s sorted. A note field opens under it for the answer or details.",
+   "sections": [
+    {
+     "title": "Ask the winery",
+     "checks": [
+      { "id": "p-a01", "text": "Interview themes sent to Bill and Cassidy (themes, not the full question list)" },
+      { "id": "p-a02", "text": "Time and places for the interviews confirmed (quiet room for Bill, outdoor spot for Cassidy)" },
+      { "id": "p-a03", "text": "Cassidy’s current role and how she wants her name in the title (Wilson-Najm or Wilson)" },
+      { "id": "p-a04", "text": "Is Rosie still involved, and do they want her on camera?" },
+      { "id": "p-a05", "text": "Is it OK to talk about Gerry?" },
+      { "id": "p-a06", "text": "Wedding, private event or live music this weekend? May we film, with the couple’s or organizer’s OK?" },
+      { "id": "p-a07", "text": "May we film the wedding venues and Wilson Creek Manor, and can a ceremony spot be set?" },
+      { "id": "p-a08", "text": "When is it quiet enough to film in the Creekside Grille kitchen?" },
+      { "id": "p-a09", "text": "Drone and FPV over the estate allowed, and times with fewer guests" },
+      { "id": "p-a10", "text": "Is Mick available this weekend?" },
+      { "id": "p-a11", "text": "Logo in vector (SVG/AI) and brand colors" }
+     ]
+    },
+    {
+     "title": "Paperwork",
+     "checks": [
+      { "id": "p-p01", "text": "Location release signed for the estate (Releases tab)" },
+      { "id": "p-p02", "text": "Talent releases: Bill, Cassidy, Mick and every recognizable guest (Releases tab)" },
+      { "id": "p-p03", "text": "Spec agreement: pitch first; public use only after the winery agrees (Releases tab)" }
+     ]
+    },
+    {
+     "title": "Gear",
+     "checks": [
+      { "id": "p-g01", "text": "All batteries charged (cameras, V-mounts, LED, drone, FPV, lavs)" },
+      { "id": "p-g02", "text": "Cards emptied and formatted, backup SSD packed" },
+      { "id": "p-g03", "text": "Two lavs + boom, dead cat for outdoors" },
+      { "id": "p-g04", "text": "Two tripods for the interviews, gimbal for Brut and walking shots" },
+      { "id": "p-g05", "text": "Polarizer + ND" },
+      { "id": "p-g06", "text": "Interview questions on one A4, (core) questions in bold" },
+      { "id": "p-g07", "text": "iPad charged for releases" }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "releases",
+   "title": "Releases",
+   "releases": true,
+   "intro": "Hand the iPad over: people fill in their details, read the document and sign with a finger or Apple Pencil. The signed PDF is saved to your dashboard and emailed to you (and to them, if they want a copy). Nobody recognizable on camera without consent.",
+   "sections": []
+  },
+  {
+   "id": "concept",
+   "title": "Concept",
+   "sections": [
+    {
+     "title": "Family First, Since 1996",
+     "text": [
+      "Three generations: Gerry and Rosie who bet everything, Bill who had the idea and made the business big, and Cassidy who carries it forward. The interviews carry the story, the B-roll proves it.",
+      "The film is also a showcase: tasting, eating at the Creekside Grille, live music, weddings and staying at Wilson Creek Manor. The link: everyone who walks in here belongs to the family for a while.",
+      "Logline: In 1996 a son convinced his parents to sell their house and buy a vineyard. Thirty years later his daughter is still there every day."
+     ]
+    },
+    {
+     "title": "Possible end lines",
+     "bullets": [
+      "Family first. Since 1996.",
+      "We didn’t know how to make wine. We knew how to be a family.",
+      "Some things are meant to be shared."
+     ]
+    },
+    {
+     "title": "Tone",
+     "text": [
+      "Warm, lightly funny (it’s the “fun winery”), not sentimental. Emotion peaks once: at Gerry. The quiet of December is a contrast that makes the full Saturday feel bigger. Bare vines: use them on purpose (calm, wintry, pruning) or keep the rows wide with sky."
+     ]
+    },
+    {
+     "title": "What we know about the family",
+     "table": {
+      "head": ["Who / what", "What we know"],
+      "rows": [
+       ["Gerry and Rosie", "Met on a train from Boise in 1952, married in 1953, four children. Gerry was a financial adviser, Rosie had a TV cooking show."],
+       ["The start (1995–96)", "They planned to move to Solvang near daughter Libby. Bill called: did they want to buy a winery? Rosie: “you’re crazy”. They had made dandelion and rhubarb wine in Minnesota."],
+       ["The setback", "After the move, the seller of the first winery backed out. The family had to find something else fast."],
+       ["The gamble", "The house in South Pasadena was sold. A year later three children and their partners moved to Temecula too. Tasting room opened in 2000."],
+       ["Bill Wilson", "Eldest son, CEO. Former financial planner. Board roles at the Visitors Bureau and the Winegrowers Association."],
+       ["Mick Wilson", "Bill’s brother, co-owner, 25+ years. Certified Sommelier, speaker and author (“The Vine and the Branches”)."],
+       ["Libby Johns", "Sister of Bill and Mick, involved in the business."],
+       ["Cassidy Wilson-Najm", "On the family photo on the website; role not listed. There’s a “Cassidy Vineyard Muscat Canelli”: ask if it’s named after her."],
+       ["Gerry", "Died November 2020, aged 90. He and Rosie lived on the estate."],
+       ["Hall of Fame", "Gerry and Rosie inducted into the Temecula Valley Wine Country Hall of Fame, May 2025."],
+       ["Signature", "Almond Sparkling Wine, house wine on many US Navy ships. Motto: “family first”."],
+       ["Now", "About 90 acres, 75,000+ cases a year, 1,500+ visitors on a weekend. 2025 award for regenerative farming."]
+      ]
+     },
+     "note": "Use these facts to ask sharper questions, not to read them out. Check them with Bill."
+    },
+    {
+     "title": "Deliverables",
+     "table": {
+      "head": ["Piece", "Length", "Format", "Use"],
+      "rows": [
+       ["Hero film", "90–120 s", "16:9", "Website, pitch to Bill"],
+       ["Cutdown", "30 s", "16:9 + 9:16", "Ads, socials"],
+       ["Reels", "3 × 15–20 s", "9:16", "One per person: Bill, Cassidy, Mick (or Brut)"]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "delivery",
+   "title": "Delivery",
+   "sections": [
+    {
+     "title": "Edit",
+     "bullets": [
+      "Radio edit first, audio only (the interviews), B-roll underneath after. If the story works without picture, it works with picture",
+      "Decide after Thursday’s interviews: three-generation film or father-daughter film (Plan B)",
+      "Every hook gets on-screen text: most people watch socials without sound",
+      "Licensed music (Artlist, Musicbed or similar)"
+     ]
+    },
+    {
+     "title": "Spec strategy",
+     "bullets": [
+      "Spec ad, for the pitch only at first; public use only after the winery agrees",
+      "Show Bill the hero film fully finished, the cutdown and reels as previews",
+      "Propose ongoing content around their own calendar: weddings, events, New Year’s Eve, Jazz & Jokes, releases"
+     ]
+    }
+   ]
+  }
+ ],
+ "spec": {
+  "deliverables": "the hero film (90–120 s, 16:9) and a 30-second cutdown (16:9 and 9:16)",
+  "usage": "the Client’s own website and social media channels, as organic (unpaid) posts, once the Client approves public use",
+  "adFee": "$1,500"
+ }
+}

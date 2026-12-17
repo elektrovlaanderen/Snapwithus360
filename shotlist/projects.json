@@ -1,6 +1,13 @@
 {
   "projects": [
     {
+      "id": "wilson-creek",
+      "title": "Wilson Creek Winery",
+      "subtitle": "Spec ad",
+      "location": "Temecula, CA",
+      "date": "2026-12-17"
+    },
+    {
       "id": "evans-brewing",
       "title": "Evans Brewing Co",
       "subtitle": "Spec shoot",
