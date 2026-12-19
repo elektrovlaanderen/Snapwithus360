@@ -141,6 +141,8 @@ h1 span{color:var(--gold)}
 .pf-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pf-lib{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
 .pf-lib.on{display:block}
+.pf-libh{grid-column:1/-1;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:8px 0 2px}
+.pf-libh:first-child{margin-top:0}
 .pf-lib .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:340px;overflow:auto}
 .pf-lib button{position:relative;padding:0;border:2px solid transparent;border-radius:var(--r);background:#111;aspect-ratio:1;overflow:hidden}
 .pf-lib button img,.pf-lib button video{width:100%;height:100%;object-fit:cover;display:block}
@@ -230,7 +232,7 @@ h1 span{color:var(--gold)}
     <div class="pf-add">
       <label class="btn gold" for="pf-file" style="cursor:pointer">⬆ Beelden uploaden</label>
       <input type="file" id="pf-file" accept="image/*,video/mp4,video/quicktime,.mp4,.mov" multiple hidden>
-      <button class="btn" id="pf-libbtn">＋ Kies uit portfolio</button>
+      <button class="btn" id="pf-libbtn">＋ Kies bestaand werk</button>
       <span class="pf-prog" id="pf-prog"></span>
     </div>
     <p class="pf-tip">📸 Foto's worden automatisch verkleind (max 2560 px). 🎬 Video: exporteer als <b>H.264 MP4, 1080p, ±10–15 Mbps</b>: klein en speelt overal af, ook op iPhone. Tot 5 GB per bestand; grote video's gaan in stukken. <span id="pf-free"></span></p>
@@ -681,9 +683,14 @@ h1 span{color:var(--gold)}
   function drawLib() {
     var have = {}; PF.E.items.forEach(function (it) { have[it.src] = 1; });
     if (!PF.lib) { $("pf-libg").innerHTML = '<span class="sub">Portfolio laden…</span>'; return; }
-    $("pf-libg").innerHTML = PF.lib.map(function (it, i) {
-      return '<button data-lib="' + i + '" class="' + (have[it.src] ? "on" : "") + '" title="' + esc(it.name) + '">' + (it.kind === "video" ? '<video src="' + esc(it.src) + '#t=0.5" muted playsinline preload="metadata"></video>' : '<img src="' + esc(it.thumb) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(it.src) + '\'">') + "</button>";
-    }).join("");
+    var last = null, html = "";
+    PF.lib.forEach(function (it, i) {
+      var grp = it.source === "upload" ? "Eerder geüpload · " + it.group : it.source === "dropbox" ? "Dropbox (uit /portfolio/)" : "Website-portfolio";
+      if (grp !== last) { html += '<p class="pf-libh">' + esc(grp) + "</p>"; last = grp; }
+      var src = mUrl(it.src), th = mUrl(it.thumb || it.src);
+      html += '<button data-lib="' + i + '" class="' + (have[it.src] ? "on" : "") + '" title="' + esc(it.name) + '">' + (it.kind === "video" ? '<video src="' + esc(src) + '#t=0.5" muted playsinline preload="metadata"></video>' : '<img src="' + esc(th) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(src) + '\'">') + "</button>";
+    });
+    $("pf-libg").innerHTML = html;
   }
   // ---- Prijslijst ----
   function readPk() {
@@ -819,14 +826,17 @@ h1 span{color:var(--gold)}
         }).then(function () { done++; $("pf-prog").textContent = "Uploaden " + done + "/" + files.length + "…"; });
       });
     });
-    chain.then(function () { loadStorage(); PF.busy--; $("pf-save").disabled = false; $("pf-prog").textContent = done + " geüpload, vergeet niet op te slaan."; });
+    chain.then(function () { loadStorage(); PF.lib = null; if ($("pf-lib").classList.contains("on")) refreshLib(); PF.busy--; $("pf-save").disabled = false; $("pf-prog").textContent = done + " geüpload, vergeet niet op te slaan."; });
   };
   $("pf-libbtn").onclick = function () {
     var box = $("pf-lib"); box.classList.toggle("on");
     if (!box.classList.contains("on")) return;
     drawLib();
-    if (!PF.lib) fetch("/api/library", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { PF.lib = d.items || []; drawLib(); }).catch(function () { $("pf-libg").innerHTML = '<span class="sub">Kon je portfolio niet laden.</span>'; });
+    if (!PF.lib) refreshLib();
   };
+  function refreshLib() {
+    fetch("/api/library", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { PF.lib = d.items || []; drawLib(); }).catch(function () { $("pf-libg").innerHTML = '<span class="sub">Kon je portfolio niet laden.</span>'; });
+  }
   $("pf-items").addEventListener("input", function (e) { var i = e.target.getAttribute("data-cap"); if (i != null) PF.E.items[+i].caption = e.target.value; });
   $("pfm").addEventListener("click", function (e) {
     var t = e.target.closest("[data-mv],[data-rm],[data-lib]"); if (!t) return;

@@ -263,8 +263,39 @@ async function accountStorage(env) {
   return data;
 }
 
+// Eerder geüploade beelden/video's (van alle klantpagina's), nieuwste eerst.
+// Klein voorbeeld van een foto = zelfde naam met "-t". PDF's horen niet in de keuzelijst.
+async function uploadedMedia(env) {
+  const objs = [];
+  let cursor;
+  do {
+    const res = await env.BOOKINGS.list({ prefix: MEDIA_PREFIX, cursor, limit: 1000 });
+    objs.push(...res.objects);
+    cursor = res.truncated ? res.cursor : undefined;
+  } while (cursor);
+  const keys = new Set(objs.map((o) => o.key));
+  return objs
+    .filter((o) => !/-t\.jpg$/.test(o.key) && !/\.pdf$/.test(o.key))
+    .sort((a, b) => String(b.uploaded || "").localeCompare(String(a.uploaded || "")))
+    .map((o) => {
+      const rel = o.key.slice(MEDIA_PREFIX.length);
+      const isVideo = /\.(mp4|mov|webm)$/.test(rel);
+      const t = rel.replace(/\.jpg$/, "-t.jpg");
+      return {
+        kind: isVideo ? "video" : "image",
+        src: "r2:" + rel,
+        thumb: !isVideo && keys.has(MEDIA_PREFIX + t) ? "r2:" + t : "r2:" + rel,
+        name: rel.split("/").pop(),
+        source: "upload",
+        group: rel.split("/")[0],
+        size: o.size || 0,
+      };
+    });
+}
+
 // Bestaand werk van de site (portfolio + sportpagina) als keuzelijst.
-export async function libraryItems() {
+export async function libraryItems(env) {
+  const uploads = env && env.BOOKINGS ? await uploadedMedia(env).catch(() => []) : [];
   const pages = [
     ["https://snapwithus360.com/portfolio/", "https://snapwithus360.com/portfolio/index.html"],
     ["https://snapwithus360.com/portfolio/sport/", "https://snapwithus360.com/portfolio/sport/index.html"],
@@ -289,7 +320,7 @@ export async function libraryItems() {
       out.push({ kind: isVideo ? "video" : "image", src: abs, thumb, name: decodeURIComponent(u.pathname.split("/").pop()), source: dbx ? "dropbox" : "site" });
     }
   }
-  return out;
+  return [...uploads, ...out];
 }
 
 // ---------- hulpjes ----------

@@ -65,7 +65,7 @@ export default {
       return json(await storageUsage(env), 200, sec);
     }
     if (url.pathname === "/api/library" && request.method === "GET") {
-      return json({ items: await libraryItems() }, 200, sec);
+      return json({ items: await libraryItems(env) }, 200, sec);
     }
 
     if (url.pathname.startsWith("/api/") && request.method === "POST") {
