@@ -165,6 +165,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
   function start(){
     $("eyebrow").textContent = project.title;
     $("meta").textContent = [dateTxt(), project.location].filter(Boolean).join(" · ");
+    if (!project.spec) { var ab = document.querySelector('.seg [data-type="agreement"]'); if (ab) ab.hidden = true; if (type === "agreement") type = "talent"; }
     document.querySelectorAll(".seg button").forEach(function(b){ b.onclick = function(){ setType(b.getAttribute("data-type")); }; });
     setType(type);
     flushQueue();
@@ -386,7 +387,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
 
   // ---------- Templates (vooraf naar de klant sturen) ----------
   function makeTemplate(which){
-    var keep = type, doc = null, list = which === "all" ? ["talent", "location", "agreement"] : [which];
+    var keep = type, doc = null, list = which === "all" ? (project.spec ? ["talent", "location", "agreement"] : ["talent", "location"]) : [which];
     TPL = true;
     try {
       list.forEach(function(t){ type = t; doc = buildPdf(null, new Date(), "", null, { doc: doc }); });

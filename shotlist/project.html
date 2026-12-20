@@ -239,9 +239,9 @@ ul.bul li::before{content:"";position:absolute;left:4px;top:19px;width:10px;heig
       var base = "release.html?p=" + encodeURIComponent(pid) + "&type=";
       html += '<div class="rel"><a class="relbtn" href="' + base + 'talent"><span class="k">New</span><span class="n">Talent release</span><span class="d">Everyone who appears on camera</span></a>' +
         '<a class="relbtn" href="' + base + 'location"><span class="k">New</span><span class="n">Location release</span><span class="d">Signed by the owner or manager of the location</span></a>' +
-        '<a class="relbtn" href="' + base + 'agreement"><span class="k">New</span><span class="n">Spec agreement</span><span class="d">Client and SNAP360 sign: what\u2019s free, what stays ours</span></a></div>' +
+        (project.spec ? '<a class="relbtn" href="' + base + 'agreement"><span class="k">New</span><span class="n">Spec agreement</span><span class="d">Client and SNAP360 sign: what\u2019s free, what stays ours</span></a>' : "") + '</div>' +
         '<p class="relcount" id="relcount"></p>' +
-        '<div class="tpls"><span class="k">Send in advance</span><a class="btn" href="' + base + 'agreement&template=1">↓ Blank templates for the client</a><span class="d">Unsigned PDFs of all three documents, filled in for this shoot, so the client can review them before the day.</span></div>';
+        '<div class="tpls"><span class="k">Send in advance</span><a class="btn" href="' + base + (project.spec ? "agreement" : "location") + '&template=1">↓ Blank templates for the client</a><span class="d">Unsigned PDFs of ' + (project.spec ? "all three documents" : "the talent and location release") + ', filled in for this shoot, so the client can review them before the day.</span></div>';
       fetch("https://notify.snap360us.com/release/count?project=" + encodeURIComponent(pid), { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(j){
         var el = document.getElementById("relcount"); if (el) el.textContent = (j.count || 0) + " signed document" + (j.count === 1 ? "" : "s") + " saved for this shoot. View them in your dashboard under Releases.";
       }).catch(function(){});
