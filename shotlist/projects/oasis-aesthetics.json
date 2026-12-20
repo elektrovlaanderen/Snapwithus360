@@ -16,7 +16,7 @@
    "id": "shots",
    "title": "Shots",
    "progress": true,
-   "intro": "One-takes of max. 10 seconds, vertical 9:16, in a small treatment room at the back of a hair salon. No room for orbits or long walks: shoot from the corner or the doorway on the widest lens, locked off or short push-ins. Shots marked TOP are the eight for the minimum deal: 1, 4, 5, 8, 11, 12, 14, 15. Shoot the owner solo before or after the client’s treatment, and the client shots around it.",
+   "intro": "One-takes of max. 10 seconds, vertical 9:16, in a small treatment room at the back of a hair salon. No room for orbits or long walks: shoot from the corner or the doorway on the widest lens, locked off or short push-ins. Shots marked TOP are the eight for the minimum deal: 1, 4, 5, 8, 11, 12, 14, 15. The client comes in for Botox: a short treatment with no visible result yet, so plan her shots tightly and get her release before she sits down. Shoot the owner solo before or after.",
    "sections": [
     {
      "title": "Owner solo",
@@ -54,7 +54,7 @@
     },
     {
      "title": "Owner + client",
-     "meta": "around the treatment",
+     "meta": "Botox client · short window",
      "checks": [
       {
        "id": "oc-08",
@@ -62,19 +62,19 @@
       },
       {
        "id": "oc-09",
-       "text": "9 · Consult. Over the owner’s shoulder, slow push-in: she marks points on the face and explains. Music only."
+       "text": "9 · “Frown for me.” Close-up: owner asks her to frown and raise her eyebrows, then marks the points. Fun and recognizable for anyone who’s had Botox. Music or the real audio."
       },
       {
        "id": "oc-10",
-       "text": "10 · The treatment. Macro of numbing cream or ice, then the injection, client’s hand with the stress ball in the foreground. Short and clean."
+       "text": "10 · The treatment. Macro of the small needle near the forehead or crow’s feet, client’s hand squeezing the stress ball in the foreground. Short and clean."
       },
       {
        "id": "oc-11",
-       "text": "11 · IV hydration (TOP). Client relaxed with the drip and a drink; short handheld move from the drip chamber to her face. Line: “My Sunday reset.”"
+       "text": "11 · “That’s it?” (TOP). Right after the last injection, locked off: client opens her eyes, surprised. Client: “That’s it?” Owner: “That’s it.” Text: Botox in 10 minutes (check the real time with the owner)."
       },
       {
        "id": "oc-12",
-       "text": "12 · Mirror moment (TOP). Over the shoulder: owner hands her the mirror, client reacts. Don’t script it, let it roll."
+       "text": "12 · Mirror moment (TOP). Over the shoulder: owner hands her the mirror. No result yet, so the reaction is about how normal she looks. Owner: “Results show up in a few days.” (her words, check)"
       },
       {
        "id": "oc-13",
@@ -92,6 +92,10 @@
       {
        "id": "cs-15",
        "text": "15 · Car selfie (TOP). In her car in the parking lot, handheld selfie style, native Instagram feel. Line: “Just left Oasis. Feeling brand new.”"
+      },
+      {
+       "id": "cs-16",
+       "text": "16 · Plan B, if she doesn’t want her face shown: hands with the stress ball, the needle with only the forehead in frame, the back of her head in the mirror, her walking out of the room from behind."
       }
      ]
     }
@@ -161,9 +165,9 @@
        ],
        [
         "9",
-        "Consult",
-        "—",
-        "Music only"
+        "Frown for me",
+        "Owner",
+        "“Frown for me… now raise your eyebrows.”"
        ],
        [
         "10",
@@ -173,15 +177,15 @@
        ],
        [
         "11",
-        "IV hydration",
-        "Client",
-        "“My Sunday reset.”"
+        "That’s it?",
+        "Client / owner",
+        "“That’s it?” — “That’s it.” · Text: Botox in 10 minutes (check)"
        ],
        [
         "12",
         "Mirror moment",
-        "Client",
-        "Spontaneous reaction"
+        "Owner",
+        "“Results show up in a few days.” (her words)"
        ],
        [
         "13",
@@ -217,7 +221,15 @@
      "checks": [
       {
        "id": "p-a01",
-       "text": "Which treatment is the client getting, and at what time? (Botox is short and barely visible; IV is long and photogenic)"
+       "text": "Client comes for Botox. What time is the appointment, how long does it take, and which areas (forehead, 11s, crow’s feet)?"
+      },
+      {
+       "id": "p-a08",
+       "text": "Client confirms she wants to be filmed, and whether her face may be shown (else shot 16, Plan B)"
+      },
+      {
+       "id": "p-a09",
+       "text": "Optional: may we film a short check-in after 2 weeks for a real result reel? Only with her OK"
       },
       {
        "id": "p-a02",
