@@ -1,0 +1,311 @@
+{
+ "id": "oasis-aesthetics",
+ "title": "Oasis Aesthetics Med Spa",
+ "client": "Oasis Aesthetics",
+ "location": "3430 La Sierra Ave., Suite B1, Riverside, CA 92503",
+ "date": "2026-12-21",
+ "subtitle": "One-take reels",
+ "tz": "America/Los_Angeles",
+ "tabs": [
+  {
+   "id": "shots",
+   "title": "Shots",
+   "progress": true,
+   "intro": "One-takes of max. 10 seconds, vertical 9:16. The owner plus one client who comes in for a treatment. Shots marked TOP are the eight for the minimum deal: 1, 4, 5, 8, 11, 12, 14, 15. Shoot the owner solo before or after the client’s treatment, and the client shots around it.",
+   "sections": [
+    {
+     "title": "Owner solo",
+     "meta": "before or after the client",
+     "checks": [
+      {
+       "id": "os-01",
+       "text": "1 · Door intro (TOP). She opens the front door from inside, looks into the lens, turns and walks in; gimbal follows her down the hall. Line: “You deserve an oasis. Come in.”"
+      },
+      {
+       "id": "os-02",
+       "text": "2 · 6:30 AM. She flips the sign or turns on the lights while it’s still dusky outside (be there early). Line: “We open at 6:30 — get your glow before work.”"
+      },
+      {
+       "id": "os-03",
+       "text": "3 · Walk-and-talk treatment room. She walks in, puts a stress ball ready and switches on the ocean-waves sound. Line: “Nervous? We thought of that.”"
+      },
+      {
+       "id": "os-04",
+       "text": "4 · Myth busted (TOP). Straight into the lens, locked off or slow push-in, ends on a smile. Line: “Botox will make you look frozen? Not if it’s done right.”"
+      },
+      {
+       "id": "os-05",
+       "text": "5 · Men are welcome (TOP). Medium shot, relaxed, wink at the end. Line: “Yes, guys get Botox too. And no, nobody has to know.”"
+      },
+      {
+       "id": "os-06",
+       "text": "6 · Sculptra tip. She counts the rule off on her fingers; let her confirm the exact rule first. Line: “The Sculptra rule: 5 minutes, 5 times a day, 5 days.”"
+      },
+      {
+       "id": "os-07",
+       "text": "7 · Product reveal. Macro of a gloved hand picking up a filler syringe or IV bag, rack focus to her face. Line: “Every plan starts with a free consultation.”"
+      }
+     ]
+    },
+    {
+     "title": "Owner + client",
+     "meta": "around the treatment",
+     "checks": [
+      {
+       "id": "oc-08",
+       "text": "8 · Welcome at the desk (TOP). Client walks in, greeted by name, they walk to the room together; camera follows from behind. Text: POV: your first visit"
+      },
+      {
+       "id": "oc-09",
+       "text": "9 · Consult. She marks points on the face and explains; slow orbit around them. Music only."
+      },
+      {
+       "id": "oc-10",
+       "text": "10 · The treatment. Macro of numbing cream or ice, then the injection, client’s hand with the stress ball in the foreground. Short and clean."
+      },
+      {
+       "id": "oc-11",
+       "text": "11 · IV hydration (TOP). Client relaxed with the drip and a drink; slide from the drip chamber to her face. Line: “My Sunday reset.”"
+      },
+      {
+       "id": "oc-12",
+       "text": "12 · Mirror moment (TOP). Over the shoulder: owner hands her the mirror, client reacts. Don’t script it, let it roll."
+      },
+      {
+       "id": "oc-13",
+       "text": "13 · Goodbye. From the room to the door, high-five or hug; client says one last thing into the lens. Line: “See you in 3 months.”"
+      }
+     ]
+    },
+    {
+     "title": "Client solo",
+     "checks": [
+      {
+       "id": "cs-14",
+       "text": "14 · “Did it hurt?” (TOP). Client in the treatment chair, straight into the lens. Use her own words, e.g. “Honestly? Less than plucking my eyebrows.”"
+      },
+      {
+       "id": "cs-15",
+       "text": "15 · Car selfie (TOP). In her car in the parking lot, handheld selfie style, native Instagram feel. Line: “Just left Oasis. Feeling brand new.”"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lines",
+   "title": "Lines",
+   "intro": "What gets said on camera, one per reel. Short lines, three takes each, the last one in their own words.",
+   "sections": [
+    {
+     "table": {
+      "head": [
+       "#",
+       "Shot",
+       "Who",
+       "Line / text"
+      ],
+      "rows": [
+       [
+        "1",
+        "Door intro",
+        "Owner",
+        "“You deserve an oasis. Come in.”"
+       ],
+       [
+        "2",
+        "6:30 AM",
+        "Owner",
+        "“We open at 6:30 — get your glow before work.”"
+       ],
+       [
+        "3",
+        "Treatment room",
+        "Owner",
+        "“Nervous? We thought of that.”"
+       ],
+       [
+        "4",
+        "Myth busted",
+        "Owner",
+        "“Botox will make you look frozen? Not if it’s done right.”"
+       ],
+       [
+        "5",
+        "Men are welcome",
+        "Owner",
+        "“Yes, guys get Botox too. And no, nobody has to know.”"
+       ],
+       [
+        "6",
+        "Sculptra tip",
+        "Owner",
+        "“The Sculptra rule: 5 minutes, 5 times a day, 5 days.” (confirm first)"
+       ],
+       [
+        "7",
+        "Product reveal",
+        "Owner",
+        "“Every plan starts with a free consultation.”"
+       ],
+       [
+        "8",
+        "Welcome",
+        "On screen",
+        "POV: your first visit"
+       ],
+       [
+        "9",
+        "Consult",
+        "—",
+        "Music only"
+       ],
+       [
+        "10",
+        "Treatment",
+        "—",
+        "Short and clean"
+       ],
+       [
+        "11",
+        "IV hydration",
+        "Client",
+        "“My Sunday reset.”"
+       ],
+       [
+        "12",
+        "Mirror moment",
+        "Client",
+        "Spontaneous reaction"
+       ],
+       [
+        "13",
+        "Goodbye",
+        "Client",
+        "“See you in 3 months.”"
+       ],
+       [
+        "14",
+        "Did it hurt?",
+        "Client",
+        "Her own words, e.g. “Honestly? Less than plucking my eyebrows.”"
+       ],
+       [
+        "15",
+        "Car selfie",
+        "Client",
+        "“Just left Oasis. Feeling brand new.”"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "prep",
+   "title": "Prep",
+   "notes": true,
+   "intro": "Tick an item when it’s sorted. A note field opens under it for the answer or details.",
+   "sections": [
+    {
+     "title": "Ask the owner",
+     "checks": [
+      {
+       "id": "p-a01",
+       "text": "Which treatment is the client getting, and at what time? (Botox is short and barely visible; IV is long and photogenic)"
+      },
+      {
+       "id": "p-a02",
+       "text": "What may and may not be on camera: needles, blood, the client’s face"
+      },
+      {
+       "id": "p-a03",
+       "text": "Exact Sculptra massage rule, in her words (shot 6)"
+      },
+      {
+       "id": "p-a04",
+       "text": "Can we come at 6:30 AM for the opening shot (shot 2)?"
+      }
+     ]
+    },
+    {
+     "title": "Paperwork",
+     "checks": [
+      {
+       "id": "p-p01",
+       "text": "Location release signed by the owner (Releases tab)"
+      },
+      {
+       "id": "p-p02",
+       "text": "Talent release for the owner and the client, before the first take, also for face close-ups (Releases tab)"
+      }
+     ]
+    },
+    {
+     "title": "On set",
+     "checks": [
+      {
+       "id": "p-s01",
+       "text": "No result claims in lines or captions (no “lose 20 lbs”, “10 years younger”). Experiences, not promises — especially with weight-loss injections"
+      },
+      {
+       "id": "p-s02",
+       "text": "Record a wildtrack of the ocean-waves sound in the treatment room for under the edits"
+      },
+      {
+       "id": "p-s03",
+       "text": "Gloves, sterile, tidy in frame"
+      }
+     ]
+    },
+    {
+     "title": "Gear",
+     "checks": [
+      {
+       "id": "p-g01",
+       "text": "All batteries charged (cameras, V-mounts, LED, lavs)"
+      },
+      {
+       "id": "p-g02",
+       "text": "Cards emptied and formatted, backup SSD packed"
+      },
+      {
+       "id": "p-g03",
+       "text": "Gimbal, macro lens, lav for the talking lines"
+      },
+      {
+       "id": "p-g04",
+       "text": "iPad charged for releases"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "releases",
+   "title": "Releases",
+   "releases": true,
+   "intro": "Hand the iPad over: people fill in their details, read the document and sign with a finger or Apple Pencil. The signed PDF is saved to your dashboard and emailed to you (and to them, if they want a copy). Nobody recognizable on camera without consent — and with a medical treatment, that goes double.",
+   "sections": []
+  },
+  {
+   "id": "concept",
+   "title": "Concept",
+   "sections": [
+    {
+     "title": "You deserve an oasis",
+     "text": [
+      "Oasis Aesthetics in Riverside: non-surgical treatments (fillers, anti-wrinkle injections, Sculptra, Radiesse, microneedling, IV hydration, weight-loss injections), by appointment only.",
+      "What sets them apart and what we show: calm private rooms with the sound of ocean waves and stress balls for nervous clients, men explicitly welcome, open from 6:30 AM. The reels take away the fear of a first visit and show how relaxed it is."
+     ]
+    },
+    {
+     "title": "Tone",
+     "text": [
+      "Calm, warm and light, with a wink. Never clinical and never a result promise: the client’s own experience does the selling."
+     ]
+    }
+   ]
+  }
+ ]
+}

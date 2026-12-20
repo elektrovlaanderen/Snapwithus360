@@ -1,6 +1,13 @@
 {
   "projects": [
     {
+      "id": "oasis-aesthetics",
+      "title": "Oasis Aesthetics Med Spa",
+      "subtitle": "One-take reels",
+      "location": "Riverside, CA",
+      "date": "2026-12-21"
+    },
+    {
       "id": "wilson-creek",
       "title": "Wilson Creek Winery",
       "subtitle": "Spec ad",
