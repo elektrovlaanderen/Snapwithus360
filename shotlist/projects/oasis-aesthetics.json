@@ -6,6 +6,11 @@
  "date": "2026-12-21",
  "subtitle": "One-take reels · paid",
  "tz": "America/Los_Angeles",
+ "license": {
+  "deliverables": "at least 8 one-take vertical reels (9:16, up to 10 seconds each)",
+  "usage": "the Client’s own website and social media channels, as organic (unpaid) posts",
+  "adFee": ""
+ },
  "tabs": [
   {
    "id": "shots",
@@ -231,6 +236,10 @@
     {
      "title": "Paperwork",
      "checks": [
+      {
+       "id": "p-p00",
+       "text": "License agreement signed by the owner and SNAP360: deliverables, included use (organic) and the license fee for paid ads (Releases tab)"
+      },
       {
        "id": "p-p01",
        "text": "Location release signed by the owner (Releases tab)"

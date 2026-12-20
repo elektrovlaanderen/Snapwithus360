@@ -144,6 +144,8 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
   function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   var TITLE = { talent: "Talent release", location: "Location release", agreement: "Spec agreement" };
+  function terms(){ return project.spec || project.license || {}; }
+  function paid(){ return !project.spec && !!project.license; }
   var FIELDS = {
     talent: [["name", "Full name", true, "text", "name"], ["role", "Role on camera", false, "text", "", "e.g. Co-owner, Brewmaster, Guest"], ["email", "Email", false, "email", "email"], ["phone", "Phone", false, "tel", "tel"], ["guardian", "Parent / guardian full name", true, "text", "", "", "minor"]],
     agreement: [["name", "Your full name", true, "text", "name"], ["title", "Your title", true, "text", "organization-title", "e.g. Owner, Co-owner"], ["business", "Business", true, "text", "organization"], ["email", "Email", false, "email", "email"], ["deliverables", "Delivered at no cost", true, "area"], ["usage", "Client may use them for", true, "area"], ["adfee", "License fee for paid ads", true, "text", "", "e.g. $1,500"]],
@@ -165,7 +167,11 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
   function start(){
     $("eyebrow").textContent = project.title;
     $("meta").textContent = [dateTxt(), project.location].filter(Boolean).join(" · ");
-    if (!project.spec) { var ab = document.querySelector('.seg [data-type="agreement"]'); if (ab) ab.hidden = true; if (type === "agreement") type = "talent"; }
+    var ab = document.querySelector('.seg [data-type="agreement"]');
+    if (paid()) {
+      TITLE.agreement = "License agreement"; if (ab) ab.textContent = "License agreement";
+      FIELDS.agreement.forEach(function(f){ if (f[0] === "deliverables") f[1] = "Deliverables"; if (f[0] === "usage") f[1] = "Included use"; });
+    } else if (!project.spec) { if (ab) ab.hidden = true; if (type === "agreement") type = "talent"; }
     document.querySelectorAll(".seg button").forEach(function(b){ b.onclick = function(){ setType(b.getAttribute("data-type")); }; });
     setType(type);
     flushQueue();
@@ -185,7 +191,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     $("submit").textContent = t === "agreement" ? "Sign & save agreement" : "Sign & save release";
     $("minorRow").hidden = t !== "talent";
     $("fields").innerHTML = FIELDS[t].map(function(f){
-      var sp = project.spec || {};
+      var sp = terms();
       var pre = t === "talent" ? "" : ({ business: project.client || "", address: project.address || project.location || "", deliverables: sp.deliverables || "", usage: sp.usage || "", adfee: sp.adFee || "" })[f[0]] || "";
       var full = f[0] === "address" || f[3] === "area";
       var input = f[3] === "area"
@@ -198,7 +204,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
 
   var TPL = false;
   function tplVal(n){
-    var sp = project.spec || {};
+    var sp = terms();
     if (type === "talent") return "";
     return ({ business: project.client || "", address: project.address || project.location || "", deliverables: type === "agreement" ? sp.deliverables || "" : "", usage: type === "agreement" ? sp.usage || "" : "", adfee: type === "agreement" ? sp.adFee || "" : "" })[n] || "";
   }
@@ -225,10 +231,10 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
       var cb = val("business") || "[business]", cw = val("name") || "[name]", ct = val("title");
       return [
         ["", "This agreement is between " + co + " and " + cb + " (the \u201cClient\u201d), signed by " + cw + (ct ? ", " + ct : "") + "."],
-        ["The shoot. ", "SNAP360 films a spec shoot at the Client\u2019s location on " + dateTxt() + ", at no cost to the Client. The Client has no obligation to buy anything."],
-        ["Delivered at no cost. ", "SNAP360 delivers: " + (val("deliverables") || "[deliverables]") + ". The Client may use these finished pieces for " + (val("usage") || "[usage]") + ", worldwide and without time limit. This license is non-exclusive and may not be sold or sublicensed."],
-        ["Paid advertising. ", "The free license above does not cover paid advertising. Using the delivered pieces, or any part of them, in paid media \u2014 including boosted or promoted posts, paid social media ads, online video ads, TV, streaming and out-of-home advertising \u2014 requires a one-time license fee of " + (val("adfee") || "[fee]") + ", payable to SNAP360 before the ads run. Once paid, the Client may also use the delivered pieces in paid advertising, worldwide and without time limit."],
-        ["Everything else. ", "All other footage, photos, raw files and edits, including any additional spots shown as previews, remain the property of SNAP360. They are available to the Client as a paid package under a separate agreement. Previews may not be published."],
+        ["The shoot. ", paid() ? "SNAP360 films at the Client\u2019s location on " + dateTxt() + " and delivers: " + (val("deliverables") || "[deliverables]") + ", for the fee in SNAP360\u2019s quote or invoice." : "SNAP360 films a spec shoot at the Client\u2019s location on " + dateTxt() + ", at no cost to the Client. The Client has no obligation to buy anything."],
+        paid() ? ["Included license. ", "Once SNAP360\u2019s invoice is paid in full, the Client may use the delivered pieces for " + (val("usage") || "[usage]") + ", worldwide and without time limit. This license is non-exclusive and may not be sold or sublicensed."] : ["Delivered at no cost. ", "SNAP360 delivers: " + (val("deliverables") || "[deliverables]") + ". The Client may use these finished pieces for " + (val("usage") || "[usage]") + ", worldwide and without time limit. This license is non-exclusive and may not be sold or sublicensed."],
+        ["Paid advertising. ", (paid() ? "The included license" : "The free license above") + " does not cover paid advertising. Using the delivered pieces, or any part of them, in paid media \u2014 including boosted or promoted posts, paid social media ads, online video ads, TV, streaming and out-of-home advertising \u2014 requires a one-time license fee of " + (val("adfee") || "[fee]") + ", payable to SNAP360 before the ads run. Once paid, the Client may also use the delivered pieces in paid advertising, worldwide and without time limit."],
+        paid() ? ["Everything else. ", "All other footage, photos, raw files, unused takes and project files remain the property of SNAP360 and are not part of the delivery, unless agreed separately in writing."] : ["Everything else. ", "All other footage, photos, raw files and edits, including any additional spots shown as previews, remain the property of SNAP360. They are available to the Client as a paid package under a separate agreement. Previews may not be published."],
         ["Ownership. ", "SNAP360 owns the copyright in all footage and edits made during this shoot."],
         ["Portfolio. ", "SNAP360 may use the footage, the finished pieces and the Client\u2019s name and logo in its portfolio, website, social media and sales materials, also after this agreement ends."],
         ["People and location. ", "SNAP360 collects signed releases from the people it films. The Client confirms it may give SNAP360 access to the location for the shoot."],
@@ -338,7 +344,7 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
     var signedAt = new Date(), id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2, 10));
     var pdf = buildPdf(sig, signedAt, id, sig2);
     var b64 = pdf.output("datauristring").split(",")[1];
-    var fname = { talent: "Talent-release-", location: "Location-release-", agreement: "Spec-agreement-" }[type] + ((type === "agreement" ? val("business") : val("name")).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "release") + "-" + signedAt.toISOString().slice(0, 10) + ".pdf";
+    var fname = { talent: "Talent-release-", location: "Location-release-", agreement: paid() ? "License-agreement-" : "Spec-agreement-" }[type] + ((type === "agreement" ? val("business") : val("name")).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "release") + "-" + signedAt.toISOString().slice(0, 10) + ".pdf";
     lastPdf = { blob: pdf.output("blob"), name: fname }; lastName = val("name");
     var payload = { id: id, project: pid, projectTitle: project.title, type: type, name: val("name"), role: type === "talent" ? val("role") : [val("title"), val("business")].filter(Boolean).join(", "), email: val("email"), signedAt: signedAt.toISOString(), sendCopy: $("copy").checked, pdf: b64 };
     upload(payload).then(function(ok){
@@ -387,14 +393,14 @@ h2 small{font:600 11px Outfit,sans-serif;letter-spacing:.14em;color:var(--muted)
 
   // ---------- Templates (vooraf naar de klant sturen) ----------
   function makeTemplate(which){
-    var keep = type, doc = null, list = which === "all" ? (project.spec ? ["talent", "location", "agreement"] : ["talent", "location"]) : [which];
+    var keep = type, doc = null, list = which === "all" ? (project.spec || project.license ? ["talent", "location", "agreement"] : ["talent", "location"]) : [which];
     TPL = true;
     try {
       list.forEach(function(t){ type = t; doc = buildPdf(null, new Date(), "", null, { doc: doc }); });
       if (which === "all") doc.setProperties({ title: project.title + " — release templates", author: "SNAP360", creator: "snapwithus360.com" });
     } finally { TPL = false; type = keep; }
     var slug = (project.client || project.title).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    var name = (which === "all" ? "Release-templates" : { talent: "Talent-release", location: "Location-release", agreement: "Spec-agreement" }[which] + "-template") + "-" + slug + ".pdf";
+    var name = (which === "all" ? "Release-templates" : { talent: "Talent-release", location: "Location-release", agreement: paid() ? "License-agreement" : "Spec-agreement" }[which] + "-template") + "-" + slug + ".pdf";
     sendFile(doc.output("blob"), name);
   }
   function sendFile(blob, name){
