@@ -16,7 +16,7 @@
    "id": "shots",
    "title": "Shots",
    "progress": true,
-   "intro": "One-takes of max. 10 seconds, vertical 9:16. The owner plus one client who comes in for a treatment. Shots marked TOP are the eight for the minimum deal: 1, 4, 5, 8, 11, 12, 14, 15. Shoot the owner solo before or after the client’s treatment, and the client shots around it.",
+   "intro": "One-takes of max. 10 seconds, vertical 9:16, in a small treatment room at the back of a hair salon. No room for orbits or long walks: shoot from the corner or the doorway on the widest lens, locked off or short push-ins. Shots marked TOP are the eight for the minimum deal: 1, 4, 5, 8, 11, 12, 14, 15. Shoot the owner solo before or after the client’s treatment, and the client shots around it.",
    "sections": [
     {
      "title": "Owner solo",
@@ -24,15 +24,15 @@
      "checks": [
       {
        "id": "os-01",
-       "text": "1 · Door intro (TOP). She opens the front door from inside, looks into the lens, turns and walks in; gimbal follows her down the hall. Line: “You deserve an oasis. Come in.”"
+       "text": "1 · Hidden oasis (TOP). Only if she wants the salon shown: walk through the salon toward the back (no recognizable faces, or before the salon opens), she opens the door of her room. Line: “Behind this door: your oasis.” Plan B: start at her own door, she opens it and steps aside. Line: “You deserve an oasis. Come in.”"
       },
       {
        "id": "os-02",
-       "text": "2 · 6:30 AM. She flips the sign or turns on the lights while it’s still dusky outside (be there early). Line: “We open at 6:30 — get your glow before work.”"
+       "text": "2 · Room reset. Close-ups in one take: gloves on, tray ready, ocean-waves sound on, lights dimmed. Line: “Every room gets reset — just for you.”"
       },
       {
        "id": "os-03",
-       "text": "3 · Walk-and-talk treatment room. She walks in, puts a stress ball ready and switches on the ocean-waves sound. Line: “Nervous? We thought of that.”"
+       "text": "3 · Stress ball. Medium shot from the doorway, she puts a stress ball ready on the chair. Line: “Nervous? We thought of that.”"
       },
       {
        "id": "os-04",
@@ -58,11 +58,11 @@
      "checks": [
       {
        "id": "oc-08",
-       "text": "8 · Welcome at the desk (TOP). Client walks in, greeted by name, they walk to the room together; camera follows from behind. Text: POV: your first visit"
+       "text": "8 · First visit (TOP). Camera locked off in the corner, wide: client knocks and comes in, owner welcomes her by name and seats her. Text: POV: your first visit"
       },
       {
        "id": "oc-09",
-       "text": "9 · Consult. She marks points on the face and explains; slow orbit around them. Music only."
+       "text": "9 · Consult. Over the owner’s shoulder, slow push-in: she marks points on the face and explains. Music only."
       },
       {
        "id": "oc-10",
@@ -70,7 +70,7 @@
       },
       {
        "id": "oc-11",
-       "text": "11 · IV hydration (TOP). Client relaxed with the drip and a drink; slide from the drip chamber to her face. Line: “My Sunday reset.”"
+       "text": "11 · IV hydration (TOP). Client relaxed with the drip and a drink; short handheld move from the drip chamber to her face. Line: “My Sunday reset.”"
       },
       {
        "id": "oc-12",
@@ -78,7 +78,7 @@
       },
       {
        "id": "oc-13",
-       "text": "13 · Goodbye. From the room to the door, high-five or hug; client says one last thing into the lens. Line: “See you in 3 months.”"
+       "text": "13 · Goodbye. From the chair to the door of the room, high-five or hug; client turns once more to the lens. Line: “See you in 3 months.”"
       }
      ]
     },
@@ -100,7 +100,7 @@
   {
    "id": "lines",
    "title": "Lines",
-   "intro": "What gets said on camera, one per reel. Short lines, three takes each, the last one in their own words.",
+   "intro": "What gets said on camera, one per reel. Short lines, three takes each, the last one in their own words. Record lines with a lav, when there’s no hairdryer running.",
    "sections": [
     {
      "table": {
@@ -113,19 +113,19 @@
       "rows": [
        [
         "1",
-        "Door intro",
+        "Hidden oasis",
         "Owner",
-        "“You deserve an oasis. Come in.”"
+        "“Behind this door: your oasis.” / Plan B: “You deserve an oasis. Come in.”"
        ],
        [
         "2",
-        "6:30 AM",
+        "Room reset",
         "Owner",
-        "“We open at 6:30 — get your glow before work.”"
+        "“Every room gets reset — just for you.”"
        ],
        [
         "3",
-        "Treatment room",
+        "Stress ball",
         "Owner",
         "“Nervous? We thought of that.”"
        ],
@@ -155,7 +155,7 @@
        ],
        [
         "8",
-        "Welcome",
+        "First visit",
         "On screen",
         "POV: your first visit"
        ],
@@ -228,8 +228,16 @@
        "text": "Exact Sculptra massage rule, in her words (shot 6)"
       },
       {
-       "id": "p-a04",
-       "text": "Can we come at 6:30 AM for the opening shot (shot 2)?"
+       "id": "p-a05",
+       "text": "Does she want the hair salon visible (shot 1, Hidden oasis), or should Oasis feel like its own place?"
+      },
+      {
+       "id": "p-a06",
+       "text": "Can the salon pause hairdryers and music for a few minutes while we record the lines?"
+      },
+      {
+       "id": "p-a07",
+       "text": "Who from the salon may end up in frame? Ask the salon owner for permission to film there"
       }
      ]
     },
@@ -247,6 +255,10 @@
       {
        "id": "p-p02",
        "text": "Talent release for the owner and the client, before the first take, also for face close-ups (Releases tab)"
+      },
+      {
+       "id": "p-p03",
+       "text": "Talent release for anyone from the salon who is recognizable in frame (or keep them out of shot)"
       }
      ]
     },
@@ -264,6 +276,18 @@
       {
        "id": "p-s03",
        "text": "Gloves, sterile, tidy in frame"
+      },
+      {
+       "id": "p-s04",
+       "text": "Small room: widest lens, shoot from the corner or doorway, vertical framing"
+      },
+      {
+       "id": "p-s05",
+       "text": "One small LED bounced off the ceiling or a wall; switch off ugly overhead light if possible"
+      },
+      {
+       "id": "p-s06",
+       "text": "Clear the frame: cables, boxes and clutter out of sight before every take"
       }
      ]
     },
@@ -285,6 +309,10 @@
       {
        "id": "p-g04",
        "text": "iPad charged for releases"
+      },
+      {
+       "id": "p-g05",
+       "text": "Widest lens and a small LED panel (no big softboxes, no slider)"
       }
      ]
     }
@@ -305,7 +333,8 @@
      "title": "You deserve an oasis",
      "text": [
       "Oasis Aesthetics in Riverside: non-surgical treatments (fillers, anti-wrinkle injections, Sculptra, Radiesse, microneedling, IV hydration, weight-loss injections), by appointment only.",
-      "What sets them apart and what we show: calm private rooms with the sound of ocean waves and stress balls for nervous clients, men explicitly welcome, open from 6:30 AM. The reels take away the fear of a first visit and show how relaxed it is."
+      "What sets them apart and what we show: calm private rooms with the sound of ocean waves and stress balls for nervous clients, men explicitly welcome, open from 6:30 AM. The reels take away the fear of a first visit and show how relaxed it is.",
+      "The room is small and at the back of a hair salon. That can be the hook: a hidden, quiet oasis behind a busy salon. Ask her first whether she wants that shown."
      ]
     },
     {
