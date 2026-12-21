@@ -11,8 +11,9 @@ Draait als Cloudflare Worker (gratis tier volstaat), bewaart alles in R2, en dep
 4. Open je nieuwe bot en stuur hem `/start` (anders mag hij jou geen berichten sturen).
 5. Ga in je browser naar `https://api.telegram.org/bot<JOUW_TOKEN>/getUpdates`
    en zoek `"chat":{"id":123456789` → dat getal is `TELEGRAM_CHAT_ID`.
-   - Wil je meldingen in een **groep**? Voeg de bot toe aan de groep, stuur een bericht in de groep,
-     en neem de chat id uit getUpdates (begint met `-100...`).
+   - Wil je meldingen in een **groep**? Voeg de bot toe aan de groep: hij antwoordt meteen met de groep-ID
+     (begint met `-`). Zet die als `TELEGRAM_CHAT_ID`. Iedereen in de groep kan dan accepteren/weigeren.
+     Wordt de groep later een "supergroep" (bv. na admin-rechten), dan verandert de ID: bot opnieuw toevoegen.
 
 ## 2. R2-bucket aanmaken
 
