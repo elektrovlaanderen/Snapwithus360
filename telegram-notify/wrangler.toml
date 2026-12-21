@@ -6,6 +6,8 @@ workers_dev = true
 routes = [{ pattern = "notify.snap360us.com", custom_domain = true }]
 
 [vars]
+# CES 2027 (Las Vegas): opbouw/mediadagen 4–5 jan + beurs 6–9 jan -> geen shoots boekbaar in de VS
+SHOOT_US_BLOCKED = "2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09"
 # Komma-gescheiden lijst van je website-domeinen (leeg = alles toegestaan)
 # Afzender van bevestigingsmails (mailbox in je Google Workspace)
 # Jouw eigen tijdzone: Telegram en het dashboard tonen afspraken eerst in deze tijd.
