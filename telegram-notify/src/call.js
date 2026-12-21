@@ -476,6 +476,19 @@ export async function handleTelegramWebhook(request, env, helpers) {
     return new Response("forbidden", { status: 403 });
   }
   const update = await request.json().catch(() => ({}));
+
+  // Bot toegevoegd aan een groep: laat de groep-ID weten (om meldingen naar die groep te sturen).
+  const mcm = update.my_chat_member;
+  if (mcm && mcm.chat && /group/.test(mcm.chat.type) && ["member", "administrator"].includes(mcm.new_chat_member && mcm.new_chat_member.status)) {
+    const id = String(mcm.chat.id), title = esc(mcm.chat.title || "groep");
+    const active = id === String(env.TELEGRAM_CHAT_ID);
+    await tg(env, "sendMessage", { chat_id: id, parse_mode: "HTML",
+      text: active ? "✅ Meldingen komen in deze groep binnen." : `👋 Hallo! Groep-ID: <code>${id}</code>\nZodra deze ID ingesteld is, komen alle SNAP360-meldingen hier binnen.` }).catch(() => {});
+    if (!active) await tg(env, "sendMessage", { chat_id: env.TELEGRAM_CHAT_ID, parse_mode: "HTML",
+      text: `ℹ️ De bot is toegevoegd aan groep <b>${title}</b>\nGroep-ID: <code>${id}</code>` }).catch(() => {});
+    return ok();
+  }
+
   const cq = update.callback_query;
   if (!cq || !cq.data || !cq.message) return ok();
 
