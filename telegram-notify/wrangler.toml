@@ -1,5 +1,5 @@
 name = "telegram-notify"
-main = "src/index.js"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 # Eigen adres (snap360us.com staat al op Cloudflare)
