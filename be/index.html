@@ -204,6 +204,13 @@ h1.ht .o{-webkit-text-stroke:2px rgba(255,255,255,.45);color:transparent}
 #scan .sec-sub{color:rgba(0,0,0,.6)}
 .matterport-frame{border-radius:var(--r);overflow:hidden;border:3px solid rgba(0,0,0,.15);aspect-ratio:16/9}
 .matterport-frame iframe{width:100%;height:100%;border:0;display:block}
+.tour-start{width:100%;height:100%;border:0;padding:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url(/fotos/Snap2.jpg) center/cover}
+.tour-start:hover .btn{background:var(--gold-light)}
+.tour-start:focus-visible{outline:3px solid var(--gold);outline-offset:-6px}
+.tour-laadt{position:relative;background:#000;color:#fff;display:flex;align-items:center;justify-content:center}
+.tour-laadt iframe{position:absolute;inset:0}
+.tour-note{margin-top:14px;font-size:14px;color:#000}
+.tour-note a{color:#000;font-weight:600}
 
 /* TEAM */
 .team-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border-d)}
@@ -941,7 +948,9 @@ footer{background:var(--gold);padding:56px 5% 32px}
   <div class="section-label rv">Live demo</div>
   <h2 class="sec-h rv d1">Ervaar een <em>3D Tour</em></h2>
   <p class="sec-sub rv d2">Navigeer zelf door een interactieve Matterport-scan — dit is wat jouw kopers te zien krijgen, 24/7 op elk apparaat.</p>
-  <div class="matterport-frame rv"><iframe src="https://my.matterport.com/show/?m=jm5WwEA3HUN&log=0&help=0&play=1&qs=0&brand=1&dh=1&tour=1&hr=1&mt=1&f=1&fp=1&title=0&tourcta=1&vr=1" allowfullscreen allow="xr-spatial-tracking"></iframe></div>
+  <!-- De tour laadt pas na een klik, zodat Matterport vooraf geen cookies plaatst (privacybeleid, artikel 6) -->
+  <div class="matterport-frame rv" id="tour" data-src="https://my.matterport.com/show/?m=jm5WwEA3HUN&amp;log=0&amp;help=0&amp;play=1&amp;qs=0&amp;brand=1&amp;dh=1&amp;tour=1&amp;hr=1&amp;mt=1&amp;f=1&amp;fp=1&amp;title=0&amp;tourcta=1&amp;vr=1"><button type="button" class="tour-start" onclick="startTour()"><span class="btn btn-gold">▶ Bekijk de 3D-tour</span></button></div>
+  <p class="tour-note" id="tour-note">De tour komt van Matterport. Klik je erop, dan ziet Matterport je IP-adres en kan het cookies plaatsen. Meer in ons <a href="/be/privacybeleid/#art-6">privacybeleid</a>.</p>
 </section>
 
 <!-- TEAM -->
@@ -1028,6 +1037,22 @@ const obs = new IntersectionObserver(entries => {
   entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in') })
 }, {threshold: 0.1})
 document.querySelectorAll('.rv,.rvl,.rvr').forEach(el => obs.observe(el))
+
+function startTour() {
+  const vak = document.getElementById('tour')
+  const f = document.createElement('iframe')
+  f.src = vak.dataset.src
+  f.title = '3D-tour van een woning'
+  f.allowFullscreen = true
+  f.allow = 'xr-spatial-tracking; fullscreen'
+  // De tekst staat achter de tour en verdwijnt vanzelf zodra Matterport in beeld komt
+  const t = document.createElement('p')
+  t.textContent = 'De 3D-tour wordt geladen…'
+  vak.classList.add('tour-laadt')
+  vak.replaceChildren(t, f)
+  document.getElementById('tour-note').remove()
+  f.focus()
+}
 
 async function handleSubmit(e) {
   e.preventDefault()
