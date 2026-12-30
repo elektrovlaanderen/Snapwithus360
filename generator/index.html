@@ -340,7 +340,7 @@ button.klein:hover{border-color:var(--gold);color:var(--gold)}
   <div class="doc" id="doc"></div>
 
   <div class="sign">
-    <label class="check"><input type="checkbox" id="akkoord"><span>Ik ga akkoord met de opdracht en de voorwaarden hierboven, en ik ben bevoegd om te tekenen.</span></label>
+    <label class="check"><input type="checkbox" id="akkoord"><span>Ik ga akkoord met de opdracht, de voorwaarden hierboven en de <a href="/terms/be-2026.02.pdf" target="_blank" rel="noopener" style="color:var(--gold)">algemene voorwaarden (pdf)</a>, en ik ben bevoegd om te tekenen.</span></label>
     <div class="field" style="margin-bottom:10px">
       <label for="signName">Naam van de ondertekenaar</label>
       <input type="text" id="signName" autocomplete="name">
@@ -372,6 +372,10 @@ button.klein:hover{border-color:var(--gold);color:var(--gold)}
    pakketten hebben. Laat je 'paketten' weg bij een situatie,
    dan gelden die van het type.
    ============================================================ */
+/* Algemene voorwaarden: nieuwe versie? Zet de pdf in /terms en pas hier en bij het vinkje de naam aan. */
+const AV_REGEL = "Voor alles wat hierboven niet staat, gelden de algemene voorwaarden van SNAP360 voor België, versie 2026.02 (snapwithus360.com/terms/be-2026.02.pdf). Bij verschil gaat deze opdrachtbevestiging voor.";
+const alleVoorwaarden = () => [...CONFIG.voorwaarden, AV_REGEL];
+
 let CONFIG = {
 
   // Webapp-URL van je Apps Script (zie Code.gs)
@@ -382,11 +386,11 @@ let CONFIG = {
   publiekeCatalogus: true,
 
   bedrijf: {
-    naam:    "DE BACKER LLC — SNAP360",
-    adres:   "Vul je adres in",
-    btwnr:   "Vul je ondernemingsnummer in",
+    naam:    "Tom De Backer — SNAP360 (eenmanszaak)",
+    adres:   "Vijfstraten 163, 9100 Sint-Niklaas",
+    btwnr:   "BE 0782.528.494",
     email:   "tom@snapwithus360.com",
-    tel:     "Vul je telefoonnummer in",
+    tel:     "+32 476 61 10 99 · +1 (702) 881-0971",
     web:     "snapwithus360.com"
   },
 
@@ -1618,7 +1622,7 @@ function tekenDocument(){
     ${A.opmerking?`<p style="margin-top:10px"><strong>Opmerkingen:</strong> ${esc(A.opmerking)}</p>`:''}
 
     <h4>Voorwaarden</h4>
-    <ol>${CONFIG.voorwaarden.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>
+    <ol>${alleVoorwaarden().map(v=>`<li>${esc(v)}</li>`).join('')}</ol>
   `;
 }
 
@@ -1801,7 +1805,7 @@ $('#send').addEventListener('click', async ()=>{
     shots: S.shots,
     antwoorden: S.antw,
     labels: vragenLijst().reduce((a,v)=>(a[v.k]=v.label,a),{}),
-    voorwaarden: CONFIG.voorwaarden,
+    voorwaarden: alleVoorwaarden(),
     bedrijf: CONFIG.bedrijf,
     documentHtml: $('#doc').innerHTML,
     handtekening: handtekeningPng(),

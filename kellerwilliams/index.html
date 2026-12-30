@@ -399,7 +399,7 @@ button.klein:hover{border-color:var(--gold);color:var(--gold)}
   <div class="doc" id="doc"></div>
 
   <div class="sign">
-    <label class="check"><input type="checkbox" id="akkoord"><span>I agree to the booking and the terms above, and I am authorized to sign.</span></label>
+    <label class="check"><input type="checkbox" id="akkoord"><span>I agree to the booking, the terms above and the <a href="/terms/us-2026.02.pdf" target="_blank" rel="noopener" style="color:var(--gold)">Terms and Conditions (PDF)</a>, and I am authorized to sign.</span></label>
     <div class="field" style="margin-bottom:10px">
       <label for="signName">Name of the signer</label>
       <input type="text" id="signName" autocomplete="name">
@@ -429,6 +429,10 @@ button.klein:hover{border-color:var(--gold);color:var(--gold)}
    Opbouw: type > situatie > pakket > add-ons
    prijs: null = "op aanvraag" / "op maat"
    ============================================================ */
+/* Terms and Conditions: nieuwe versie? Zet de pdf in /terms en pas hier en bij het vinkje de naam aan. */
+const AV_REGEL = "For anything not covered above, the SNAP360 Terms and Conditions for the United States, version 2026.02, apply (snapwithus360.com/terms/us-2026.02.pdf). If they differ, this booking confirmation comes first.";
+const alleVoorwaarden = () => [...CONFIG.voorwaarden, AV_REGEL];
+
 let CONFIG = {
 
   // Webapp-URL van je Apps Script (zelfde als het Belgische formulier)
@@ -1376,7 +1380,7 @@ function tekenDocument(){
     ${A.opmerking?`<p style="margin-top:10px"><strong>Notes:</strong> ${esc(A.opmerking)}</p>`:''}
 
     <h4>TERMS</h4>
-    <ol>${CONFIG.voorwaarden.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>
+    <ol>${alleVoorwaarden().map(v=>`<li>${esc(v)}</li>`).join('')}</ol>
   `;
 }
 
@@ -1548,7 +1552,7 @@ $('#send').addEventListener('click', async ()=>{
     shots: S.shots,
     antwoorden: S.antw,
     labels: vragenLijst().reduce((a,v)=>(a[v.k]=v.label,a),{}),
-    voorwaarden: CONFIG.voorwaarden,
+    voorwaarden: alleVoorwaarden(),
     bedrijf: CONFIG.bedrijf,
     documentHtml: $('#doc').innerHTML,
     handtekening: handtekeningPng(),

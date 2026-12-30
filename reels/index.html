@@ -356,6 +356,8 @@
   .btn-send:hover:not(:disabled) { filter: brightness(1.08); }
   .btn-send:disabled { opacity: 0.6; cursor: wait; }
   .btn-send:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  .terms { flex: 1 0 100%; font-size: 0.88rem; color: var(--dim); }
+  .terms a { color: var(--gold); text-underline-offset: 3px; }
   .msg { font-size: 0.9rem; color: var(--dim); min-height: 1.4rem; }
   .done { margin-top: 1.4rem; font-size: 1rem; line-height: 1.7; }
 
@@ -503,6 +505,7 @@
       </label>
       <input type="text" id="f-gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="send wide">
+        <p class="terms">By sending this request, you agree to our <a href="/us/terms/" target="_blank" rel="noopener">Terms and Conditions</a>.</p>
         <button class="btn-send" type="submit" id="f-btn">Request this shoot day</button>
         <p class="msg" id="f-msg" role="status"></p>
       </div>
