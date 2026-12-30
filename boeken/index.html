@@ -310,6 +310,11 @@ button,a,input,select,textarea{touch-action:manipulation}
   var $ = function (id) { return document.getElementById(id); };
   var S = { pkgs: [], pkg: null, slots: [], byDay: {}, day: null, start: null, cat: "vastgoed" };
   function t(k) { return T[lang][k]; }
+  function privacyTekst() {
+    var a = function (txt) { return '<a href="' + (region === "us" ? "/us/privacy/" : "/be/privacybeleid/") + '" target="_blank" rel="noopener">' + txt + "</a>"; };
+    if (lang === "nl") return "In ons " + a("privacybeleid") + (region === "us" ? " (in het Engels)" : "") + " lees je wat we met je gegevens doen.";
+    return "Our " + a("privacy policy") + (region === "us" ? "" : " (in Dutch)") + " explains how we use your information.";
+  }
   // Belgische boeking = Belgische voorwaarden, Amerikaanse boeking = Amerikaanse voorwaarden, los van de taal
   function avTekst() {
     var a = function (txt) { return '<a href="' + (region === "us" ? "/us/terms/" : "/be/algemene-voorwaarden/") + '" target="_blank" rel="noopener">' + txt + "</a>"; };
@@ -333,7 +338,7 @@ button,a,input,select,textarea{touch-action:manipulation}
       if (el.hasAttribute("data-html")) el.innerHTML = v; else el.textContent = v;
     });
     document.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
-    $("av").innerHTML = avTekst();
+    $("av").innerHTML = avTekst() + " " + privacyTekst();
     $("back").textContent = t("back"); $("back").href = region === "us" ? "/us/" : "/be/";
     $("customLink").href = region === "us" ? "/us/call/" : t("call");
     $("tz").textContent = t("tzL") + " " + tz.split("/").pop().replace(/_/g, " ");
