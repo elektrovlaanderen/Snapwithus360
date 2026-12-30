@@ -105,6 +105,7 @@
   dialog.player::backdrop { background: rgba(6,5,4,0.96); }
   .stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 64px 16px 72px; }
   .stage video, .stage img { display: block; max-width: 100%; max-height: calc(100dvh - 136px); border-radius: 10px; background: #000; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .stage iframe { display: block; width: min(100%, calc((100dvh - 136px) * 16 / 9)); aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
   .ctrl { position: absolute; z-index: 2; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(20,18,16,0.8); border: 1px solid var(--edge); color: var(--text); cursor: pointer; font-size: 1.2rem; }
   .ctrl:hover { border-color: var(--gold); color: var(--gold); }
   .close { top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; }
@@ -208,8 +209,8 @@
     if (items.length <= 4) grid.classList.add("few");
     items.forEach(function (it, n) {
       var tile = document.createElement("button");
-      tile.type = "button"; tile.className = "tile" + (it.caption || it.kind === "video" ? " cap" : "");
-      tile.setAttribute("aria-label", (it.kind === "video" ? "Play video " : "View image ") + (n + 1) + (it.caption ? ": " + it.caption : ""));
+      tile.type = "button"; tile.className = "tile" + (it.caption || it.kind !== "image" ? " cap" : "");
+      tile.setAttribute("aria-label", (it.kind !== "image" ? "Play video " : "View image ") + (n + 1) + (it.caption ? ": " + it.caption : ""));
       if (it.w && it.h) { tile.style.aspectRatio = it.w + " / " + it.h; tile.classList.toggle("breed", it.w > it.h); }
       var el;
       if (it.kind === "video") {
@@ -226,12 +227,12 @@
         el.addEventListener("load", function () {
           if (!it.w) { tile.style.aspectRatio = el.naturalWidth + " / " + el.naturalHeight; tile.classList.toggle("breed", el.naturalWidth > el.naturalHeight); schik(); }
         });
-        el.addEventListener("error", function () { if (!el.dataset.vol && it.thumb !== it.src) { el.dataset.vol = "1"; el.src = it.src; } });
+        el.addEventListener("error", function () { if (it.kind === "youtube") { if (!el.dataset.vol) { el.dataset.vol = "1"; el.src = it.thumb.replace("maxresdefault", "hqdefault"); } return; } if (!el.dataset.vol && it.thumb !== it.src) { el.dataset.vol = "1"; el.src = it.src; } });
         el.src = it.thumb || it.src;
       }
       var meta = document.createElement("span"); meta.className = "meta";
       if (it.caption) { var nm = document.createElement("span"); nm.className = "name"; nm.textContent = it.caption; meta.append(nm); }
-      if (it.kind === "video") { var pl = document.createElement("span"); pl.className = "play"; pl.innerHTML = PLAY; meta.append(pl); }
+      if (it.kind !== "image") { var pl = document.createElement("span"); pl.className = "play"; pl.innerHTML = PLAY; meta.append(pl); }
       tile.append(el, meta);
       tile.addEventListener("click", function () { open(n); });
       grid.append(tile);
@@ -276,11 +277,23 @@
 
   var speler = $("player"), pv = $("p-video"), pi = $("p-img");
   function pad(n) { return String(n).padStart(2, "0"); }
+  // YouTube-speler telkens nieuw maken en weer weghalen: alleen zo stopt het geluid zeker
+  function ytStop() { var f = speler.querySelector("iframe"); if (f) f.remove(); }
+  function ytStart(id, naam) {
+    var f = document.createElement("iframe");
+    f.title = naam || "Video"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+    speler.querySelector(".stage").append(f);
+  }
   function toon(i) {
     nu = i;
-    var it = items[i], vid = it.kind === "video";
-    pv.hidden = !vid; pi.hidden = vid;
+    var it = items[i], vid = it.kind === "video", yt = it.kind === "youtube";
+    pv.hidden = !vid; pi.hidden = vid || yt;
+    ytStop();
+    if (yt) ytStart(it.src.split("v=")[1], it.caption);
     if (vid) { pv.src = it.src; pv.muted = false; pv.play().catch(function () {}); }
+    else if (yt) { pv.pause(); pv.removeAttribute("src"); pv.load(); }
     else { pv.pause(); pi.src = it.src; pi.alt = it.caption || "SNAP360 work"; }
     $("counter").innerHTML = "<b>" + pad(i + 1) + "</b> / " + pad(items.length);
     if (it.caption) $("counter").append(" · " + it.caption.toUpperCase());
@@ -295,7 +308,7 @@
   $("p-prev").onclick = function () { stap(-1); };
   $("p-next").onclick = function () { stap(1); };
   speler.addEventListener("close", function () {
-    pv.pause(); pv.removeAttribute("src"); pv.load(); pi.removeAttribute("src");
+    pv.pause(); pv.removeAttribute("src"); pv.load(); pi.removeAttribute("src"); ytStop();
     $("grid").querySelectorAll("video").forEach(function (v) { if (v.autoplay) v.play().catch(function () {}); });
   });
   speler.addEventListener("keydown", function (e) {

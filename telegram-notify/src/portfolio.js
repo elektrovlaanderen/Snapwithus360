@@ -307,6 +307,12 @@ export async function libraryItems(env) {
     for (const m of html.matchAll(/src:\s*"([^"]+)"/gi)) {
       let u;
       try { u = new URL(m[1].trim(), base); } catch { continue; }
+      const yt = youtubeId(u.href);
+      if (yt) {
+        const y = youtubeItem(yt);
+        if (!seen.has(y.src)) { seen.add(y.src); out.push({ ...y, name: "YouTube-video", source: "youtube" }); }
+        continue;
+      }
       const ext = (u.pathname.match(/\.(jpe?g|png|webp|mp4|mov)$/i) || [])[1];
       if (!ext) continue;
       const own = u.hostname === "snapwithus360.com";
@@ -330,6 +336,13 @@ function isDropbox(host) { return /(^|\.)dropbox\.com$/.test(host) || host === "
 function dropboxRaw(link) {
   try { const u = new URL(link); if (isDropbox(u.hostname)) { u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); } return u.href; } catch { return link; }
 }
+// YouTube-link → video-id ("" als het geen YouTube is)
+function youtubeId(link) {
+  return (/^https:\/\/(?:youtu\.be\/|(?:www\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})(?![\w-])/.exec(link) || [])[1] || "";
+}
+function youtubeItem(id) {
+  return { kind: "youtube", src: `https://www.youtube.com/watch?v=${id}`, thumb: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, w: 1280, h: 720 };
+}
 function okUrl(s) {
   if (s.startsWith("r2:")) return MEDIA_RE.test(s.slice(3));
   if (s.length > 600) return false;
@@ -342,6 +355,8 @@ function okUrl(s) {
 function cleanItem(it) {
   if (!it || typeof it !== "object") return null;
   let src = String(it.src || "");
+  const yt = youtubeId(src);
+  if (yt) return { ...youtubeItem(yt), caption: str(it.caption, 140) };
   if (!okUrl(src)) return null;
   if (!src.startsWith("r2:")) src = dropboxRaw(src);
   const thumb = it.thumb && okUrl(String(it.thumb)) ? String(it.thumb) : "";

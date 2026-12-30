@@ -109,6 +109,7 @@
     background: linear-gradient(to top, rgba(11,10,9,0.75), transparent 40%);
     pointer-events: none;
   }
+  .tile.yt::after { content: none; }   /* YouTube-beeld heeft z'n eigen titel, geen waas erover */
   .tile .meta {
     position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -137,7 +138,9 @@
   @media (max-width: 45.99rem) {
     .grid { columns: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .tile { margin: 0; aspect-ratio: 9 / 16 !important; }
-    #grid .tile:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+    #grid { grid-auto-flow: dense; }
+    #grid .tile.breed { grid-column: 1 / -1; aspect-ratio: 16 / 9 !important; }
+    #grid .tile.alleen { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
     /* Foto's: liggende foto's over de volle breedte in hun eigen verhouding, staande per twee. */
     #fotogrid { grid-auto-flow: dense; }
     #fotogrid .tile.breed { grid-column: 1 / -1; aspect-ratio: 3 / 2 !important; }
@@ -187,6 +190,7 @@
     max-width: 100%; max-height: calc(100dvh - 136px);
     border-radius: 10px; background: #000;
   }
+  .stage iframe { display: block; width: min(100%, calc((100dvh - 136px) * 16 / 9)); aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
   .ctrl {
     position: absolute; z-index: 2;
     width: 46px; height: 46px; border-radius: 50%;
@@ -292,11 +296,14 @@
 /* Alles wat je wil aanpassen staat hier.
    Een video toevoegen: kopieer een regel { src: "...", titel: "..." }.
    - Dropbox: plak de gedeelde link (Dropbox > Delen > Link kopiëren), de pagina zet die zelf om zodat hij afspeelt.
+   - YouTube: plak de gewone link (youtu.be/... of youtube.com/watch?v=...). "Niet vermeld" werkt ook, "Privé" niet.
+     naam = tekst voor schermlezers en in de speler, voor een video waarvan de titel al op het beeld staat.
    - titel mag leeg blijven ("") als je geen naam onder de video wil. */
 const CONFIG = {
   videos: [
     { src: "https://www.dropbox.com/scl/fi/vwl0shiaqnisziarzds9f/test.mov?rlkey=dahkso3lb3da6g6oa1mztypxk&st=ahbrmgdt&dl=0", titel: "" },
     { src: "https://www.dropbox.com/scl/fi/xtulv302le9ote41enr2y/INFINITY-Preview-1.mp4?rlkey=3o1oyg7yaatbjcl643gx9tsrg&st=m5ih3cpf&dl=0", titel: "" },
+    { src: "https://youtu.be/nrT09_va9hg", titel: "", naam: "Evans Brewing Co" },
     { src: "https://snapwithus360.com/reels/examples/1.mp4", titel: "Sākas" },
     { src: "https://snapwithus360.com/reels/examples/3.mp4", titel: "Sākas" },
     { src: "https://snapwithus360.com/reels/examples/5.mp4", titel: "Sākas" },
@@ -356,7 +363,10 @@ const direct = (link) => {
   } catch (e) { return link; }
 };
 
-const lijst = CONFIG.videos.filter((v) => v.src && v.src.trim()).map((v) => ({ src: direct(v.src), titel: v.titel || "" }));
+/* YouTube-link herkennen: geeft het video-id, of "" als het geen YouTube is. */
+const ytId = (link) => (/^https:\/\/(?:youtu\.be\/|(?:www\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/.exec(link.trim()) || [])[1] || "";
+
+const lijst = CONFIG.videos.filter((v) => v.src && v.src.trim()).map((v) => ({ src: direct(v.src), titel: v.titel || "", naam: v.naam || v.titel || "", yt: ytId(v.src) }));
 const grid = $("grid");
 const stil = matchMedia("(prefers-reduced-motion: reduce)");
 const PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
@@ -374,7 +384,26 @@ lijst.forEach((item, i) => {
   const tegel = document.createElement("button");
   tegel.type = "button";
   tegel.className = "tile";
-  tegel.setAttribute("aria-label", "Play video " + (i + 1) + (item.titel ? ": " + item.titel : ""));
+  tegel.setAttribute("aria-label", "Play video " + (i + 1) + (item.naam ? ": " + item.naam : ""));
+
+  const meta = document.createElement("span");
+  meta.className = "meta";
+  meta.innerHTML = (item.titel ? '<span class="name"></span>' : "") + '<span class="play">' + PLAY + "</span>";
+  if (item.titel) meta.querySelector(".name").textContent = item.titel;
+  tegel.addEventListener("click", () => open(i));
+
+  /* YouTube: enkel het beeld tonen, de speler laadt pas na een klik. */
+  if (item.yt) {
+    tegel.classList.add("breed", "yt");
+    tegel.style.aspectRatio = "16 / 9";
+    const beeld = document.createElement("img");
+    beeld.alt = ""; beeld.decoding = "async"; beeld.draggable = false;
+    beeld.addEventListener("error", () => { beeld.src = "https://i.ytimg.com/vi/" + item.yt + "/hqdefault.jpg"; }, { once: true });
+    beeld.src = "https://i.ytimg.com/vi/" + item.yt + "/maxresdefault.jpg";
+    tegel.append(beeld, meta);
+    grid.append(tegel);
+    return;
+  }
 
   const film = document.createElement("video");
   film.muted = true; film.loop = true; film.playsInline = true;
@@ -387,18 +416,13 @@ lijst.forEach((item, i) => {
     if (film.videoWidth && film.videoHeight) tegel.style.aspectRatio = film.videoWidth + " / " + film.videoHeight;
   });
   /* Video die niet laadt (link verlopen of verwijderd): tegel verdwijnt. */
-  film.addEventListener("error", () => { tegel.remove(); item.kapot = true; leeg(); });
-
-  const meta = document.createElement("span");
-  meta.className = "meta";
-  meta.innerHTML = (item.titel ? '<span class="name"></span>' : "") + '<span class="play">' + PLAY + "</span>";
-  if (item.titel) meta.querySelector(".name").textContent = item.titel;
+  film.addEventListener("error", () => { tegel.remove(); item.kapot = true; schik(grid); leeg(); });
 
   tegel.append(film, meta);
-  tegel.addEventListener("click", () => open(i));
   grid.append(tegel);
   zicht.observe(tegel);
 });
+schik(grid);
 
 function leeg() {
   if (!grid.children.length) {
@@ -421,7 +445,7 @@ fotos.forEach((item, i) => {
   img.addEventListener("load", () => {
     tegel.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight;
     tegel.classList.toggle("breed", img.naturalWidth > img.naturalHeight);
-    schik();
+    schik(fotogrid);
   });
   img.addEventListener("error", () => {
     if (!img.dataset.vol) { img.dataset.vol = "1"; img.src = item.src; return; }   // geen thumb: gebruik de grote foto
@@ -436,9 +460,9 @@ fotos.forEach((item, i) => {
   fotogrid.append(tegel);
 });
 if (!fotos.length) $("fotokop").hidden = true;
-/* Telefoon: blijft er één staande foto zonder partner over, dan komt die gecentreerd. */
-function schik() {
-  const staand = [...fotogrid.querySelectorAll(".tile:not(.breed)")];
+/* Telefoon: blijft er één staande tegel zonder partner over, dan komt die gecentreerd. */
+function schik(vak) {
+  const staand = [...vak.querySelectorAll(".tile:not(.breed)")];
   staand.forEach((t) => t.classList.remove("alleen"));
   if (staand.length % 2) staand[staand.length - 1].classList.add("alleen");
 }
@@ -451,15 +475,29 @@ let nu = 0;
 let set = lijst;   // lijst = video's, fotos = foto's
 const werkend = () => set.map((v, i) => i).filter((i) => !set[i].kapot);
 
+/* YouTube-speler telkens nieuw maken en weer weghalen: alleen zo stopt het geluid zeker. */
+function ytStop() { const f = speler.querySelector("iframe"); if (f) f.remove(); }
+function ytStart(id, naam) {
+  const f = document.createElement("iframe");
+  f.title = naam || "Video"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+  speler.querySelector(".stage").append(f);
+}
+
 function toon(i) {
   nu = i;
   const w = werkend();
   const foto = set === fotos;
-  pv.hidden = foto; pi.hidden = !foto;
+  const yt = foto ? "" : set[i].yt;
+  pv.hidden = foto || !!yt; pi.hidden = !foto;
+  ytStop();
+  if (yt) ytStart(yt, set[i].naam);
   if (foto) { pv.pause(); pi.src = set[i].src; pi.alt = set[i].titel || "SNAP360 photo"; }
+  else if (yt) { pv.pause(); pv.removeAttribute("src"); pv.load(); }
   else { pv.src = set[i].src; pv.muted = false; pv.play().catch(() => {}); }
   $("counter").innerHTML = "<b>" + String(w.indexOf(i) + 1).padStart(2, "0") + "</b> / " + String(w.length).padStart(2, "0") +
-    (set[i].titel ? " · " + set[i].titel.toUpperCase() : "");
+    (set[i].naam || set[i].titel ? " · " + (set[i].naam || set[i].titel).toUpperCase() : "");
   const meer = w.length > 1;
   $("p-prev").hidden = !meer; $("p-next").hidden = !meer;
 }
@@ -478,9 +516,9 @@ $("p-close").addEventListener("click", () => speler.close());
 $("p-prev").addEventListener("click", () => stap(-1));
 $("p-next").addEventListener("click", () => stap(1));
 speler.addEventListener("close", () => {
-  pv.pause(); pv.removeAttribute("src"); pv.load(); pi.removeAttribute("src");
+  pv.pause(); pv.removeAttribute("src"); pv.load(); pi.removeAttribute("src"); ytStop();
   /* tegels in beeld weer laten spelen */
-  grid.querySelectorAll(".tile").forEach((t) => { zicht.unobserve(t); zicht.observe(t); });
+  grid.querySelectorAll(".tile:not(.breed)").forEach((t) => { zicht.unobserve(t); zicht.observe(t); });
 });
 speler.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { e.preventDefault(); stap(1); }

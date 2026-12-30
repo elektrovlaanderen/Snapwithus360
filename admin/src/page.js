@@ -674,7 +674,7 @@ h1 span{color:var(--gold)}
     var E = PF.E;
     $("pf-count").textContent = E.items.length ? "(" + E.items.length + ")" : "";
     $("pf-items").innerHTML = E.items.length ? E.items.map(function (it, i) {
-      return '<div class="pf-it"><div class="ph">' + thumbHtml(it) + '<span class="nr">' + (i + 1) + '</span><span class="src">' + (String(it.src).indexOf("r2:") === 0 ? "upload" : /dropbox/.test(it.src) ? "dropbox" : "portfolio") + (it.kind === "video" ? " · video" : "") + "</span></div>" +
+      return '<div class="pf-it"><div class="ph">' + thumbHtml(it) + '<span class="nr">' + (i + 1) + '</span><span class="src">' + (String(it.src).indexOf("r2:") === 0 ? "upload" : /dropbox/.test(it.src) ? "dropbox" : it.kind === "youtube" ? "youtube" : "portfolio") + (it.kind === "video" ? " · video" : "") + "</span></div>" +
         '<input data-cap="' + i + '" placeholder="Onderschrift (optioneel)" value="' + esc(it.caption || "") + '">' +
         '<div class="ctl"><button data-mv="' + i + ':-1" title="Naar voren">←</button><button data-mv="' + i + ':1" title="Naar achter">→</button><button class="x" data-rm="' + i + '" title="Weghalen">✕</button></div></div>';
     }).join("") : '<div class="sub" style="grid-column:1/-1;margin:0">Nog geen beelden. Upload eigen beelden of kies uit je portfolio.</div>';
@@ -685,7 +685,7 @@ h1 span{color:var(--gold)}
     if (!PF.lib) { $("pf-libg").innerHTML = '<span class="sub">Portfolio laden…</span>'; return; }
     var last = null, html = "";
     PF.lib.forEach(function (it, i) {
-      var grp = it.source === "upload" ? "Eerder geüpload · " + it.group : it.source === "dropbox" ? "Dropbox (uit /portfolio/)" : "Website-portfolio";
+      var grp = it.source === "upload" ? "Eerder geüpload · " + it.group : it.source === "dropbox" ? "Dropbox (uit /portfolio/)" : it.source === "youtube" ? "YouTube (uit /portfolio/)" : "Website-portfolio";
       if (grp !== last) { html += '<p class="pf-libh">' + esc(grp) + "</p>"; last = grp; }
       var src = mUrl(it.src), th = mUrl(it.thumb || it.src);
       html += '<button data-lib="' + i + '" class="' + (have[it.src] ? "on" : "") + '" title="' + esc(it.name) + '">' + (it.kind === "video" ? '<video src="' + esc(src) + '#t=0.5" muted playsinline preload="metadata"></video>' : '<img src="' + esc(th) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(src) + '\'">') + "</button>";
@@ -850,7 +850,7 @@ h1 span{color:var(--gold)}
     } else {
       var li = PF.lib[+t.getAttribute("data-lib")], at = -1;
       items.forEach(function (it, k) { if (it.src === li.src) at = k; });
-      if (at >= 0) items.splice(at, 1); else items.push({ kind: li.kind, src: li.src, thumb: li.kind === "image" ? li.thumb : "", caption: "" });
+      if (at >= 0) items.splice(at, 1); else items.push({ kind: li.kind, src: li.src, thumb: li.kind === "video" ? "" : li.thumb, caption: "" });
     }
     drawItems();
   });
