@@ -203,6 +203,68 @@ body{background:var(--black);color:var(--white);font-family:'Outfit',sans-serif;
 
 </div>
 
+<!-- AFTELKLOK NIEUWE WEBSITE: begin (om weg te halen: alles tot en met "einde" wissen) -->
+<style>
+.klok{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:20;pointer-events:none;background:#000;border:1px solid rgba(221,154,62,.55);border-radius:12px;padding:14px 22px 12px;text-align:center;color:#fff}
+.klok[hidden]{display:none}
+.klok-kop{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.klok-rij{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.klok-rij div{width:78px}
+.klok-rij b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:46px;line-height:1;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.klok-rij span{display:block;margin-top:2px;font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap}
+.klok.klaar .klok-rij{display:none}
+@media(max-height:720px) and (min-width:681px){.klok{bottom:52px;padding:8px 18px}.klok-rij{margin-top:2px}.klok-rij b{font-size:32px}}
+@media(max-height:560px) and (min-width:681px){.klok{bottom:6px;display:flex;align-items:center;gap:14px;padding:4px 14px}.klok-kop{font-size:10px;letter-spacing:.06em}.klok-kop i{display:none}.klok-kop span{display:block}.klok-rij{margin:0;gap:4px}.klok-rij div{width:54px}.klok-rij b{font-size:22px}.klok-rij span{margin:0;font-size:10px}}
+@media(max-width:680px){
+  .klok{left:0;right:0;bottom:0;transform:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;border-width:1px 0 0;border-radius:0;padding:5px 14px calc(5px + env(safe-area-inset-bottom));text-align:left}
+  .klok-kop{font-size:11px;letter-spacing:.05em;line-height:1.35}
+  .klok-kop i{display:none}
+  .klok-kop span{display:block}
+  .klok-rij{gap:4px;margin:0}
+  .klok-rij div{width:36px;text-align:center}
+  .klok-rij div:first-child{width:60px}
+  .klok-rij div:nth-child(2){width:50px}
+  .klok-rij b{font-size:21px}
+  .klok-rij span{margin:0;font-size:10px;line-height:1.2}
+  .klok.klaar{justify-content:center;text-align:center}
+  body{padding-bottom:calc(46px + env(safe-area-inset-bottom))}
+  /* het Belgische deel blijft even hoog als voorheen, enkel het Amerikaanse maakt plaats voor de klok */
+  .split{--us:max(calc(50vh - 46px),284px);--us:max(calc(100svh - 50vh - 46px),284px);grid-template-rows:50vh var(--us);min-height:calc(50vh + var(--us))}
+  .panel-us{min-height:0}
+  .divider{top:50vh}
+}
+</style>
+<div class="klok" id="klok" role="timer" aria-label="Nieuwe website / New website" hidden>
+  <div class="klok-kop"><span>Nieuwe website</span><i style="font-style:normal"> &nbsp;·&nbsp; </i><span lang="en">New website</span></div>
+  <div class="klok-rij">
+    <div><b>0</b><span>dagen · days</span></div>
+    <div><b>00</b><span>uur · hours</span></div>
+    <div><b>00</b><span>min</span></div>
+    <div><b>00</b><span>sec</span></div>
+  </div>
+</div>
+<script>
+(function () {
+  var lancering = Date.parse("2027-01-03T04:00:00Z");
+  var k = document.getElementById("klok"), v = k.querySelectorAll("b"), w = k.querySelectorAll(".klok-rij span"), t;
+  function twee(n) { return (n < 10 ? "0" : "") + n; }
+  function tik() {
+    var s = Math.floor((lancering - Date.now()) / 1000);
+    if (s <= 0) {   // tijd om: geen nullen laten staan
+      clearInterval(t); k.classList.add("klaar");
+      k.querySelector(".klok-kop").innerHTML = '<span>Nieuwe website komt eraan</span><i style="font-style:normal"> &nbsp;·&nbsp; </i><span lang="en">New website coming soon</span>';
+    } else {
+      var d = Math.floor(s / 86400), u = Math.floor(s / 3600) % 24;
+      w[0].textContent = d === 1 ? "dag · day" : "dagen · days"; w[1].textContent = u === 1 ? "uur · hour" : "uur · hours";
+      v[0].textContent = d; v[1].textContent = twee(u);
+      v[2].textContent = twee(Math.floor(s / 60) % 60); v[3].textContent = twee(s % 60);
+    }
+    k.hidden = false;
+  }
+  t = setInterval(tik, 1000); tik();
+})();
+</script>
+<!-- AFTELKLOK NIEUWE WEBSITE: einde -->
 <!-- BOTTOM BAR -->
 <div class="bottom-bar">
   <span class="bottom-url">snapwithus360.com</span>
