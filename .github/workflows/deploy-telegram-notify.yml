@@ -6,6 +6,11 @@ on:
     paths: ["telegram-notify/**", "admin/**", "call/**", "boeken/**", "scripts/**", ".github/workflows/deploy-telegram-notify.yml"]
   workflow_dispatch:
 
+# Eén deploy tegelijk: gelijktijdige deploys botsen bij het opslaan van de secrets
+concurrency:
+  group: deploy-workers
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
