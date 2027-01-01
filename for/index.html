@@ -317,6 +317,8 @@
   });
   speler.addEventListener("click", function (e) { if (e.target.classList.contains("stage")) speler.close(); });
   var x0 = null;
+  /* Geen "Video opslaan als" via rechtsklik of lang drukken */
+  document.addEventListener("contextmenu", function (e) { if (e.target.closest("video, .tile, .stage")) e.preventDefault(); });
   speler.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
   speler.addEventListener("touchend", function (e) {
     if (x0 === null) return;

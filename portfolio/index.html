@@ -298,12 +298,16 @@
    - Dropbox: plak de gedeelde link (Dropbox > Delen > Link kopiëren), de pagina zet die zelf om zodat hij afspeelt.
    - YouTube: plak de gewone link (youtu.be/... of youtube.com/watch?v=...). "Niet vermeld" werkt ook, "Privé" niet.
      naam = tekst voor schermlezers en in de speler, voor een video waarvan de titel al op het beeld staat.
+   - voorbeeld = kort, licht filmpje voor de tegel (mag ontbreken); de volledige video laadt dan pas na een klik.
+   - breed: true = liggende video die op een telefoon de volle breedte krijgt.
    - titel mag leeg blijven ("") als je geen naam onder de video wil. */
 const CONFIG = {
   videos: [
     { src: "https://www.dropbox.com/scl/fi/vwl0shiaqnisziarzds9f/test.mov?rlkey=dahkso3lb3da6g6oa1mztypxk&st=ahbrmgdt&dl=0", titel: "" },
     { src: "https://www.dropbox.com/scl/fi/xtulv302le9ote41enr2y/INFINITY-Preview-1.mp4?rlkey=3o1oyg7yaatbjcl643gx9tsrg&st=m5ih3cpf&dl=0", titel: "" },
     { src: "https://youtu.be/nrT09_va9hg", titel: "", naam: "Evans Brewing Co" },
+    { src: "https://notify.snap360us.com/portfolio/m/breggz/breggz-ces-2026.mp4", titel: "", naam: "Breggz · CES 2026", voorbeeld: "videos/voorbeeld-breggz-ces-2026.mp4", breed: true },
+    { src: "https://notify.snap360us.com/portfolio/m/breggz/breggz-sizzle-2026.mp4", titel: "", naam: "Breggz · Sizzle 2026", voorbeeld: "videos/voorbeeld-breggz-sizzle-2026.mp4", breed: true },
     { src: "https://snapwithus360.com/reels/examples/1.mp4", titel: "Sākas" },
     { src: "https://snapwithus360.com/reels/examples/3.mp4", titel: "Sākas" },
     { src: "https://snapwithus360.com/reels/examples/5.mp4", titel: "Sākas" },
@@ -366,7 +370,7 @@ const direct = (link) => {
 /* YouTube-link herkennen: geeft het video-id, of "" als het geen YouTube is. */
 const ytId = (link) => (/^https:\/\/(?:youtu\.be\/|(?:www\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/.exec(link.trim()) || [])[1] || "";
 
-const lijst = CONFIG.videos.filter((v) => v.src && v.src.trim()).map((v) => ({ src: direct(v.src), titel: v.titel || "", naam: v.naam || v.titel || "", yt: ytId(v.src) }));
+const lijst = CONFIG.videos.filter((v) => v.src && v.src.trim()).map((v) => ({ src: direct(v.src), titel: v.titel || "", naam: v.naam || v.titel || "", voorbeeld: v.voorbeeld || "", breed: !!v.breed, yt: ytId(v.src) }));
 const grid = $("grid");
 const stil = matchMedia("(prefers-reduced-motion: reduce)");
 const PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
@@ -405,11 +409,13 @@ lijst.forEach((item, i) => {
     return;
   }
 
+  if (item.breed) { tegel.classList.add("breed"); tegel.style.aspectRatio = "16 / 9"; }
   const film = document.createElement("video");
   film.muted = true; film.loop = true; film.playsInline = true;
   film.setAttribute("muted", ""); film.setAttribute("playsinline", "");
   film.preload = "metadata";
-  film.src = item.src + (item.src.includes("#") ? "" : "#t=0.1");
+  const beeldbron = item.voorbeeld || item.src;
+  film.src = beeldbron + (beeldbron.includes("#") ? "" : "#t=0.1");
 
   /* Tegel krijgt de echte verhouding van de video (staand, liggend of vierkant). */
   film.addEventListener("loadedmetadata", () => {
@@ -518,7 +524,7 @@ $("p-next").addEventListener("click", () => stap(1));
 speler.addEventListener("close", () => {
   pv.pause(); pv.removeAttribute("src"); pv.load(); pi.removeAttribute("src"); ytStop();
   /* tegels in beeld weer laten spelen */
-  grid.querySelectorAll(".tile:not(.breed)").forEach((t) => { zicht.unobserve(t); zicht.observe(t); });
+  grid.querySelectorAll(".tile:not(.yt)").forEach((t) => { zicht.unobserve(t); zicht.observe(t); });
 });
 speler.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { e.preventDefault(); stap(1); }

@@ -52,9 +52,23 @@ export async function handlePublicPortfolio(request, env, url, cors) {
   if (f && (request.method === "GET" || request.method === "HEAD")) {
     const rel = decodeURIComponent(f[1]);
     if (!MEDIA_RE.test(rel)) return new Response("Not found", { status: 404 });
+    if (VIDEO_RE.test(rel) && !playsInPage(request)) {
+      return new Response("This video can only be watched on snapwithus360.com.", { status: 403, headers: { "cache-control": "no-store", vary: "Sec-Fetch-Dest, Referer" } });
+    }
     return serveMedia(request, env, MEDIA_PREFIX + rel);
   }
   return null;
+}
+
+// Video's zijn om te bekijken, niet om te downloaden: enkel een <video> op een pagina krijgt het bestand.
+// De link rechtstreeks openen of met een downloader ophalen wordt geweigerd. Waterdicht kan niet
+// (wat afspeelt, kan iemand met kennis van zaken of een schermopname altijd bewaren).
+const VIDEO_RE = /\.(mp4|mov|webm)$/;
+function playsInPage(request) {
+  const dest = request.headers.get("sec-fetch-dest");
+  if (dest) return dest === "video";
+  // oudere browsers (Safari voor 16.4) sturen geen Sec-Fetch-Dest, wel de site waar de video op staat
+  try { return /^(www\.)?snapwithus360\.com$/.test(new URL(request.headers.get("referer") || "").hostname); } catch { return false; }
 }
 
 async function serveMedia(request, env, key) {
@@ -63,7 +77,7 @@ async function serveMedia(request, env, key) {
   const size = head.size;
   const headers = {
     "content-type": head.httpMetadata?.contentType || TYPES[key.split(".").pop()] || "application/octet-stream",
-    "cache-control": "public, max-age=31536000, immutable",
+    ...(VIDEO_RE.test(key) ? { "cache-control": "private, max-age=86400", vary: "Sec-Fetch-Dest, Referer" } : { "cache-control": "public, max-age=31536000, immutable" }),
     "accept-ranges": "bytes",
     "access-control-allow-origin": "*",
     etag: head.httpEtag,
